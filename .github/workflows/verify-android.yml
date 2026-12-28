@@ -9,7 +9,9 @@ on:
       run:
         description: Number of the Android preview run (default, the latest successful one)
       before:
-        description: Earlier run to compare the screenshots with
+        description: Earlier run to compare the reader screenshots with
+      before_screens:
+        description: Earlier run to compare the other screens with (default, the same)
 
 permissions:
   actions: read
@@ -23,6 +25,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RUN: ${{ inputs.run }}
       BEFORE: ${{ inputs.before }}
+      BEFORE_SCREENS: ${{ inputs.before_screens || inputs.before }}
     steps:
       - uses: actions/checkout@v4
       - name: Download both files
@@ -45,7 +48,8 @@ jobs:
       - name: Compare with the earlier run
         if: ${{ inputs.before }}
         run: |
-          gh run download "$BEFORE" --dir before
+          gh run download "$BEFORE" --pattern 'reader-*' --dir before
+          gh run download "$BEFORE_SCREENS" --pattern 'android-check' --dir before
           python3 scripts/compare_screenshots.py before files avant-apres
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && inputs.before }}

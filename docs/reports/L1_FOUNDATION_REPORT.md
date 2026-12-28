@@ -1,19 +1,20 @@
 # L1 report: Application foundation
 
 > The interface described here was redesigned afterwards. See the
-> [UI/UX report](L1_UI_UX_REPORT.md) for the current screens, tests and files.
+> [UI/UX report](L1_UI_UX_REPORT.md), then the [Android report](L1_ANDROID_REPORT.md) for the
+> current state.
 
 ## 1. Status
 
-**Partially completed.** The code is finished and all available checks pass. The app has
-not been launched on Android or iOS, which L1 acceptance requires.
+**Partially completed.** The code is finished and all available checks pass. The app
+now runs on an Android emulator, but not yet on a real phone or on iOS.
 
 | Acceptance criterion | Result |
 | --- | --- |
-| Application launches | Web only. **Not verified on Android or iOS** |
+| Application launches | Pass on an Android 14 emulator. **Not verified on a phone or iOS** |
 | Navigation works | Pass in automated tests and in a browser |
 | Interface is responsive | Pass in a browser, 320 to 844 points wide |
-| No major build errors | JavaScript bundles pass; native apps **not compiled** |
+| No major build errors | JavaScript bundles pass; Android app compiles; iOS **not compiled** |
 
 ## 2. Objective
 

@@ -29,6 +29,8 @@ Q-002 blocks **completing** L1. Q-006 must be answered before L2.
   - C. Expo's cloud build service (EAS). No Mac needed; needs an Expo account, sends
     source code to Expo, and device builds for iOS need a paid Apple account.
 - **Recommendation:** A for L1, then B if you have a Mac, otherwise C.
+- **Progress 2026-12-28:** an Android preview is built on GitHub, passes on an emulator and
+  can be installed on an Android phone. iOS still needs an answer.
 - **Blocked:** Starting L1, no. Completing L1, yes.
 
 ## Q-003: Which languages should be supported first?

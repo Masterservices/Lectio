@@ -1,5 +1,9 @@
 # L1 report: UI/UX direction
 
+> Written before the owner's answers. The direction is now approved as a working base, there
+> are four tabs, and "Bionic Reading" was renamed. See the
+> [Android report](L1_ANDROID_REPORT.md) for the current state.
+
 ## 1. Status
 
 **Implemented, awaiting the owner's approval.** The design is not final until Q-009 is

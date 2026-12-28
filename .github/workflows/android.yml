@@ -14,12 +14,16 @@ on:
       - 'scripts/reader_layout_check.py'
       - '.github/workflows/android.yml'
   workflow_dispatch:
+    inputs:
+      apk_run:
+        description: Check the application file of this earlier run instead of building
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}-${{ inputs.apk_run }}
   cancel-in-progress: true
 
 env:
@@ -28,6 +32,7 @@ env:
 
 jobs:
   build:
+    if: ${{ !inputs.apk_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -63,6 +68,7 @@ jobs:
 
   emulator:
     needs: build
+    if: ${{ !cancelled() && (inputs.apk_run || needs.build.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -71,6 +77,8 @@ jobs:
         include:
           - name: android-check
             run: scripts/android_check.py
+          - name: reader-switching
+            run: scripts/reader_layout_check.py switching
           - name: reader-portrait
             run: scripts/reader_layout_check.py portrait
           - name: reader-sizes
@@ -85,6 +93,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: lectio-preview-apk
+          run-id: ${{ inputs.apk_run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: python3 -m pip install --quiet pillow
       - name: Allow hardware acceleration
         run: |

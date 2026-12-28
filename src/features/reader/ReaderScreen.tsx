@@ -19,7 +19,10 @@ export function ReaderScreen() {
   const content = document ? contentOf(document.id) : null;
 
   if (document && content) {
-    return <ReaderView title={document.title} content={content} onBack={goBack} />;
+    // The key starts a new reader for each document, so a page number never outlives its document.
+    return (
+      <ReaderView key={document.id} title={document.title} content={content} onBack={goBack} />
+    );
   }
   return (
     <Screen title={t('reader.title')} onBack={goBack}>

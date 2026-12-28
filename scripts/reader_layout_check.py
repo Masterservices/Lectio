@@ -1,7 +1,7 @@
 """Checks on Android that every reader paragraph stays between its margins.
 
 Usage: python3 scripts/reader_layout_check.py GROUP OUTPUT_FOLDER
-Groups: portrait, sizes, displays, landscape. Needs the preview app, adb and Pillow.
+Groups: portrait, sizes, displays, landscape, switching. Needs the preview app, adb and Pillow.
 
 Three independent measurements, because Android's accessibility tree cuts elements at the
 screen edge and can hide an overflow:
@@ -90,7 +90,7 @@ def native_views() -> list[dict]:
     text = text[text.find('View Hierarchy:'):]
     stack, views = [], []
     for line in text.splitlines():
-        match = re.match(r'(\s*)([\w.$]+)\{\w+ (\S)\S* \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)', line)
+        match = re.match(r'(\s*)([\w.$]+)\{\w+ (\S+) \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)', line)
         if not match:
             continue
         depth = len(match[1])
@@ -101,30 +101,44 @@ def native_views() -> list[dict]:
         view = {
             'depth': depth, 'name': match[2].split('.')[-1], 'parent': parent,
             'left': origin + int(match[4]), 'right': origin + int(match[6]),
-            'visible': match[3] == 'V' and (parent is None or parent['visible']),
+            'flags': match[3], 'children': 0,
+            'visible': match[3][0] == 'V' and (parent is None or parent['visible']),
         }
+        if parent:
+            parent['children'] += 1
         stack.append(view)
         views.append(view)
     return [view for view in views if view['visible']]
 
 
 def crash_log() -> str:
-    """Why Android closed the app, if it did."""
-    log = adb('logcat', '-d', '-v', 'time')
-    wanted = re.compile(r'AndroidRuntime|ReactNativeJS|libc\s|DEBUG\s|am_|Process .*lectio|'
-                        r'ActivityManager.*lectio|ActivityTaskManager.*lectio')
-    return '\n'.join([line[:260] for line in log.splitlines() if wanted.search(line)][-45:])
+    """What Android recorded about the end of the app, without the tools' own messages."""
+    log = adb('logcat', '-d', '-v', 'time', '-b', 'main,system,crash,events')
+    wanted = re.compile(r'E/(AndroidRuntime|ReactNativeJS)|F/|am_crash|am_proc_died|am_kill|'
+                        r'am_proc_start.*lectio|Force finishing|wm_relaunch|has died')
+    return '\n'.join([line[:400] for line in log.splitlines() if wanted.search(line)][-25:])
+
+
+def app_state() -> tuple[str, str]:
+    """Process number and activity object: which one changes tells a crash from a recreation."""
+    activity = re.search(r'MainActivity@(\w+)', shell(f'dumpsys activity {APP}/.MainActivity'))
+    return shell(f'pidof {APP}').strip(), activity[1] if activity else 'none'
 
 
 def reading_texts(views: list[dict]) -> list[dict]:
-    """Text views inside the page's scroll view."""
+    """Paragraph views: the drawn leaves inside the page's vertical scroll view.
+
+    Class names are shortened in release builds, so Android's view flags are used instead:
+    the fourth is D for a view that draws, the sixth is V for a vertical scroll view.
+    """
     def scrolled(view):
         while view:
-            if 'ScrollView' in view['name']:
+            if view['flags'][5] == 'V':
                 return True
             view = view['parent']
         return False
-    return [view for view in views if 'Text' in view['name'] and scrolled(view)]
+    return [view for view in views
+            if not view['children'] and view['flags'][3] == 'D' and scrolled(view)]
 
 
 def ink(image: Image.Image, box: tuple[float, float, float, float]):
@@ -241,7 +255,10 @@ def check_page(name: str, language: str, page: int, ui: dict, size: int, capture
            f'side bars {screen.points(screen.inset_left)}/{screen.points(screen.inset_right)}')
 
 
-def open_reader(language: str, ui: dict) -> None:
+def open_reader(language: str, ui: dict, fresh: bool = True) -> None:
+    """Fresh restarts the app, so size and scroll position never come from an earlier check."""
+    if fresh:
+        shell(f'am force-stop {APP}')
     open_url(f'/reader?id={DOCUMENTS[language]}')
     wait_for(ui['reader.settings'], 30)
 
@@ -254,11 +271,14 @@ def press(label: str, times: int = 1) -> None:
 
 
 def choose_size(ui: dict, size: int) -> None:
-    """From the initial size, 18."""
+    """From the initial size, 18. Confirms the number shown in the settings."""
     steps = SIZES.index(size) - SIZES.index(18)
     if steps:
         press(ui['reader.settings'])
         press(ui['reader.size.larger' if steps > 0 else 'reader.size.smaller'], abs(steps))
+        shown = [int(n.label) for n in dump() if n.label.isdigit()]
+        if size not in shown:
+            record(f'text size {size} selected', False, f'settings show {shown}')
         shell('input keyevent BACK')
         time.sleep(0.7)
 
@@ -280,7 +300,8 @@ def portrait(out: pathlib.Path) -> None:
         use_theme(theme)
         for language in DOCUMENTS:
             ui = use_language(language)
-            open_reader(language, ui)
+            # Not restarted on purpose: opening another document must work from any page.
+            open_reader(language, ui, fresh=False)
             for page in range(len(SAMPLES[language])):
                 if page:
                     press(ui['reader.next'])
@@ -350,7 +371,78 @@ def landscape(out: pathlib.Path) -> None:
                 check_page(name, language, 0, ui, 30, out / f'{name}.png')
 
 
-GROUPS = {'portrait': portrait, 'sizes': sizes, 'displays': displays, 'landscape': landscape}
+def wait_for_position(text: str, seconds: float) -> bool:
+    """Waits for "Page 1 of 3", whichever digits the language uses."""
+    end = time.time() + seconds
+    while time.time() < end:
+        for node in dump():
+            if ''.join(str(int(c)) if c.isdigit() else c for c in node.label) == text:
+                return True
+        time.sleep(0.3)
+    return False
+
+
+def switching(out: pathlib.Path) -> None:
+    """Page change, then language change, then another document: apart and together."""
+    def scenario(name, start, pages, language=None, document=None):
+        ui = use_language(start)
+        open_reader(start, ui)
+        for _ in range(pages):
+            press(ui['reader.next'])
+        total = len(SAMPLES[start])
+        position = ui['reader.position'].format(page=pages + 1, total=total)
+        if not wait_for_position(position, 15):
+            record(f'{name}: start', False, explain())
+            return
+        before = app_state()
+        if language:
+            ui = use_language(language)
+            position = ui['reader.position'].format(page=pages + 1, total=total)
+        if document:
+            open_url(f'/reader?id={DOCUMENTS[document]}')
+            position = ui['reader.position'].format(page=1, total=len(SAMPLES[document]))
+        time.sleep(3)
+        after = app_state()
+        in_reader = wait_for_position(position, 10)
+        kept = before[0] == after[0]
+        record(name, in_reader and kept,
+               f'process {before[0]} -> {after[0] or "none"}, activity {before[1]} -> {after[1]}, '
+               + (f'shows "{position}"' if in_reader else explain()))
+        if not in_reader or not kept:
+            print(crash_log(), flush=True)
+            adb('logcat', '-b', 'main,system,crash,events', '-c')
+        android_device.shot(out / f'{name}.png')
+
+    for theme in ('light', 'dark'):
+        use_theme(theme)
+        scenario(f'{theme}-french-page3-language-only', 'fr', 2, language='en')
+        scenario(f'{theme}-french-page3-document-only', 'fr', 2, document='en')
+        scenario(f'{theme}-french-page3-language-and-document', 'fr', 2, 'en', 'en')
+        scenario(f'{theme}-arabic-page2-language-only', 'ar', 1, language='ru')
+        scenario(f'{theme}-arabic-page2-document-only', 'ar', 1, document='ru')
+        scenario(f'{theme}-arabic-page2-language-and-document', 'ar', 1, 'ru', 'ru')
+        scenario(f'{theme}-french-page1-language-and-document', 'fr', 0, 'de', 'de')
+
+
+def three_button_information() -> None:
+    """Information only, not a pass: reader buttons beside a side navigation bar."""
+    shell('cmd overlay enable com.android.internal.systemui.navbar.threebutton')
+    shell('settings put system user_rotation 1')
+    ui = use_language('fr')
+    open_reader('fr', ui)
+    time.sleep(3)
+    screen = Screen()
+    button = wait_for(ui['reader.settings'])
+    print(f'INFO three-button landscape: bars {screen.points(screen.inset_left)}/'
+          f'{screen.points(screen.inset_right)}, usable until '
+          f'{screen.points(screen.width - screen.inset_right)}, settings button until '
+          f'{screen.points(button.right) if button else None}', flush=True)
+
+
+GROUPS = {
+    'switching': switching, 'portrait': portrait, 'sizes': sizes, 'displays': displays,
+    'landscape': landscape,
+}
 
 
 def main() -> None:
@@ -375,14 +467,15 @@ def main() -> None:
     view = (reading_texts(views) or [None])[0]
     while view:
         d = android_device.density()
-        print(f"  {view['name']}: {view['left'] / d:.0f} to {view['right'] / d:.0f}")
+        print(f"  VIEW {view['name']}: {view['left'] / d:.0f} to {view['right'] / d:.0f}")
         view = view['parent']
     if not reading_texts(views):
         raw = shell(f'dumpsys activity {APP}/.MainActivity')
         at = raw.find('View Hierarchy')
         print(f'No native text found. {len(raw)} characters, hierarchy at {at}, {len(views)} views')
-        print(raw[max(at, 0):][:6000])
     GROUPS[group](out)
+    if group == 'landscape':
+        three_button_information()
     adb_errors = adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'ReactNativeJS:E')
     crashes = [line for line in adb_errors.splitlines() if ' E ' in line]
     record('no crash or JavaScript error', not crashes, crashes[:12])

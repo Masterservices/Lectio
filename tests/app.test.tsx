@@ -1,5 +1,6 @@
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { useLocales } from 'expo-localization';
+import { router } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
@@ -123,6 +124,17 @@ describe('with sample documents', () => {
       width: '100%',
       maxWidth: 640,
     });
+  });
+
+  // Android reuses the open reader when another document is opened. The page number of the
+  // first document must not be applied to the second, which may be shorter: that closed the app.
+  test('opening a shorter document from the last page starts at its first page', async () => {
+    await openApp('/reader?id=miserables');
+    await press('button', 'Next page');
+    await press('button', 'Next page');
+    expect(screen.getByText('Page 3 of 3')).toBeTruthy();
+    await act(async () => router.setParams({ id: 'origin' }));
+    expect(screen.getByText('Page 1 of 1')).toBeTruthy();
   });
 
   test.each(languages)('%s: the sample switch is translated and works', async (language) => {

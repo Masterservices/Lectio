@@ -12,6 +12,7 @@ import { radii } from '@/theme/tokens';
 const tabs: { name: string; title: MessageKey; icon: IconName }[] = [
   { name: 'index', title: 'tabs.home', icon: 'home' },
   { name: 'library', title: 'tabs.library', icon: 'library' },
+  { name: 'progress', title: 'tabs.progress', icon: 'progress' },
   { name: 'settings', title: 'tabs.settings', icon: 'settings' },
 ];
 
@@ -35,7 +36,7 @@ export default function TabsLayout() {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
         },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 18 },
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 16 },
       }}>
       {tabs.map(({ name, title, icon }) => (
         <Tabs.Screen

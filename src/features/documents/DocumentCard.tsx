@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { ProgressBar } from '@/components/ProgressBar';
+import { ReadingWave } from '@/components/ReadingWave';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
 import type { LibraryDocument } from '@/types/document';
@@ -77,6 +78,35 @@ export function DocumentRow({
   );
 }
 
+/** Item for the Progress screen, with the reading wave. */
+export function DocumentProgress({
+  document,
+  onPress,
+  divided = false,
+}: Props & { divided?: boolean }) {
+  const { colors } = useTheme();
+  const status = useDocumentStatus()(document);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${document.title}, ${status}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.progress,
+        divided && { borderTopWidth: 1, borderTopColor: colors.border },
+        pressed && { backgroundColor: colors.surfaceMuted },
+      ]}>
+      <AppText variant="label" numberOfLines={2}>
+        {document.title}
+      </AppText>
+      <ReadingWave value={document.progress} />
+      <AppText variant="caption" color="textMuted">
+        {status}
+      </AppText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, gap: spacing.sm },
   cover: { alignItems: 'center', paddingBottom: spacing.sm },
@@ -85,4 +115,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   rowText: { flex: 1 },
+  progress: { gap: spacing.xs, padding: spacing.md },
 });

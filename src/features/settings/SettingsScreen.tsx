@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Card } from '@/components/Card';
@@ -14,7 +13,6 @@ import { useTheme, type AppearancePreference } from '@/theme/ThemeProvider';
 export function SettingsScreen() {
   const { t, preference: language, setPreference: setLanguage } = useI18n();
   const { preference: appearance, setPreference: setAppearance } = useTheme();
-  const router = useRouter();
   const [menu, setMenu] = useState<'appearance' | 'language' | null>(null);
   const close = () => setMenu(null);
 
@@ -38,13 +36,6 @@ export function SettingsScreen() {
           label={t('settings.language')}
           value={language === 'system' ? t('settings.system') : languageNames[language]}
           onPress={() => setMenu('language')}
-        />
-      </Card>
-      <Card flush>
-        <ListRow
-          icon="statistics"
-          label={t('statistics.title')}
-          onPress={() => router.push('/statistics')}
         />
       </Card>
       <DevSettings />

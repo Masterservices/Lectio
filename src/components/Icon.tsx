@@ -7,7 +7,7 @@ const glyphs = {
   home: 'home',
   library: 'book',
   settings: 'settings',
-  statistics: 'bar-chart-2',
+  progress: 'activity',
   import: 'plus',
   search: 'search',
   filter: 'sliders',

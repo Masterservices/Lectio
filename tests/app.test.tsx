@@ -41,7 +41,7 @@ test.each([
   ['/', 'Good morning'],
   ['/library', 'Library'],
   ['/settings', 'Settings'],
-  ['/statistics', 'Statistics'],
+  ['/progress', 'Progress'],
   ['/reader', 'Reader'],
   ['/missing', 'Page not found'],
 ])('%s opens the %s screen', async (url, title) => {
@@ -77,12 +77,23 @@ describe('without documents', () => {
     expect(app.getPathname()).toBe(path);
   });
 
-  test('statistics open from Settings', async () => {
-    const app = await openApp('/settings');
-    await press('button', 'Statistics');
-    expect(app.getPathname()).toBe('/statistics');
-    await press('button', 'Back');
-    expect(app.getPathname()).toBe('/settings');
+  test('the four tabs lead to their screens', async () => {
+    const app = await openApp();
+    for (const [tab, path] of [
+      ['Library', '/library'],
+      ['Progress', '/progress'],
+      ['Settings', '/settings'],
+      ['Home', '/'],
+    ] as const) {
+      await fireEvent.press(screen.getAllByText(tab).at(-1)!);
+      expect(app.getPathname()).toBe(path);
+    }
+  });
+
+  test('Progress shows no figures without documents', async () => {
+    await openApp('/progress');
+    expect(screen.getByText('No reading sessions yet')).toBeTruthy();
+    expect(screen.queryByText('0')).toBeNull();
   });
 });
 
@@ -95,6 +106,15 @@ describe('with sample documents', () => {
     await press('button', 'Resume reading');
     expect(app.getPathname()).toBe('/reader');
     expect(screen.getByRole('header', { name: 'Les Misérables' })).toBeTruthy();
+  });
+
+  test('Progress counts documents and opens the one being read', async () => {
+    const app = await openApp('/progress');
+    expect(screen.getByLabelText('In progress, 3')).toBeTruthy();
+    expect(screen.getByLabelText('Finished, 1')).toBeTruthy();
+    expect(screen.getByLabelText('Not started, 1')).toBeTruthy();
+    await press('button', 'Les Misérables, 42% read');
+    expect(app.getPathname()).toBe('/reader');
   });
 
   test('the library can be searched and reset', async () => {

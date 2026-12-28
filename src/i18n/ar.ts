@@ -3,6 +3,7 @@ import type { Messages } from './en';
 export const ar: Messages = {
   'tabs.home': 'الرئيسية',
   'tabs.library': 'المكتبة',
+  'tabs.progress': 'التقدم',
   'tabs.settings': 'الإعدادات',
   'common.back': 'رجوع',
   'common.close': 'إغلاق',
@@ -58,13 +59,18 @@ export const ar: Messages = {
   'reader.tone.sepia': 'بني فاتح',
   'reader.tone.night': 'ليلي',
   'reader.mode.upcoming': 'أوضاع القراءة المخطط لها',
-  'reader.mode.rsvp': 'كلمة واحدة في كل مرة بالسرعة التي تناسبك',
-  'reader.mode.orp': 'علامة مرئية لتوجيه النظر',
-  'reader.mode.bionic': 'إبراز بداية كل كلمة',
-  'statistics.title': 'الإحصائيات',
-  'statistics.empty.title': 'لا توجد جلسات قراءة بعد',
-  'statistics.empty.body':
+  'reader.mode.rsvp': 'RSVP',
+  'reader.mode.rsvp.body': 'كلمة واحدة في كل مرة بالسرعة التي تناسبك',
+  'reader.mode.orp': 'ORP',
+  'reader.mode.orp.body': 'علامة مرئية لتوجيه النظر',
+  'reader.mode.wordStarts': 'إبراز بدايات الكلمات',
+  'reader.mode.wordStarts.body': 'قابل للضبط ومستقل عن الأوضاع الأخرى',
+  'progress.title': 'التقدم',
+  'progress.empty.title': 'لا توجد جلسات قراءة بعد',
+  'progress.empty.body':
     'سيظهر هنا وقت القراءة والتقدم وسرعة القراءة الفعلية بعد جلستك الأولى.',
+  'progress.sessions':
+    'سيظهر هنا وقت القراءة والسرعة الفعلية عندما يقيس Lectio جلسات قراءتك.',
   'settings.title': 'الإعدادات',
   'settings.system': 'مثل الجهاز',
   'settings.appearance': 'المظهر',

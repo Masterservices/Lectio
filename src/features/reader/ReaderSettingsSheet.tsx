@@ -31,10 +31,10 @@ const tones: { value: ReaderTone; label: MessageKey }[] = [
 ];
 
 /** Reserved places for the modes built in L5 and L6. They are text, not controls. */
-const futureModes: { name: string; body: MessageKey }[] = [
-  { name: 'RSVP', body: 'reader.mode.rsvp' },
-  { name: 'ORP', body: 'reader.mode.orp' },
-  { name: 'Bionic Reading', body: 'reader.mode.bionic' },
+const futureModes: { name: MessageKey; body: MessageKey }[] = [
+  { name: 'reader.mode.rsvp', body: 'reader.mode.rsvp.body' },
+  { name: 'reader.mode.orp', body: 'reader.mode.orp.body' },
+  { name: 'reader.mode.wordStarts', body: 'reader.mode.wordStarts.body' },
 ];
 
 export function ReaderSettingsSheet({ visible, onClose, preferences, onChange }: Props) {
@@ -119,7 +119,7 @@ export function ReaderSettingsSheet({ visible, onClose, preferences, onChange }:
         {futureModes.map(({ name, body }) => (
           <View key={name}>
             <AppText variant="caption" style={styles.modeName}>
-              {name}
+              {t(name)}
             </AppText>
             <AppText variant="caption" color="textMuted">
               {t(body)}

@@ -3,6 +3,7 @@ import type { Messages } from './en';
 export const ru: Messages = {
   'tabs.home': 'Главная',
   'tabs.library': 'Библиотека',
+  'tabs.progress': 'Прогресс',
   'tabs.settings': 'Настройки',
   'common.back': 'Назад',
   'common.close': 'Закрыть',
@@ -58,13 +59,18 @@ export const ru: Messages = {
   'reader.tone.sepia': 'Сепия',
   'reader.tone.night': 'Ночь',
   'reader.mode.upcoming': 'Запланированные режимы чтения',
-  'reader.mode.rsvp': 'По одному слову в удобном темпе',
-  'reader.mode.orp': 'Визуальная метка, которая направляет взгляд',
-  'reader.mode.bionic': 'Выделение начала каждого слова',
-  'statistics.title': 'Статистика',
-  'statistics.empty.title': 'Сеансов чтения пока нет',
-  'statistics.empty.body':
+  'reader.mode.rsvp': 'RSVP',
+  'reader.mode.rsvp.body': 'По одному слову в удобном темпе',
+  'reader.mode.orp': 'ORP',
+  'reader.mode.orp.body': 'Визуальная метка, которая направляет взгляд',
+  'reader.mode.wordStarts': 'Выделение начала слов',
+  'reader.mode.wordStarts.body': 'Настраивается и не зависит от других режимов',
+  'progress.title': 'Прогресс',
+  'progress.empty.title': 'Сеансов чтения пока нет',
+  'progress.empty.body':
     'После первого сеанса здесь появятся время чтения, прогресс и фактическая скорость чтения.',
+  'progress.sessions':
+    'Время чтения и фактическая скорость появятся здесь, когда Lectio начнёт измерять сеансы чтения.',
   'settings.title': 'Настройки',
   'settings.system': 'Как на устройстве',
   'settings.appearance': 'Оформление',

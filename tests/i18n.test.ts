@@ -19,6 +19,9 @@ test.each(languages)('%s has every message, with no blanks', (language) => {
   }
 });
 
+/** International abbreviations, written the same in every language. */
+const acronyms = ['reader.mode.rsvp', 'reader.mode.orp'];
+
 const placeholders = (message: string) => (message.match(/\{\w+\}/g) ?? []).sort();
 
 test.each(languages)('%s keeps the same placeholders as English', (language) => {
@@ -35,6 +38,7 @@ test.each([
   ['ru', /\p{Script=Cyrillic}/u],
 ] as const)('%s messages use the right script', (language, script) => {
   for (const [key, message] of Object.entries(catalogs[language])) {
+    if (acronyms.includes(key)) continue;
     expect([key, message]).toEqual([key, expect.stringMatching(script)]);
   }
 });
@@ -46,6 +50,7 @@ test.each([
 ] as const)('%s messages are translated from English', (language, sameWords) => {
   const same = Object.entries(catalogs[language])
     .filter(([key, message]) => message === catalogs.en[key as keyof typeof catalogs.en])
+    .filter(([key]) => !acronyms.includes(key))
     .map(([key]) => key);
   expect(same).toEqual(sameWords);
 });
@@ -60,6 +65,10 @@ test('language resolution', () => {
   expect(resolveLanguage('system', ['es', 'ar', 'en'])).toBe('ar');
   expect(resolveLanguage('system', ['es', null])).toBe('en');
   expect(resolveLanguage('system', [])).toBe('en');
+});
+
+test('the trademarked name "Bionic Reading" is not used', () => {
+  expect(JSON.stringify(catalogs)).not.toMatch(/bionic/i);
 });
 
 test.each(languages)('%s is used when it is the device language', (language) => {

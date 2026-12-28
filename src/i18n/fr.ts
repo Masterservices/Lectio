@@ -3,6 +3,7 @@ import type { Messages } from './en';
 export const fr: Messages = {
   'tabs.home': 'Accueil',
   'tabs.library': 'Bibliothèque',
+  'tabs.progress': 'Progression',
   'tabs.settings': 'Paramètres',
   'common.back': 'Retour',
   'common.close': 'Fermer',
@@ -58,13 +59,18 @@ export const fr: Messages = {
   'reader.tone.sepia': 'Sépia',
   'reader.tone.night': 'Nuit',
   'reader.mode.upcoming': 'Modes de lecture prévus',
-  'reader.mode.rsvp': 'Un mot à la fois, à votre rythme',
-  'reader.mode.orp': 'Un repère visuel pour guider le regard',
-  'reader.mode.bionic': 'Le début de chaque mot mis en valeur',
-  'statistics.title': 'Statistiques',
-  'statistics.empty.title': 'Aucune session de lecture',
-  'statistics.empty.body':
+  'reader.mode.rsvp': 'RSVP',
+  'reader.mode.rsvp.body': 'Un mot à la fois, à votre rythme',
+  'reader.mode.orp': 'ORP',
+  'reader.mode.orp.body': 'Un repère visuel pour guider le regard',
+  'reader.mode.wordStarts': 'Mise en évidence des débuts de mots',
+  'reader.mode.wordStarts.body': 'Réglable et indépendante des autres modes',
+  'progress.title': 'Progression',
+  'progress.empty.title': 'Aucune session de lecture',
+  'progress.empty.body':
     'Votre temps de lecture, votre progression et votre vitesse réelle apparaîtront ici après votre première session.',
+  'progress.sessions':
+    'Le temps de lecture et la vitesse réelle apparaîtront ici quand Lectio mesurera vos sessions de lecture.',
   'settings.title': 'Paramètres',
   'settings.system': "Comme l'appareil",
   'settings.appearance': 'Apparence',

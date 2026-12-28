@@ -1,7 +1,9 @@
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii, spacing } from '@/theme/tokens';
+import { sinePath } from '@/utils/wave';
 
 import { AppText } from './AppText';
 
@@ -20,8 +22,10 @@ export function Wordmark() {
 }
 
 const lines = ['92%', '100%', '84%', '96%', '58%'] as const;
+const MARKED_LINE = 2;
+const WAVE_WIDTH = 60;
 
-/** A page of text with the reading mark; decorates empty screens. */
+/** A page of text whose marked line comes alive as a wave; decorates empty screens. */
 export function PageIllustration() {
   const { colors } = useTheme();
   return (
@@ -34,16 +38,23 @@ export function PageIllustration() {
           <View
             style={[
               styles.lineMark,
-              index === 2 && { backgroundColor: colors.accent },
+              index === MARKED_LINE && { backgroundColor: colors.accent },
             ]}
           />
           <View style={styles.lineSpace}>
-            <View
-              style={[
-                styles.line,
-                { width, backgroundColor: index === 2 ? colors.primary : colors.surfaceMuted },
-              ]}
-            />
+            {index === MARKED_LINE ? (
+              <Svg width={WAVE_WIDTH} height={14}>
+                <Path
+                  d={sinePath(WAVE_WIDTH, 7, 4.5, 20)}
+                  stroke={colors.primary}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              </Svg>
+            ) : (
+              <View style={[styles.line, { width, backgroundColor: colors.surfaceMuted }]} />
+            )}
           </View>
         </View>
       ))}

@@ -10,6 +10,7 @@ import {
 import { greetingKey } from '@/features/home/greeting';
 import { fontSizes, stepFontSize } from '@/features/reader/readerPreferences';
 import { serifFamily } from '@/theme/fonts';
+import { sinePath } from '@/utils/wave';
 
 const { documents } = sampleLibrary;
 const ids = (query: Partial<DocumentQuery>) =>
@@ -75,4 +76,14 @@ test('text size moves one step and stops at the ends', () => {
 test('the serif font follows the script of the text', () => {
   expect(serifFamily('Анна Каренина', 'semibold')).toBe('Literata_600SemiBold');
   expect(serifFamily('ألف ليلة', 'semibold')).toBe('NotoNaskhArabic_600SemiBold');
+});
+
+test('the wave starts at the middle, peaks at a quarter period and ends at the full width', () => {
+  const points = sinePath(41, 10, 5, 40)
+    .slice(1)
+    .split('L')
+    .map((point) => point.split(' ').map(Number));
+  expect(points[0]).toEqual([0, 10]);
+  expect(points.find(([x]) => x === 10)).toEqual([10, 5]);
+  expect(points.at(-1)![0]).toBe(41);
 });

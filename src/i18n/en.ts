@@ -2,6 +2,7 @@
 export const en = {
   'tabs.home': 'Home',
   'tabs.library': 'Library',
+  'tabs.progress': 'Progress',
   'tabs.settings': 'Settings',
   'common.back': 'Back',
   'common.close': 'Close',
@@ -57,13 +58,18 @@ export const en = {
   'reader.tone.sepia': 'Sepia',
   'reader.tone.night': 'Night',
   'reader.mode.upcoming': 'Reading modes planned',
-  'reader.mode.rsvp': 'One word at a time, at your speed',
-  'reader.mode.orp': 'A visual mark to guide the eye',
-  'reader.mode.bionic': 'The start of each word emphasized',
-  'statistics.title': 'Statistics',
-  'statistics.empty.title': 'No reading sessions yet',
-  'statistics.empty.body':
+  'reader.mode.rsvp': 'RSVP',
+  'reader.mode.rsvp.body': 'One word at a time, at your speed',
+  'reader.mode.orp': 'ORP',
+  'reader.mode.orp.body': 'A visual mark to guide the eye',
+  'reader.mode.wordStarts': 'Word-start emphasis',
+  'reader.mode.wordStarts.body': 'Adjustable, and independent of the other modes',
+  'progress.title': 'Progress',
+  'progress.empty.title': 'No reading sessions yet',
+  'progress.empty.body':
     'Your reading time, progress and actual reading speed will appear here after your first session.',
+  'progress.sessions':
+    'Reading time and actual speed will appear here once Lectio measures your reading sessions.',
   'settings.title': 'Settings',
   'settings.system': 'Same as device',
   'settings.appearance': 'Appearance',

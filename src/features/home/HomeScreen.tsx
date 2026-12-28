@@ -5,8 +5,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
-import { ProgressBar } from '@/components/ProgressBar';
 import { Wordmark } from '@/components/ReadingMark';
+import { ReadingWave } from '@/components/ReadingWave';
 import { Screen } from '@/components/Screen';
 import { DocumentRow } from '@/features/documents/DocumentCard';
 import { DocumentCover } from '@/features/documents/DocumentCover';
@@ -101,7 +101,7 @@ function ContinueCard({
             </AppText>
           ) : null}
           <View style={styles.progress}>
-            <ProgressBar value={document.progress} />
+            <ReadingWave value={document.progress} />
             <AppText variant="caption" color="textMuted">
               {status}
             </AppText>

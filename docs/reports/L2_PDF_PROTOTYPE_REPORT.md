@@ -2,7 +2,7 @@
 
 ## 1. Statut
 
-**Prototype terminé et mesuré sur émulateur. Essai sur le Huawei du propriétaire en attente.**
+**Mesures terminées sur émulateur et sur le Huawei du propriétaire. Choix du moteur en attente.**
 
 Aucune bibliothèque n'est ajoutée à Lectio et L2a n'est pas commencé.
 
@@ -99,29 +99,63 @@ affirmer qu'elle est endommagée.
 | Zoom à deux doigts | Oui | Oui | **Pas encore écrit** |
 | iPhone | Annoncé, non testé | Annoncé, non testé | **À écrire** |
 
-## 5. Recommandation
+## 5. Résultats sur le Huawei du propriétaire
 
-**Retenir C, sous réserve de votre essai sur Huawei**, et n'ajouter aucune bibliothèque PDF.
+Transmis par le propriétaire le 2026-12-28 : HUAWEI MAO-LX9N, Android 12, système 14.2.0.168, 7 646 Mo de
+mémoire. 77 étapes sur 78 ont un résultat : 76 réussies et 1 fermeture de l'application.
+
+| Mesure | A | B | C |
+| --- | --- | --- | --- |
+| Ouvrir 1 000 pages | 221 ms | **Application fermée** | 121 ms |
+| Ouvrir 100 pages scannées | 417 ms | 535 ms | **217 ms** |
+| Sauter à une page scannée, médiane | 465 ms | **200 ms** | 274 ms |
+| Plus long blocage en défilant les scans | **216 ms** | 16 ms | 33 ms |
+| Images en retard en défilant les scans | 18 sur 226 | 0 sur 321 | 0 sur 336 |
+| Plus long blocage, endurance | **400 ms** | 116 ms | 33 ms |
+| Mémoire ajoutée au maximum, scans | 152 Mo | **291 Mo** | 64 Mo |
+| Mémoire ajoutée au maximum, endurance | 162 Mo | **620 Mo** | 81 Mo |
+| Fermeture immédiate, 32 fois | Réussi | **Pas de résultat** | Réussi |
+
+- **Mémoire.** Tous les tests partagent la même application. La mémoire gardée par B gonfle donc les valeurs
+  brutes de C : seule la quantité ajoutée pendant chaque test est comparée ici. A garde de la mémoire juste
+  après la fermeture, puis en rend la plus grande partie avant le test suivant. B ne la rend pas : 870 Mo à la
+  fin de son endurance, 878 Mo au début du test suivant.
+- **B, 1 000 pages.** L'application s'est fermée. Le rapport du téléphone ne donne pas la cause ; le défaut vu
+  sur émulateur est probable, pas prouvé.
+- **B, fermeture immédiate.** Cette dernière étape n'a aucun résultat. C'est ce qui arrive si l'application se
+  ferme et que les tests ne sont pas repris, mais ce n'est pas prouvé non plus.
+- **Miniatures.** Aucune erreur. Le moteur Android direct fait la couverture en 24 ms, ou 91 ms pour un scan,
+  contre 48 et 112 ms avec `react-native-pdf-thumbnail`.
+- **Documents difficiles.** Même comportement que sur émulateur, dont les pages blanches sans erreur.
+- **PDF personnel de 340 pages, 0,8 Mo.** Copie en 109 ms, empreinte en 4 ms, miniature en 45 ms avec le
+  moteur Android. Le sélecteur de fichiers fonctionne donc sur ce Huawei.
+
+Non transmis : l'avis du propriétaire sur la netteté, le défilement et le zoom.
+
+## 6. Recommandation
+
+**Retenir C**, confirmé par les mesures du Huawei, et n'ajouter aucune bibliothèque PDF.
 
 - C a les plus petits pics de mémoire, aucun blocage long et aucun plantage dans ces tests.
 - Il fournit l'affichage et les miniatures avec un seul moteur.
 - **Son coût est réel :** Lectio devra maintenir ce code, ajouter le zoom et les pages de tailles
   différentes, et écrire une version iPhone. Le zoom peut révéler des difficultés non mesurées ici.
-- **A est la solution de repli** : stable, peu gourmande, zoom déjà prêt, mais avec des blocages sur les
+- **A est la solution de repli** : stable, zoom déjà prêt, mais avec des blocages de 0,2 à 0,4 seconde sur les
   scans.
-- **B n'est pas recommandé** : mémoire non rendue, plantage et permissions inutiles.
+- **B n'est pas recommandé** : il défile bien et saute vite aux pages, mais il ne rend pas la mémoire, peut
+  planter et ajoute des permissions inutiles.
 
 Pour les fichiers, `expo-file-system` a suffi : le sélecteur d'Android s'ouvre sans permission, puis la
-copie privée et l'empreinte fonctionnent. L'essai portait sur un seul petit PDF choisi dans Téléchargements.
+copie privée et l'empreinte fonctionnent, sur émulateur et sur le Huawei. Aucun gros PDF personnel n'a été essayé.
 
-## 6. Tests
+## 7. Tests
 
 | Contrôle | Résultat |
 | --- | --- |
 | Mesures, Android 12 et 14 | 156 étapes sur 156 à la dernière série |
 | Parcours manuel automatisé : boutons, sélecteur, partage, reprise | 15 sur 15 sur Android 12 et sur Android 14, au second essai pour Android 14 : une fenêtre système de l'émulateur couvrait l'application au premier |
 | Lectio : types, règles de code, tests | Réussis, 108 sur 108 |
-| Huawei | **Non testé : votre essai** |
+| Huawei, par le propriétaire | 76 étapes réussies sur 78 ; 1 fermeture et 1 sans résultat, toutes deux avec B |
 | iPhone | Non compilé, non testé |
 
 **Erreur de mesure corrigée.** Les trois premières séries sur Android 12 utilisaient un écran de 640 × 1280 au
@@ -130,14 +164,14 @@ lieu de 1080 × 2388. Leurs vitesses ne sont pas utilisées ici.
 Des captures ont été enregistrées avec les résultats, mais je n'ai pas pu les regarder : mon environnement
 n'a pas accès au stockage des fichiers GitHub. La netteté est donc à juger sur votre téléphone.
 
-## 7. Limites
+## 8. Limites
 
-- Émulateur sans carte graphique réelle, ni version Huawei d'Android.
+- Un seul téléphone réel, avec beaucoup de mémoire (8 Go) ; aucun modèle d'entrée de gamme.
 - PDF fabriqués pour l'essai : pas de vrais livres, formulaires ou tableaux complexes.
 - La batterie et la chaleur ne sont pas mesurées.
 - `npm audit` signale 3 alertes modérées dans les outils d'Expo, déjà suivies depuis L0.
 
-## 8. Essai sur votre Huawei
+## 9. Mode d'emploi de l'essai sur Huawei
 
 Fichier : [`lectio-pdf-lab-apk`](https://github.com/Masterservices/Lectio/actions/runs/52354355347), bas de
 page, section « Artifacts ». SHA-256 de l'APK :
@@ -152,13 +186,13 @@ L'application s'installe à côté de Lectio, sans le remplacer. Elle n'a pas ac
 5. Touchez « Partager les résultats » et envoyez-moi le texte. Il contient le modèle du téléphone et les
    mesures, mais ni nom de fichier ni contenu.
 
-## 9. Décisions attendues après l'essai
+## 10. Décisions attendues
 
 1. Le moteur PDF (Q-011).
 2. La sauvegarde Android (Q-012) : voir [les conséquences](../specs/L2_BACKUP_OPTIONS.md).
 3. L'autorisation de commencer L2a.
 
-## 10. Fichiers et Git
+## 11. Fichiers et Git
 
 - **Prototype :** `prototypes/pdf-lab/` et `.github/workflows/pdf-lab.yml`.
 - **Hors prototype :** `tsconfig.json` et `eslint.config.js` ignorent ce dossier. Aucun fichier de

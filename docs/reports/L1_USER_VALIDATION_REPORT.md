@@ -51,7 +51,8 @@ un plantage trouvé pendant l'analyse, ont été corrigés avant cette validatio
 
 ## 6. Informations non transmises
 
-- Modèle exact (« Nova i11 » a été indiqué), version d'Android ou d'EMUI et type de navigation.
+- Modèle exact (« Nova i11 » a été indiqué), version d'Android ou d'EMUI et type de navigation. L'essai PDF du
+  même jour a ensuite indiqué HUAWEI MAO-LX9N, Android 12, système 14.2.0.168.
 - Résultats détaillés pour TalkBack, les tablettes, la vitesse et la batterie.
 
 ## 7. Limites connues qui restent ouvertes

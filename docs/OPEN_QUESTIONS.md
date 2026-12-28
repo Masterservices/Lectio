@@ -100,8 +100,8 @@ D-025. Later changes to the design remain possible with the owner's agreement.
 - **Milestone:** L2
 - **Why it matters:** They are native code and determine what works on Huawei phones.
 - **Options:** A. `react-native-pdf-renderer`. B. `react-native-pdf`. C. A small Lectio native module.
-- **Recommendation after the [prototype](reports/L2_PDF_PROTOTYPE_REPORT.md):** C, subject to the owner's
-  Huawei test. A is the fallback. No separate thumbnail package is needed.
+- **Recommendation after the [prototype](reports/L2_PDF_PROTOTYPE_REPORT.md):** C, confirmed by
+  the owner's Huawei measurements. A is the fallback. No separate thumbnail package is needed.
 - **Blocked:** L2a, yes.
 
 ## Q-012: Which Android permissions and backup behavior?

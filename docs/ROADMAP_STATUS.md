@@ -6,7 +6,7 @@ Last updated: 2026-12-28
 | --- | --- | --- |
 | L0 Repository audit | Completed | [L0 report](reports/L0_AUDIT_REPORT.md) |
 | L1 Application foundation | **VALIDÉ — tests physiques Huawei réussis** (Android). iOS postponed, not tested | [User validation](reports/L1_USER_VALIDATION_REPORT.md), [Foundation](reports/L1_FOUNDATION_REPORT.md), [UI/UX](reports/L1_UI_UX_REPORT.md), [Android](reports/L1_ANDROID_REPORT.md), [Reader fix](reports/L1_READER_FIX_REPORT.md) |
-| L2 Document library and PDF import | Not started; isolated PDF prototype awaits the owner's Huawei test | [Specification](specs/L2_SPECIFICATION.md), [PDF prototype](reports/L2_PDF_PROTOTYPE_REPORT.md) |
+| L2 Document library and PDF import | Not started; PDF prototype measured on the owner's Huawei, engine choice and authorization awaited | [Specification](specs/L2_SPECIFICATION.md), [PDF prototype](reports/L2_PDF_PROTOTYPE_REPORT.md) |
 | L3 PDF extraction and structure | Not started | |
 | L4 Reading engine and navigation | Not started | |
 | L5 RSVP and ORP | Not started | |

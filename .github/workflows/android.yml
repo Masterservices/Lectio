@@ -10,7 +10,8 @@ on:
       - 'assets/**'
       - 'app.json'
       - 'package-lock.json'
-      - 'scripts/android_check.py'
+      - 'scripts/android_*.py'
+      - 'scripts/reader_layout_check.py'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -64,11 +65,27 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: android-check
+            run: scripts/android_check.py
+          - name: reader-portrait
+            run: scripts/reader_layout_check.py portrait
+          - name: reader-sizes
+            run: scripts/reader_layout_check.py sizes
+          - name: reader-displays
+            run: scripts/reader_layout_check.py displays
+          - name: reader-landscape
+            run: scripts/reader_layout_check.py landscape
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: lectio-preview-apk
+      - run: python3 -m pip install --quiet pillow
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -85,10 +102,10 @@ jobs:
             adb shell wm size 1080x1920
             adb shell wm density 480
             adb install lectio-preview.apk
-            python3 scripts/android_check.py android-check
+            python3 ${{ matrix.run }} ${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-check
-          path: android-check
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}
           retention-days: 14

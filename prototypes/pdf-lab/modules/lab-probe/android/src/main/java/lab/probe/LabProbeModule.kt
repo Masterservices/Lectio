@@ -298,7 +298,7 @@ class LabProbeModule : Module() {
       .associateWith { File(folder, it).path }
   }
 
-  /** A PDF of full-page 300 dpi images, about 90 MB: too large to ship in the application file. */
+  /** A PDF of full-page 300 dpi images, about 70 MB: too large to ship in the application file. */
   private fun writeScan(target: OutputStream, images: List<ByteArray>) {
     val offsets = ArrayList<Long>()
     var position = 0L

@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 APP = 'com.masterservices.lectio.pdflab'
 GROUPS = {
@@ -18,6 +19,7 @@ GROUPS = {
         *(f'endurance:{engine}' for engine in 'abc'),
         *(f'difficile:{engine}' for engine in 'abc'),
         'difficile-miniature',
+        *(f'fermeture:{engine}' for engine in 'abc'),
     ],
 }
 
@@ -43,8 +45,8 @@ def lines() -> list[dict]:
 def crash_reason() -> str:
     text = adb('logcat', '-d', '-v', 'raw', '-b', 'crash')
     text += adb('shell', f'dumpsys activity exit-info {APP} | head -30')
-    wanted = r'(?i)^\s*(FATAL|java\.|Caused by|signal |Abort|#0[0-5] |.*reason=)'
-    return '\n'.join(line[:220] for line in text.splitlines() if re.match(wanted, line))[:2500]
+    wanted = r'(?i)^\s*(FATAL|java\.|Caused by|signal |Abort|#0[0-9] |at |.*reason=)'
+    return '\n'.join(line[:220] for line in text.splitlines() if re.match(wanted, line))[:4000]
 
 
 def run(selection: str) -> list[dict]:
@@ -86,13 +88,96 @@ def screenshots(out: pathlib.Path) -> None:
             (out / f'{name}-{engine}.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
 
 
+def screen() -> list[tuple[str, int, int]]:
+    """Every text on screen with its centre."""
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+    try:
+        root = ET.fromstring(adb('shell', 'cat', '/sdcard/ui.xml'))
+    except ET.ParseError:
+        return []
+    found = []
+    for node in root.iter('node'):
+        left, top, right, bottom = map(int, re.findall(r'-?\d+', node.get('bounds', '[0,0][0,0]')))
+        label = node.get('text') or node.get('content-desc') or ''
+        if label and right > left and bottom > top:
+            found.append((label, (left + right) // 2, (top + bottom) // 2))
+    return found
+
+
+def wait_for(pattern: str, seconds: int = 25) -> str:
+    end = time.time() + seconds
+    while time.time() < end:
+        for label, _, _ in screen():
+            if re.search(pattern, label):
+                return label
+        time.sleep(1)
+    return ''
+
+
+def tap(pattern: str) -> bool:
+    """Scrolls down until the text is found, then taps it."""
+    for _ in range(8):
+        for label, x, y in screen():
+            if re.search(pattern, label) and 150 < y < 2250:
+                adb('shell', 'input', 'tap', str(x), str(y))
+                time.sleep(2)
+                return True
+        adb('shell', 'input', 'swipe', '540', '1700', '540', '900', '400')
+        time.sleep(1)
+    return False
+
+
+def by_hand() -> bool:
+    """Uses the application as the tester will: buttons, engines, Android's file picker, sharing."""
+    checks = []
+
+    def check(name: str, detail: object) -> None:
+        checks.append(bool(detail))
+        print('PASS' if detail else 'FAIL', name, '|', str(detail)[:300], flush=True)
+        if not detail:
+            print([label for label, _, _ in screen()], flush=True)
+
+    source = pathlib.Path('prototypes/pdf-lab/modules/lab-probe/android/src/main/assets/pdf/langues.pdf')
+    adb('push', str(source), '/sdcard/Download/lecture-essai.pdf')
+    adb('shell', 'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/lecture-essai.pdf')
+    adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
+    check('home', wait_for('Lancer tous les tests'))
+    check('open a sample', tap('^Cinq langues$') and wait_for(r'(5 pages, prêt|Page \d+ sur 5)'))
+    for engine in 'BC':
+        check(f'switch to {engine}', tap(f'^{engine}$') and wait_for(r'(5 pages, prêt|Page \d+ sur 5)'))
+        adb('shell', 'input', 'swipe', '540', '1800', '540', '600', '300')
+        check(f'scroll with {engine}', wait_for(r'Page [2-5] sur 5'))
+    check('close', tap('^Fermer$') and wait_for('Essai à la main|Labo PDF'))
+    check('password message', tap('^Mot de passe$') and wait_for('Refusé|Erreur'))
+    tap('^Fermer$')
+    check('picker opens', tap('Choisir un de mes PDF') and wait_for('lecture-essai'))
+    check('chosen PDF opens', tap('lecture-essai') and wait_for(r'Mon PDF.*(5 pages, prêt|Page \d+ sur 5)'))
+    tap('^Fermer$')
+    adb('shell', 'input', 'swipe', '540', '600', '540', '2200', '200')
+    check('picker cancelled', tap('Choisir un de mes PDF') and (adb('shell', 'input', 'keyevent', 'BACK') or True)
+          and wait_for('Sélection annulée|Labo PDF'))
+    check('start the tests', tap('^Lancer tous les tests$') and wait_for('Test en cours'))
+    time.sleep(20)
+    adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
+    check('resume offered', wait_for('^Reprendre'))
+    check('share', tap('Partager les résultats') and wait_for('Labo PDF Lectio 0'))
+    adb('shell', 'input', 'keyevent', 'BACK')
+    note = next((label for label, _, _ in screen() if 'PDF choisi' in label), '')
+    check('report', note)
+    print(note, flush=True)
+    return all(checks)
+
+
 def main() -> None:
     group = sys.argv[1]
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    if group == 'captures':
+    if group == 'manuel':
+        good = by_hand()
         screenshots(out)
-        return
+        sys.exit(0 if good else 1)
     results = [result for selection in GROUPS[group] for result in run(selection)]
     (out / 'results.json').write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
     good = sum(result['ok'] for result in results)

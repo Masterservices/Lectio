@@ -73,10 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [31, 34]
-        group: [affichage, reste, captures]
-        exclude:
-          - api: 34
-            group: captures
+        group: [affichage, reste, manuel]
     name: ${{ matrix.group }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4

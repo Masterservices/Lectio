@@ -27,7 +27,7 @@ interface Journal {
 const samples = {
   langues: 'Cinq langues',
   long: '1 000 pages',
-  scan: '100 pages scannées, 90 Mo',
+  scan: '100 pages scannées, 70 Mo',
   mixte: 'Formats mélangés',
   geante: 'Page géante',
   'pages-abimees': 'Pages abîmées',
@@ -96,12 +96,13 @@ function Lab() {
       probe.log(JSON.stringify(result));
     };
     if (state.running && list[state.index]) {
-      add({ id: list[state.index]!.id, ok: false, crash: true });
+      add({ id: list[state.index]!.id, ok: false, crash: true, phase: probe.load('phase') });
       state.index++;
     }
     while (state.index < list.length) {
       const step = list[state.index]!;
       setStatus(`${state.index + 1} sur ${list.length} : ${step.title}`);
+      probe.save('phase', '');
       save({ ...state, running: true });
       try {
         add({ id: step.id, ...(await step.run(stage)) });
@@ -263,7 +264,10 @@ function Lab() {
       {documents && (
         <>
           <Text style={styles.heading}>1. Tests automatiques</Text>
-          <Text style={styles.text}>Plusieurs minutes. Laissez l’écran allumé et ne le touchez pas.</Text>
+          <Text style={styles.text}>
+            Environ 10 minutes. Ne touchez pas l’écran. Si l’application se ferme toute seule, rouvrez-la et
+            touchez « Reprendre » : c’est un résultat utile.
+          </Text>
           {unfinished && (
             <Button
               strong

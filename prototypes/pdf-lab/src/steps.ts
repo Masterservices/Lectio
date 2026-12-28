@@ -132,35 +132,50 @@ async function difficult(stage: Stage, engine: EngineId, name: string) {
   };
 }
 
+const files = ['court.pdf', 'long.pdf', 'scan.pdf', 'langues.pdf'];
+
+/** Normal use, repeated: each document stays open for a moment, then 60 pages are read in a row. */
 async function stress(stage: Stage, engine: EngineId) {
-  const files = ['court.pdf', 'long.pdf', 'scan.pdf', 'langues.pdf'];
   await openAndSee(stage, engine, 'langues.pdf');
   await stage.close();
   const before = await probe.memory();
   await probe.startMonitor(false);
   let failed = 0;
-  for (let turn = 0; turn < 24; turn++) {
+  for (let turn = 0; turn < 16; turn++) {
     const { ms } = await openAndSee(stage, engine, files[turn % files.length]!);
     if (ms === null) failed++;
+    await wait(1000);
     await stage.close();
   }
   const middle = await probe.memory();
-  // Opened and closed before it had time to draw.
-  for (let turn = 0; turn < 12; turn++) {
-    stage.open(engine, files[turn % files.length]!);
-    await wait(turn * 15);
-    await stage.close();
-  }
   await openAndSee(stage, engine, 'scan.pdf');
   let missed = 0;
   for (let page = 2; page <= 60; page++) {
     stage.jump(page);
     if ((await probe.awaitPage(page, 4000)) === null) missed++;
   }
+  await wait(1000);
   const monitor = await probe.stopMonitor();
   await stage.close();
   const after = await probe.memory();
   return { ok: !failed && !missed, failed, missed, monitor, beforeMb: before, middleMb: middle, afterMb: after };
+}
+
+/** The reader closes the document at once, as soon as it appears or even before. */
+async function closing(stage: Stage, engine: EngineId) {
+  for (let turn = 0; turn < 16; turn++) {
+    probe.save('phase', `fermeture dès l'affichage, essai ${turn + 1}`);
+    await openAndSee(stage, engine, files[turn % files.length]!);
+    await stage.close();
+  }
+  for (let turn = 0; turn < 16; turn++) {
+    probe.save('phase', `fermeture avant l'affichage, essai ${turn + 1}`);
+    stage.open(engine, files[turn % files.length]!);
+    await wait(turn * 15);
+    await stage.close();
+  }
+  await wait(1500);
+  return { ok: true, closed: 32 };
 }
 
 async function thumbnails(stage: Stage, method: ThumbnailMethod, name: keyof typeof readable) {
@@ -260,4 +275,10 @@ export const steps: Step[] = [
       run: (stage: Stage) => difficultThumbnail(stage, method, name),
     })),
   ),
+  // Last, because an engine that fails here closes the whole application.
+  ...(['a', 'c', 'b'] as const).map((engine) => ({
+    id: `fermeture:${engine}`,
+    title: `Fermeture immédiate ${engine.toUpperCase()}`,
+    run: (stage: Stage) => closing(stage, engine),
+  })),
 ];

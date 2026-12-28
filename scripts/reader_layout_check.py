@@ -410,7 +410,6 @@ def switching(out: pathlib.Path) -> None:
                + (f'shows "{position}"' if in_reader else explain()))
         if not in_reader or not kept:
             print(crash_log(), flush=True)
-            adb('logcat', '-b', 'main,system,crash,events', '-c')
         android_device.shot(out / f'{name}.png')
 
     for theme in ('light', 'dark'):
@@ -433,6 +432,9 @@ def three_button_information() -> None:
     time.sleep(3)
     screen = Screen()
     button = wait_for(ui['reader.settings'])
+    print('INFO bars', shell("dumpsys window displays | grep -iE 'type=(navigationBars|displayCutout)' | "
+                             "head -4").replace('\n', ' | ')[:700],
+          shell('settings get secure navigation_mode').strip())
     print(f'INFO three-button landscape: bars {screen.points(screen.inset_left)}/'
           f'{screen.points(screen.inset_right)}, usable until '
           f'{screen.points(screen.width - screen.inset_right)}, settings button until '
@@ -448,7 +450,8 @@ GROUPS = {
 def main() -> None:
     group, out = sys.argv[1], pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    adb('logcat', '-c')
+    adb('logcat', '-b', 'main,system,crash,events', '-c')
+    adb('logcat', '-G', '16M')
     shell('settings put global hide_error_dialogs 1')
     shell('settings put system accelerometer_rotation 0')
     # The reader's page layer is animated, so test it with animations as people see it.
@@ -476,9 +479,11 @@ def main() -> None:
     GROUPS[group](out)
     if group == 'landscape':
         three_button_information()
-    adb_errors = adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'ReactNativeJS:E')
-    crashes = [line for line in adb_errors.splitlines() if ' E ' in line]
-    record('no crash or JavaScript error', not crashes, crashes[:12])
+    # The log is never cleared during a group, so every crash since the start is counted here.
+    events = adb('logcat', '-d', '-b', 'main,crash,events').splitlines()
+    crashes = [line[:300] for line in events
+               if ('am_crash' in line and APP in line) or ' E ReactNativeJS' in line]
+    record('no crash or JavaScript error', not crashes, crashes[:4])
     (out / 'report.json').write_text(json.dumps(results, ensure_ascii=False, indent=1))
     failed = sum(not result['ok'] for result in results)
     print(f'{group}: {len(results) - failed} passed, {failed} failed')

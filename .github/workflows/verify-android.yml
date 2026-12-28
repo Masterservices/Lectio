@@ -3,11 +3,13 @@ name: Verify Android files
 # Downloads the files of an earlier Android run, as a person would, and checks them.
 on:
   push:
-    paths: ['.github/workflows/verify-android.yml', 'scripts/check_screenshots.py']
+    paths: ['scripts/check_screenshots.py']
   workflow_dispatch:
     inputs:
       run:
         description: Number of the Android preview run (default, the latest successful one)
+      before:
+        description: Earlier run to compare the screenshots with
 
 permissions:
   actions: read
@@ -20,6 +22,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       RUN: ${{ inputs.run }}
+      BEFORE: ${{ inputs.before }}
     steps:
       - uses: actions/checkout@v4
       - name: Download both files
@@ -39,3 +42,14 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 scripts/check_screenshots.py files/android-check
+      - name: Compare with the earlier run
+        if: ${{ inputs.before }}
+        run: |
+          gh run download "$BEFORE" --dir before
+          python3 scripts/compare_screenshots.py before files avant-apres
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && inputs.before }}
+        with:
+          name: avant-apres
+          path: avant-apres
+          retention-days: 14

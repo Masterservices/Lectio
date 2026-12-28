@@ -90,12 +90,11 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
+          profile: pixel_5
           cores: 4
           ram-size: 4096M
           disable-animations: true
           script: |
-            adb shell wm size 1080x2388
-            adb shell wm density 440
             adb install lectio-pdf-lab.apk
             python3 prototypes/pdf-lab/scripts/lab_check.py ${{ matrix.group }} results
       - uses: actions/upload-artifact@v4

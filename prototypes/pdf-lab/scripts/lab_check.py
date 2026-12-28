@@ -186,6 +186,10 @@ def main() -> None:
     group = sys.argv[1]
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
+    size = adb('shell', 'wm size; wm density')
+    print(size, flush=True)
+    # A smaller screen would make every engine look faster than on a phone.
+    assert '1080x2340' in size, 'The emulator does not have the expected screen'
     if group == 'manuel':
         good = by_hand()
         screenshots(out)

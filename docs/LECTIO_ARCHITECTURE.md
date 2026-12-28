@@ -1,7 +1,7 @@
 # Lectio architecture
 
-Status: accepted with L1. The interface, theme and language layers exist; `core`, `storage`
-and `integrations` do not yet. Interface details are in [UI.md](architecture/UI.md).
+Status: accepted with L1. The interface, theme and language layers exist, and `storage`
+holds preferences only. `core` and `integrations` do not exist yet. Interface details are in [UI.md](architecture/UI.md).
 
 ## Principles
 
@@ -23,7 +23,7 @@ app/                     Routes only (Expo Router)
             sinus/       SinusEngine adapter
 src/components/          Shared interface components
 src/theme/               Design tokens and appearance
-src/i18n/                French, English and Arabic messages, text direction
+src/i18n/                Messages in five languages, text direction
 src/types/               Shared domain types
 ```
 
@@ -53,7 +53,10 @@ sentence, because those change whenever the splitting rules improve.
 
 ## Storage
 
-Proposed: SQLite (`expo-sqlite`) for metadata, positions, settings and sessions,
+Preferences (language and appearance) are saved with `expo-sqlite/kv-store`. If storage
+fails, the choice still applies until the app closes.
+
+Proposed for L2: SQLite (`expo-sqlite`) for metadata, positions and sessions,
 with versioned migrations. PDFs live in the app's private file storage. See Q-006.
 
 ## SinusEngine
@@ -65,7 +68,9 @@ available, and a request to render text with a profile. The default adapter repo
 The real SinusEngine repository was **not inspected** in L0. No SinusEngine function
 is assumed here. Verification belongs to L7.
 
-## Arabic and the reading engine
+## Document languages and the reading engine
+
+The engine must plan for French, English, Arabic, Russian and German documents.
 
 Direction belongs to the document, not the interface: an Arabic PDF must read right-to-left
 in a French interface. From L3, each text block will carry its own language and direction.
@@ -75,14 +80,19 @@ Known consequences for later milestones:
 - PDF files may store Arabic in visual order or as presentation forms; L3 must test this.
 - Arabic letters join, so ORP and Bionic Reading (L5, L6) must not split a word into
   separately shaped pieces.
+- Sentence and abbreviation rules differ in all five languages, for example Russian `т. е.`
+  and German `z. B.`, or ordinals such as `3. Oktober`.
+- German compound words are long; RSVP width, ORP and word-length timing must be tested
+  with them.
+- Hyphenation repair in L3 must keep real hyphens, such as `PDF-Dokument`.
 - Sentence rules must handle the Arabic punctuation marks `؟`, `؛` and `،`.
 
 ## Dependency plan
 
 | Milestone | Dependencies |
 | --- | --- |
-| L1 | Expo SDK 58 base, Expo Router, Jest, ESLint |
-| L2 | `expo-document-picker`, `expo-file-system`, `expo-sqlite`, `expo-crypto` (duplicate detection) |
+| L1 | Expo SDK 58 base, Expo Router, `expo-localization`, `expo-sqlite`, Jest, ESLint |
+| L2 | `expo-document-picker`, `expo-file-system`, `expo-crypto` (duplicate detection) |
 | L3 | PDF solution selected after a prototype |
 | L5/L6 | Use Reanimated directly only where measurement justifies it |
 

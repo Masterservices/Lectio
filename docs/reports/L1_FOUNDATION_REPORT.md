@@ -15,20 +15,21 @@ not been launched on Android or iOS, which L1 acceptance requires.
 ## 2. Objective
 
 Create the mobile application: configuration, navigation, design tokens, main screens,
-basic components, light and dark themes. Decision D-005 added French, English and Arabic
-with right-to-left layout.
+basic components, light and dark themes. Decision D-011 sets five languages: French, English,
+Arabic, Russian and German, with right-to-left layout for Arabic only and a saved choice.
 
 ## 3. Work performed
 
 - Created the Expo SDK 58 project with strict TypeScript.
 - Added Home, Library, Statistics, Settings, Reader and Page not found screens.
 - Added design tokens, light and dark palettes, and an appearance setting.
-- Added French, English and Arabic, chosen from the device or in Settings.
+- Added French, English, Arabic, Russian and German, chosen from the device or in Settings.
+- Saved the language and appearance choices, with a fallback if storage fails.
 - Added type checking, linting, tests and a GitHub Actions workflow.
-- Found and fixed tab labels that were clipped in French and Arabic.
+- Found and fixed tab labels that were clipped in several languages, and a German label that was
+  shortened on 320-point screens.
 
-Not finished, by design: settings are lost when the app closes (storage starts in L2), PDF
-import is disabled, and the reader and statistics are empty.
+Not finished, by design: PDF import is disabled, and the reader and statistics are empty.
 
 Changes from the L0 proposal: the progress bar moves to L2, when it has something to show.
 Orange is defined but not displayed yet. The app has no custom icon or splash screen.
@@ -40,12 +41,13 @@ Created:
 - Configuration: `package.json`, `package-lock.json`, `app.json`, `tsconfig.json`,
   `eslint.config.js`, `.gitignore`, `scripts/prepare-types.js`, `.github/workflows/ci.yml`
 - Routes: `app/` (8 files)
-- Interface: `src/components/` (7), `src/features/` (5), `src/theme/` (3), `src/i18n/` (5)
+- Interface: `src/components/` (7), `src/features/` (5), `src/theme/` (3), `src/i18n/` (7),
+  `src/storage/` (3)
 - Tests: `tests/` (3 files)
 - Documentation: `README.md`, `docs/architecture/UI.md`, `docs/testing/L1_SCREENS.png`,
   this report
 
-Modified: `docs/DECISIONS.md`, `docs/OPEN_QUESTIONS.md`, `docs/ROADMAP_STATUS.md`,
+Modified: `LECTIO_MASTER_SPEC.md` (interface languages section only), `docs/DECISIONS.md`, `docs/OPEN_QUESTIONS.md`, `docs/ROADMAP_STATUS.md`,
 `docs/LECTIO_ARCHITECTURE.md`.
 
 Deleted: two `.gitkeep` placeholders in folders that now contain files.
@@ -55,6 +57,7 @@ Deleted: two `.gitkeep` placeholders in folders that now contain files.
 - D-009: direction is set on the root view. The usual React Native method needs a restart.
 - D-010: a small typed catalog replaces a translation library; missing messages fail the
   type check.
+- D-012: preferences use the key-value store of `expo-sqlite`. No L2 feature was started.
 - iOS must declare supported languages in `app.json`, otherwise it does not offer them.
 - ESLint 9 is used although npm marks it as no longer supported. A move to 10 has not been
   tried.
@@ -65,23 +68,24 @@ Deleted: two `.gitkeep` placeholders in folders that now contain files.
 | --- | --- |
 | Type check | Pass |
 | Lint | Pass; the rule isolating `src/core` was confirmed to reject a bad import |
-| Automated tests | 41 of 41 pass |
+| Automated tests | 62 of 62 pass, including selection and restart in each language |
 | Android JavaScript bundle | Pass, 2.6 MB |
 | iOS JavaScript bundle | Pass, 2.6 MB |
-| Native project generation | Pass; Arabic and right-to-left settings present in both |
-| Browser check | 80 screens pass: 5 screens, 4 sizes, 4 language and theme pairs |
-| GitHub Actions | Pass on `1def4da`: clean install, types, lint, tests, both bundles |
+| Native project generation | Pass; all five languages declared on both |
+| Browser check | 100 screens pass: 5 screens, 4 sizes, 5 languages. Choice kept after reload in all 5 |
+| GitHub Actions | CIPENDING |
 | `expo-doctor` | 18 of 20; the other 2 need a host blocked in this environment |
 | `npm audit` | 15 findings (11 moderate, 4 high) |
 
-The browser check looks for script errors, horizontal overflow and clipped tab labels. It is
+The browser check looks for script errors, horizontal overflow and clipped or shortened tab labels. It is
 a manual script, not part of CI.
 
 The 4 high findings come from `parse5`, used only by test tools. Runtime dependencies have
 3 moderate findings in Expo's build tooling. `npm audit fix` changed nothing, and the forced
 fix would downgrade Expo to SDK 52, so it was not applied.
 
-**Not executed:** compiled Android app, compiled iOS app, launch on any phone, emulator or
+**Not executed:** saving preferences with the real SQLite store (tests replace it and the
+browser uses its own storage), compiled Android app, compiled iOS app, launch on any phone, emulator or
 simulator, screen readers, large system font sizes, Expo Go.
 
 **Platforms tested:** Linux and Chromium only.
@@ -92,7 +96,7 @@ simulator, screen readers, large system font sizes, Expo Go.
 2. Right-to-left layout is confirmed in a browser only. The iOS swipe-back gesture may keep
    the device direction.
 3. Android compilation needs `dl.google.com`, which is blocked in this environment.
-4. The Arabic text has not been reviewed by a native speaker (Q-007).
+4. The translations have not been reviewed by native speakers (Q-007).
 5. Expo enables Android backup by default. Before L2 stores documents, decide whether to
    exclude them, because backup may copy them to the user's cloud account.
 
@@ -106,7 +110,8 @@ L1. Q-006 (copy imported PDFs) is needed before L2. Q-001 and Q-007 do not block
 L2 has **not** been started and needs explicit authorization. To complete L1:
 
 1. Launch the app on one Android device and one iOS device.
-2. On each: open every screen, switch to Arabic and back, switch light and dark, rotate.
+2. On each: open every screen, try all five languages, switch light and dark, rotate.
+   Then choose a language, close the app fully, reopen it and check that it was kept.
 3. Record the results here and mark L1 as completed.
 
 ## 10. Git status

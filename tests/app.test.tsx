@@ -3,9 +3,19 @@ import { useLocales } from 'expo-localization';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
+import { catalogs, directionOf, languageNames, languages } from '@/i18n/languages';
+import { keyValueStore } from '@/storage/keyValueStore';
 import { palettes } from '@/theme/tokens';
 
 jest.mock('expo-localization', () => ({ useLocales: jest.fn() }));
+
+const mockStored = new Map<string, string>();
+jest.mock('@/storage/keyValueStore', () => ({
+  keyValueStore: {
+    get: jest.fn((key: string) => mockStored.get(key) ?? null),
+    set: jest.fn((key: string, value: string) => void mockStored.set(key, value)),
+  },
+}));
 
 const setDeviceLanguage = (languageCode: string) =>
   jest
@@ -17,7 +27,12 @@ const press = (role: string, name: string) => fireEvent.press(screen.getByRole(r
 const styleOf = (element: { props: { style?: unknown } }) =>
   StyleSheet.flatten(element.props.style as object) as Record<string, unknown>;
 
-beforeEach(() => setDeviceLanguage('en'));
+const direction = () => styleOf(screen.getByTestId('direction-root')).direction;
+
+beforeEach(() => {
+  mockStored.clear();
+  setDeviceLanguage('en');
+});
 
 test.each([
   ['/', 'Lectio'],
@@ -62,20 +77,65 @@ test('dark appearance changes the colors', async () => {
   expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
 });
 
-test('choosing Arabic translates and mirrors the interface, and can be undone', async () => {
+test('the language selector offers every language in its own name', async () => {
   await openApp('/settings');
-  const direction = () => styleOf(screen.getByTestId('direction-root')).direction;
-  expect(direction()).toBe('ltr');
-  await press('radio', 'العربية');
-  expect(screen.getByRole('header', { name: 'الإعدادات' })).toBeTruthy();
+  for (const language of languages) {
+    expect(screen.getByRole('radio', { name: languageNames[language] })).toBeTruthy();
+  }
+});
+
+test.each(languages)('choosing %s applies at once and survives a restart', async (language) => {
+  const title = catalogs[language]['settings.title'];
+  const app = await openApp('/settings');
+  await press('radio', languageNames[language]);
+  expect(screen.getByRole('header', { name: title })).toBeTruthy();
+  expect(direction()).toBe(directionOf(language));
+
+  await app.unmount();
+  await openApp('/settings');
+  expect(screen.getByRole('header', { name: title })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: languageNames[language] })).toBeChecked();
+  expect(direction()).toBe(directionOf(language));
+});
+
+test('leaving Arabic restores the left-to-right layout', async () => {
+  await openApp('/settings');
+  await press('radio', languageNames.ar);
   expect(direction()).toBe('rtl');
-  await press('radio', 'Français');
-  expect(screen.getByRole('header', { name: 'Réglages' })).toBeTruthy();
+  await press('radio', languageNames.ru);
   expect(direction()).toBe('ltr');
 });
 
-test('the device language is used by default', async () => {
+test('the device language is used until one is chosen', async () => {
   setDeviceLanguage('ar');
   await openApp();
-  expect(styleOf(screen.getByTestId('direction-root')).direction).toBe('rtl');
+  expect(direction()).toBe('rtl');
+});
+
+test('the appearance choice survives a restart', async () => {
+  const app = await openApp('/settings');
+  await press('radio', 'Dark');
+  await app.unmount();
+  await openApp('/settings');
+  expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+});
+
+test('an unknown stored language is ignored', async () => {
+  mockStored.set('language', 'xx');
+  await openApp('/settings');
+  expect(screen.getByRole('header', { name: 'Settings' })).toBeTruthy();
+});
+
+test('the app still works when storage fails', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const fail = () => {
+    throw new Error('disk full');
+  };
+  jest.mocked(keyValueStore.get).mockImplementationOnce(fail).mockImplementationOnce(fail);
+  jest.mocked(keyValueStore.set).mockImplementationOnce(fail);
+  await openApp('/settings');
+  await press('radio', languageNames.de);
+  expect(screen.getByRole('header', { name: 'Einstellungen' })).toBeTruthy();
+  expect(warn).toHaveBeenCalledTimes(3);
+  warn.mockRestore();
 });

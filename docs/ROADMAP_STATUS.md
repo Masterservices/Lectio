@@ -14,6 +14,10 @@ Last updated: 2026-12-28
 | L7 SinusEngine integration | Not started | |
 | L8 Optimization and beta release | Not started | |
 
+L1 includes the interface in five languages (French, English, Arabic, Russian, German) with
+the chosen language saved. Milestones L2 to L8 must deliver their interface text in all five.
+Text-processing rules in L3 to L6 must also be planned for these five languages.
+
 Allowed statuses: Not started, Partially completed, Blocked, Completed.
 Each milestone report uses the ten sections in section 14 of
 [the master specification](../LECTIO_MASTER_SPEC.md).

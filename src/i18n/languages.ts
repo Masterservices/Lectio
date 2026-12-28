@@ -1,8 +1,14 @@
 import { ar } from './ar';
+import { de } from './de';
 import { en, type Messages } from './en';
 import { fr } from './fr';
+import { ru } from './ru';
 
-export const catalogs = { fr, en, ar } satisfies Record<string, Messages>;
+/**
+ * The single list of supported languages, in the order shown in Settings.
+ * `supportedLocales` in app.json must match it; a test checks this.
+ */
+export const catalogs = { fr, en, ar, ru, de } satisfies Record<string, Messages>;
 
 export type Language = keyof typeof catalogs;
 export type LanguagePreference = 'system' | Language;
@@ -13,9 +19,13 @@ export const languageNames: Record<Language, string> = {
   fr: 'Français',
   en: 'English',
   ar: 'العربية',
+  ru: 'Русский',
+  de: 'Deutsch',
 };
 
 export const languages = Object.keys(catalogs) as Language[];
+
+export const languagePreferences: LanguagePreference[] = ['system', ...languages];
 
 export function directionOf(language: Language): Direction {
   return language === 'ar' ? 'rtl' : 'ltr';

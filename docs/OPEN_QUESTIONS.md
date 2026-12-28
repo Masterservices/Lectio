@@ -33,7 +33,8 @@ Q-002 blocks **completing** L1. Q-006 must be answered before L2.
 
 ## Q-003: Which languages should be supported first?
 
-**Answered 2026-12-28:** French, English and Arabic, with right-to-left support. See D-005.
+**Answered 2026-12-28:** French, English, Arabic, Russian and German, with right-to-left
+layout for Arabic only. See D-011.
 
 ## Q-004: Should the repository stay public, and under which license?
 
@@ -72,13 +73,14 @@ Settings, General, Danger Zone, then Change visibility.
 - **Recommendation:** A, one copy per unique file, deleted when the document is removed.
 - **Blocked:** No for L1. Needed before L2.
 
-## Q-007: Who will review the Arabic text?
+## Q-007: Who will review the translations?
 
 - **Milestone:** L1, before any release
-- **Why it matters:** The Arabic messages were written during development and have not been
-  checked by a native speaker.
+- **Why it matters:** The messages were written during development. None has been checked by
+  a native speaker; Arabic, Russian and German need it most.
 - **Options:**
-  - A. You or someone you know reviews `src/i18n/ar.ts`. Free and quick (about 40 messages).
+  - A. You or people you know review the files in `src/i18n/`. Free and quick (35 messages
+    per language).
   - B. A professional translator. More reliable; has a cost.
 - **Recommendation:** A now, B before a public release if the text has grown.
 - **Blocked:** No.

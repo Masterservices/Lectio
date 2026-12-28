@@ -1,6 +1,6 @@
 # Interface
 
-![Main screens in French light and Arabic dark](../testing/L1_SCREENS.png)
+![Main screens in French, English, Arabic, Russian and German](../testing/L1_SCREENS.png)
 
 The screenshot is from the web target, not from a phone.
 
@@ -11,7 +11,7 @@ The screenshot is from the web target, not from a phone.
 | `/` | Home | Empty states and a link to the reader |
 | `/library` | Library | Empty; import is disabled until L2 |
 | `/statistics` | Statistics | Empty; no invented figures |
-| `/settings` | Settings | Appearance and language work for the session |
+| `/settings` | Settings | Appearance and language are applied at once and saved |
 | `/reader` | Reader | Empty; opens above the tabs |
 | any other | Page not found | Leads back to Home |
 
@@ -29,8 +29,19 @@ yet; it is kept for reading cues such as the ORP pivot.
 
 ## Languages and direction
 
-Messages are in `src/i18n/`. English defines the keys, so TypeScript rejects a missing
-French or Arabic message. The app follows the device language, then falls back to English.
+The interface supports French, English, Arabic, Russian and German. Only Arabic is
+right-to-left. Messages are in `src/i18n/`, one file per language.
+
+- `catalogs` in `languages.ts` is the single list. The selector, device detection and most
+  tests read it, so they cannot fall behind.
+- English defines the keys, so TypeScript rejects a missing message in any other language.
+- `supportedLocales` in `app.json` repeats the list for iOS and Android; a test checks that
+  both match.
+- The app follows the device language, then falls back to English, until the user chooses.
+- The choice is saved and read before the first screen is drawn.
+
+Tab labels must fit in 70 points at the standard 10-point size. German "Einstellungen" is
+the longest today.
 
 Rules that keep Arabic correct:
 

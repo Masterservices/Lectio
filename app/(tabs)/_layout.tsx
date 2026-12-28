@@ -35,7 +35,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { height: TAB_BAR_HEIGHT + insets.bottom },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 18 },
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 16 },
       }}>
       {tabs.map(({ name, title, icon, activeIcon }) => (
         <Tabs.Screen

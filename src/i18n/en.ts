@@ -31,7 +31,6 @@ export const en = {
   'settings.appearance.dark': 'Dark',
   'settings.language': 'Language',
   'settings.language.system': 'Same as device',
-  'settings.session': 'These choices are reset when the app closes.',
   'settings.reading': 'Reading',
   'settings.reading.body': 'Reading settings are not available in this version yet.',
   'notFound.title': 'Page not found',

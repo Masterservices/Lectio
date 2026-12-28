@@ -36,9 +36,6 @@ export function SettingsScreen() {
           ]}
         />
       </Card>
-      <AppText variant="caption" color="textMuted">
-        {t('settings.session')}
-      </AppText>
       <Card>
         <AppText variant="heading">{t('settings.reading')}</AppText>
         <AppText color="textMuted">{t('settings.reading.body')}</AppText>

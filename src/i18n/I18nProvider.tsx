@@ -1,11 +1,14 @@
 import { useLocales } from 'expo-localization';
-import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useMemo, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
+
+import { useStoredPreference } from '@/storage/useStoredPreference';
 
 import type { MessageKey } from './en';
 import {
   catalogs,
   directionOf,
+  languagePreferences,
   resolveLanguage,
   type Direction,
   type Language,
@@ -29,7 +32,11 @@ const I18nContext = createContext<I18nValue | null>(null);
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const locales = useLocales();
-  const [preference, setPreference] = useState<LanguagePreference>('system');
+  const [preference, setPreference] = useStoredPreference(
+    'language',
+    languagePreferences,
+    'system',
+  );
   const language = resolveLanguage(
     preference,
     locales.map((locale) => locale.languageCode),
@@ -45,7 +52,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setPreference,
       t: (key) => catalogs[language][key],
     }),
-    [language, direction, preference],
+    [language, direction, preference, setPreference],
   );
 
   // React Native Web reads `dir` and `lang`; native reads the `direction` style.

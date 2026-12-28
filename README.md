@@ -1,7 +1,7 @@
 # Lectio
 
 A mobile app for reading PDF documents comfortably, on Android and iOS.
-Built with Expo, React Native and TypeScript. Interface in French, English and Arabic.
+Built with Expo, React Native and TypeScript. Interface in French, English, Arabic, Russian and German.
 
 Current state: application shell only. PDF import and reading are not implemented yet.
 See the [roadmap](docs/ROADMAP_STATUS.md).

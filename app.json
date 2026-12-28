@@ -23,9 +23,11 @@
         {
           "supportsRTL": true,
           "supportedLocales": [
-            "en",
             "fr",
-            "ar"
+            "en",
+            "ar",
+            "ru",
+            "de"
           ]
         }
       ]

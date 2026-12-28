@@ -33,7 +33,6 @@ export const ar: Messages = {
   'settings.appearance.dark': 'داكن',
   'settings.language': 'اللغة',
   'settings.language.system': 'مثل الجهاز',
-  'settings.session': 'تتم إعادة ضبط هذه الخيارات عند إغلاق التطبيق.',
   'settings.reading': 'القراءة',
   'settings.reading.body': 'إعدادات القراءة غير متاحة بعد في هذا الإصدار.',
   'notFound.title': 'الصفحة غير موجودة',

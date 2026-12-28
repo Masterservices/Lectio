@@ -35,7 +35,6 @@ export const fr: Messages = {
   'settings.appearance.dark': 'Sombre',
   'settings.language': 'Langue',
   'settings.language.system': "Comme l'appareil",
-  'settings.session': "Ces choix sont réinitialisés à la fermeture de l'application.",
   'settings.reading': 'Lecture',
   'settings.reading.body':
     'Les réglages de lecture ne sont pas encore disponibles dans cette version.',

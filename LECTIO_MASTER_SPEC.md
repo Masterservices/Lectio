@@ -212,6 +212,27 @@ Display useful measurements:
 
 Do not display misleading performance statistics.
 
+## Interface languages
+
+*Requirement added by the product owner on 2026-12-28 (decision D-011).*
+
+The application supports exactly five interface languages:
+
+| Language | Code | Direction |
+| --- | --- | --- |
+| French | `fr` | Left-to-right |
+| English | `en` | Left-to-right |
+| Arabic | `ar` | Right-to-left |
+| Russian | `ru` | Left-to-right |
+| German | `de` | Left-to-right |
+
+Requirements:
+
+- Every interface message must exist in all five languages.
+- The language selector must offer all five languages.
+- The language chosen by the user must be saved and restored.
+- Right-to-left layout applies to Arabic only.
+
 # 5. PDF IMPORT AND PROCESSING
 
 The document processing pipeline must preserve the original document.

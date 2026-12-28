@@ -70,12 +70,14 @@ object PlatformPdf {
     pdf.openPage(0).use { mapOf("pages" to pdf.pageCount, "ratio" to it.height.toDouble() / it.width) }
   }
 
-  fun render(source: String, index: Int, width: Int): Bitmap = coded {
+  fun render(source: String, index: Int, width: Int, print: Boolean = false): Bitmap = coded {
     open(source).openPage(index).use { page ->
       val height = (width.toLong() * page.height / page.width).toInt().coerceIn(1, 8192)
       val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
       bitmap.eraseColor(Color.WHITE)
-      page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+      val mode =
+        if (print) PdfRenderer.Page.RENDER_MODE_FOR_PRINT else PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
+      page.render(bitmap, null, null, mode)
       bitmap
     }
   }

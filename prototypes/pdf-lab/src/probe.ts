@@ -1,26 +1,32 @@
 import { requireNativeModule, requireNativeView } from 'expo';
 import type { NativeSyntheticEvent, StyleProp, ViewStyle } from 'react-native';
 
-export interface MonitorResult {
-  ms: number;
-  frames: number;
-  late: number;
-  worstMs: number;
-  frozenMs: number;
-  peakMb: number;
-  samples: number;
-  blank: number;
+/** In MB, for this application's process only. `files` and `pdfs` are counts of open files. */
+export type Memory = Record<
+  | 'total'
+  | 'java'
+  | 'native'
+  | 'graphics'
+  | 'code'
+  | 'other'
+  | 'system'
+  | 'nativeUsed'
+  | 'files'
+  | 'pdfs',
+  number
+>;
+
+export interface Exit {
+  reason: string;
+  description: string | null;
+  pssMb: number;
 }
 
-export interface Device {
-  maker: string;
-  model: string;
-  android: string;
-  api: number;
-  build: string;
-  abi: string;
-  ramMb: number;
-  heapMb: number;
+export interface Comparison {
+  difference: number;
+  zones: { ok: boolean; color: number; ink: number }[];
+  size: string;
+  reference: string;
 }
 
 interface LabProbe {
@@ -28,21 +34,28 @@ interface LabProbe {
   log(text: string): void;
   save(key: string, value: string): boolean;
   load(key: string): string | null;
-  device(): Device;
+  markUsed(): void;
+  process(): { pid: number; used: boolean; startedAgoMs: number };
+  device(): { maker: string; model: string; android: string; api: number; build: string; abi: string; ramMb: number };
+  exitOf(pid: number): Exit | null;
   prepareDocuments(): Promise<Record<string, string>>;
-  memory(): Promise<number>;
-  awaitPage(page: number, timeout: number): Promise<number | null>;
+  settledMemory(): Promise<Memory>;
+  startSampling(): void;
+  takePeaks(): Memory;
+  stopSampling(): void;
+  keepScreenOn(on: boolean): Promise<void>;
   visiblePages(): Promise<number[]>;
-  startMonitor(watchBlank: boolean): Promise<void>;
-  stopMonitor(): Promise<MonitorResult>;
-  swipe(up: boolean): Promise<void>;
   platformInfo(path: string): Promise<{ pages: number; ratio: number }>;
-  platformThumbnail(path: string, index: number, width: number): Promise<string>;
   platformClose(): Promise<void>;
-  pdfiumThumbnail(path: string, index: number, width: number): Promise<string>;
-  inspectImage(
+  thumbnail(
     path: string,
-  ): Promise<{ width: number; height: number; blank: boolean; page: number | null }>;
+    index: number,
+    width: number,
+    print: boolean,
+    name: string,
+  ): Promise<{ path: string; ms: number }>;
+  compare(path: string, reference: string, boxes: number[][]): Promise<Comparison>;
+  leave(seconds: number): Promise<void>;
 }
 
 export const probe = requireNativeModule<LabProbe>('LabProbe');

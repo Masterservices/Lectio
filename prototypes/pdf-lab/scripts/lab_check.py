@@ -1,6 +1,7 @@
-"""Runs the lab's own measurements on an emulator, each group in a fresh process.
+"""Runs the isolated tests of the lab on an emulator, one engine per process.
 
-The app prints one JSON line per step. A crash is recorded, then the app resumes with the next step.
+It also checks from outside what the application says about itself: its memory, and whether its
+process is still running after it was left.
 """
 
 import json
@@ -12,16 +13,8 @@ import time
 import xml.etree.ElementTree as ET
 
 APP = 'com.masterservices.lectio.pdflab'
-GROUPS = {
-    'affichage': [f'affichage:{engine}:{name}' for name in ('court', 'long', 'scan') for engine in 'abc'],
-    'reste': [
-        *(f'miniature:{method}' for method in ('paquet', 'android', 'pdfium')),
-        *(f'endurance:{engine}' for engine in 'abc'),
-        *(f'difficile:{engine}' for engine in 'abc'),
-        'difficile-miniature',
-        *(f'fermeture:{engine}' for engine in 'abc'),
-    ],
-}
+STEPS = {'a': 0, 'c': 1, 'miniatures': 4}
+checks: list[bool] = []
 
 
 def adb(*args: str, binary: bool = False):
@@ -29,63 +22,44 @@ def adb(*args: str, binary: bool = False):
     return done.stdout if binary else done.stdout.decode('utf-8', 'replace')
 
 
-def launch(url: str) -> None:
-    # The remote shell splits on "&", hence the quotes.
-    print(adb('shell', f"am start -W -a android.intent.action.VIEW -d '{url}' {APP}").split('\n')[2:4], flush=True)
+def pid() -> str:
+    return adb('shell', 'pidof', APP).strip()
+
+
+def check(name: str, detail: object) -> None:
+    checks.append(bool(detail))
+    print('PASS' if detail else 'FAIL', name, '|', str(detail)[:400], flush=True)
+    if not detail:
+        print([label for label, _, _ in screen()], flush=True)
+        print(adb('logcat', '-d', '-b', 'crash', '-t', '40'), flush=True)
 
 
 def lines() -> list[dict]:
-    found = []
-    for line in adb('logcat', '-d', '-v', 'raw', '-s', 'PDFLAB:I').splitlines():
-        if line.startswith('{'):
-            found.append(json.loads(line))
-    return found
+    found = adb('logcat', '-d', '-v', 'raw', '-s', 'PDFLAB:I').splitlines()
+    return [json.loads(line) for line in found if line.startswith('{')]
 
 
-def crash_reason() -> str:
-    text = adb('logcat', '-d', '-v', 'raw', '-b', 'crash')
-    text += adb('shell', f'dumpsys activity exit-info {APP} | head -30')
-    wanted = r'(?i)^\s*(FATAL|java\.|Caused by|signal |Abort|#0[0-9] |at |.*reason=)'
-    return '\n'.join(line[:220] for line in text.splitlines() if re.match(wanted, line))[:4000]
+def start(query: str | None = None) -> None:
+    if query is None:
+        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    else:
+        adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://auto?{query}' {APP}")
 
 
-def run(selection: str) -> list[dict]:
-    adb('shell', 'am', 'force-stop', APP)
-    adb('logcat', '-b', 'all', '-c')
-    url = f'pdflab://auto?run={selection.replace(":", "-")}&filter={selection}'
-    launch(url)
-    shown, end, restarts, absent = 0, time.time() + 600, 0, 0
+def wait_line(key: str, seconds: int) -> dict:
+    end = time.time() + seconds
     while time.time() < end:
+        for line in lines():
+            if key in line:
+                return line
+            if 'failed' in line:
+                return {}
+        if not pid():
+            time.sleep(3)
+            if not pid():
+                return {}
         time.sleep(2)
-        found = lines()
-        for result in found[shown:]:
-            print(json.dumps(result, ensure_ascii=False), flush=True)
-        shown = len(found)
-        if found and found[-1].get('done'):
-            return found[:-1]
-        absent = 0 if adb('shell', 'pidof', APP).strip() else absent + 1
-        if absent == 2:
-            print(f'CRASH during {selection}\n{crash_reason()}', flush=True)
-            restarts += 1
-            if restarts > 8:
-                break
-            absent = 0
-            launch(url)
-    print(adb('logcat', '-d', '-t', '60'), flush=True)
-    return [*lines(), {'id': selection, 'ok': False, 'thrown': 'not finished'}]
-
-
-def screenshots(out: pathlib.Path) -> None:
-    adb('shell', 'am', 'force-stop', APP)
-    adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
-    time.sleep(6)
-    (out / 'accueil.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
-    for name in ('langues', 'mixte', 'geante', 'pages-abimees', 'protege'):
-        for engine in 'abc':
-            adb('shell', 'am', 'force-stop', APP)
-            launch(f'pdflab://view?engine={engine}&doc={name}')
-            time.sleep(5)
-            (out / f'{name}-{engine}.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
+    return {}
 
 
 def screen() -> list[tuple[str, int, int]]:
@@ -104,16 +78,6 @@ def screen() -> list[tuple[str, int, int]]:
     return found
 
 
-def layout() -> None:
-    """Explains a first failure: sizes, and every box on screen."""
-    print(adb('shell', 'wm size; wm density; dumpsys window displays | grep -m2 -E "cur=|mBounds"'))
-    print(adb('shell', 'dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'))
-    for node in re.findall(r'<node [^>]*>', adb('shell', 'cat', '/sdcard/ui.xml')):
-        value = dict(re.findall(r'(text|class|bounds|scrollable|package)="([^"]*)"', node))
-        print(value.get('bounds'), value.get('class', '').split('.')[-1], value.get('scrollable'),
-              value.get('package', '')[-12:], value.get('text', '')[:30], flush=True)
-
-
 def wait_for(pattern: str, seconds: int = 25) -> str:
     end = time.time() + seconds
     while time.time() < end:
@@ -124,62 +88,79 @@ def wait_for(pattern: str, seconds: int = 25) -> str:
     return ''
 
 
-def tap(pattern: str) -> bool:
+def tap(pattern: str, swipes: int = 12) -> bool:
     """Scrolls down until the text is found, then taps it."""
-    for _ in range(8):
+    for _ in range(swipes):
         for label, x, y in screen():
-            if re.search(pattern, label) and 150 < y < 2250:
+            if re.search(pattern, label) and 150 < y < 2200:
                 adb('shell', 'input', 'tap', str(x), str(y))
-                time.sleep(2)
                 return True
         adb('shell', 'input', 'swipe', '540', '1700', '540', '900', '400')
         time.sleep(1)
     return False
 
 
-def by_hand() -> bool:
-    """Uses the application as the tester will: buttons, engines, Android's file picker, sharing."""
-    checks = []
+def leave(step: str) -> None:
+    """Uses the button, then watches the process from outside."""
+    before = pid()
+    check(f'{step}: close button', tap("^Fermer l’application$"))
+    alive = 0
+    for second in range(1, 16):
+        time.sleep(1)
+        if pid() == before:
+            alive = second
+    check(f'{step}: process has ended', not pid())
+    print(f'OUTSIDE {step}: process {before} still there {alive} s after leaving', flush=True)
 
-    def check(name: str, detail: object) -> None:
-        checks.append(bool(detail))
-        print('PASS' if detail else 'FAIL', name, '|', str(detail)[:300], flush=True)
-        if not detail:
-            print([label for label, _, _ in screen()], flush=True)
-            if checks.count(False) == 1:
-                layout()
 
-    source = pathlib.Path('prototypes/pdf-lab/modules/lab-probe/android/src/main/assets/pdf/langues.pdf')
-    adb('push', str(source), '/sdcard/Download/lecture-essai.pdf')
-    adb('shell', 'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/lecture-essai.pdf')
+def prepare() -> None:
+    start('')
+    check('documents prepared', wait_line('prepared', 60))
+    leave('preparation')
+
+
+def measure(step: str) -> dict:
+    adb('logcat', '-c')
+    start(str(STEPS[step]))
+    done = wait_line('done', 480)
+    check(f'{step}: finished', done)
+    outside = adb('shell', 'dumpsys', 'meminfo', APP)
+    total = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', outside)
+    print(f"OUTSIDE {step}: total {int(next(filter(None, total.groups()))) // 1024 if total else '?'} MB", flush=True)
+    result = lines()
+    for line in result:
+        print(json.dumps(line, ensure_ascii=False), flush=True)
+    leave(step)
+    adb('logcat', '-c')
+    start()
+    print(json.dumps(wait_line('ending', 30), ensure_ascii=False), flush=True)
     adb('shell', 'am', 'force-stop', APP)
+    return {step: result}
+
+
+def by_hand(out: pathlib.Path) -> None:
+    """What the tester does, without the long measurements."""
     adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
-    check('home', wait_for('Lancer tous les tests'))
-    check('open a sample', tap('^Cinq langues$') and wait_for(r'(5 pages, prêt|Page \d+ sur 5)'))
-    for engine in 'BC':
-        check(f'switch to {engine}', tap(f'^{engine}$') and wait_for(r'(5 pages, prêt|Page \d+ sur 5)'))
-        adb('shell', 'input', 'swipe', '540', '1800', '540', '600', '300')
-        check(f'scroll with {engine}', wait_for(r'Page [2-5] sur 5'))
-    check('close', tap('^Fermer$') and wait_for('Essai à la main|Labo PDF'))
-    check('password message', tap('^Mot de passe$') and wait_for('Refusé|Erreur'))
-    tap('^Fermer$')
-    check('picker opens', tap('Choisir un de mes PDF') and wait_for('lecture-essai'))
-    check('chosen PDF opens', tap('lecture-essai') and wait_for(r'Mon PDF.*(5 pages, prêt|Page \d+ sur 5)'))
-    tap('^Fermer$')
-    adb('shell', 'input', 'swipe', '540', '600', '540', '2200', '200')
-    check('picker cancelled', tap('Choisir un de mes PDF') and (adb('shell', 'input', 'keyevent', 'BACK') or True)
-          and wait_for('Sélection annulée|Labo PDF'))
-    check('start the tests', tap('^Lancer tous les tests$') and wait_for('Test en cours'))
-    time.sleep(20)
+    check('first launch asks to close', wait_for("^Fermer l’application$"))
+    leave('first launch')
+    start()
+    check('first step offered', wait_for('^Lancer : A, passage 1$'))
+    for name, pages in (('Arabe', 2), ('Annotations', 1)):
+        check(f'open {name}', tap(f'^{name}$') and wait_for(rf'({pages} pages|Page \d sur {pages})'))
+        check(f'{name} with A', tap('^A$') and wait_for(rf'({pages} pages|Page \d sur {pages})'))
+        (out / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
+        check(f'close {name}', tap('^Fermer$') and wait_for('^Labo PDF Lectio 0.2$|Regarder|Tests isolés'))
     adb('shell', 'am', 'force-stop', APP)
-    adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
-    check('resume offered', wait_for('^Reprendre'))
-    check('share', tap('Partager les résultats') and wait_for('Labo PDF Lectio 0'))
+    start()
+    check('step starts', tap('^Lancer : A, passage 1$') and wait_for('A, passage 1. Ne touchez pas'))
+    time.sleep(15)
+    adb('shell', 'am', 'force-stop', APP)
+    start()
+    check('interrupted step offered again', wait_for('^Lancer : A, passage 1$'))
+    check('interruption reported', wait_for('interrompu'))
+    check('share', tap('^Partager les résultats$') and wait_for('Labo PDF Lectio 0.2.0'))
     adb('shell', 'input', 'keyevent', 'BACK')
-    note = next((label for label, _, _ in screen() if 'PDF choisi' in label), '')
-    check('report', note)
-    print(note, flush=True)
-    return all(checks)
+    adb('shell', 'am', 'force-stop', APP)
 
 
 def main() -> None:
@@ -188,19 +169,25 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     size = adb('shell', 'wm size; wm density')
     print(size, flush=True)
-    # A smaller screen would make every engine look faster than on a phone.
+    # A smaller screen would make every engine look lighter than on a phone.
     assert '1080x2340' in size, 'The emulator does not have the expected screen'
-    if group == 'manuel':
-        good = by_hand()
-        screenshots(out)
-        sys.exit(0 if good else 1)
-    results = [result for selection in GROUPS[group] for result in run(selection)]
+    results = {}
+    if group == 'miniatures':
+        by_hand(out)
+        results = measure('miniatures')
+        start()
+        check('thumbnails shown', wait_for('Miniatures à comparer'))
+        for index in range(7):
+            (out / f'miniatures-{index}.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
+            adb('shell', 'input', 'swipe', '540', '1900', '540', '500', '500')
+            time.sleep(1)
+    else:
+        prepare()
+        for step in group:
+            results |= measure(step)
     (out / 'results.json').write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
-    good = sum(result['ok'] for result in results)
-    # Failed steps are findings about an engine, not a failure of this script.
-    print(f'{good} of {len(results)} steps passed')
-    if any(result.get('thrown') == 'not finished' for result in results):
-        sys.exit(1)
+    print(f'{sum(checks)} of {len(checks)} checks passed')
+    sys.exit(0 if all(checks) else 1)
 
 
 main()

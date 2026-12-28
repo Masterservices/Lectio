@@ -1,46 +1,64 @@
-import { File, Paths } from 'expo-file-system';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import { engines, EngineView, thumbnailers, type EngineHandle, type EngineId, type ThumbnailMethod } from './engines';
-import { probe } from './probe';
-import { reportText } from './report';
-import { steps, type Result, type Stage } from './steps';
+import { engines, EngineView, type EngineHandle, type EngineId } from './engines';
+import { checkThumbnails, measureMemory, missingZones, type Stage } from './measure';
+import { probe, type Memory } from './probe';
+import { reportText, type Journal } from './report';
+
+/** The second pass is reversed, to notice an effect of the order or of heat. */
+const plan = [
+  { id: 'A, passage 1', engine: 'a' },
+  { id: 'C, passage 1', engine: 'c' },
+  { id: 'C, passage 2', engine: 'c' },
+  { id: 'A, passage 2', engine: 'a' },
+  { id: 'Miniatures', engine: null },
+] as const;
+
+const samples = {
+  langues: 'Cinq langues',
+  arabe: 'Arabe',
+  formulaire: 'Formulaire',
+  annotations: 'Annotations',
+  transparence: 'Transparence',
+  'scans-varies': 'Scans variés',
+  scan: '100 pages scannées',
+  long: '1 000 pages',
+} as const;
 
 interface Shown {
   key: number;
   engine: EngineId;
-  path: string;
-  settle: (outcome: { pages?: number; error?: string }) => void;
+  name: string;
 }
 
-/** Saved before each step, so a crash is recorded instead of being lost. */
-interface Journal {
-  run: string;
-  filter: string;
-  index: number;
-  running: boolean;
-  results: Result[];
+const empty: Journal = { plan: 0, memory: [], thumbnails: null, endings: {}, interrupted: [] };
+const messageOf = (error: unknown) => (error as Error).message ?? String(error);
+
+/** Reads the journal and completes it with what Android says about the previous process. */
+function readJournal(): Journal {
+  const journal: Journal = JSON.parse(probe.load('journal') ?? 'null') ?? empty;
+  const { pid } = probe.process();
+  const running = JSON.parse(probe.load('running') ?? 'null') as { id: string; pid: number } | null;
+  if (running && running.pid !== pid) {
+    journal.interrupted.push({ id: running.id, exit: probe.exitOf(running.pid) });
+    probe.save('running', 'null');
+  }
+  const left = JSON.parse(probe.load('left') ?? 'null') as { id: string; pid: number } | null;
+  if (left && left.pid !== pid) {
+    const alive = JSON.parse(probe.load('alive') ?? 'null') as (Memory & { pid: number; seconds: number }) | null;
+    journal.endings[left.id] = {
+      pid: left.pid,
+      alive: alive?.pid === left.pid ? alive : null,
+      exit: probe.exitOf(left.pid),
+    };
+    probe.save('left', 'null');
+    probe.log(JSON.stringify({ ending: left.id, ...journal.endings[left.id] }));
+  }
+  probe.save('journal', JSON.stringify(journal));
+  return journal;
 }
-
-const samples = {
-  langues: 'Cinq langues',
-  long: '1 000 pages',
-  scan: '100 pages scannées, 70 Mo',
-  mixte: 'Formats mélangés',
-  geante: 'Page géante',
-  'pages-abimees': 'Pages abîmées',
-  tronque: 'Fichier coupé',
-  protege: 'Mot de passe',
-} as const;
-
-const selected = (filter: string) =>
-  steps.filter(({ id }) => !filter || filter.split(',').some((part) => id.startsWith(part)));
-const readJournal = (): Journal | null => JSON.parse(probe.load('journal') ?? 'null');
-const readNotes = (): string[] => JSON.parse(probe.load('notes') ?? '[]');
-const messageOf = (error: unknown) =>
-  (error as { code?: string }).code ?? (error as Error).message ?? String(error);
 
 function Button({ label, onPress, strong }: { label: string; onPress: () => void; strong?: boolean }) {
   return (
@@ -52,145 +70,71 @@ function Button({ label, onPress, strong }: { label: string; onPress: () => void
 
 function Lab() {
   const [documents, setDocuments] = useState<Record<string, string> | null>(null);
-  const [shown, setShown] = useState<Shown | null>(null);
-  const [manual, setManual] = useState<{ title: string; path: string } | null>(null);
-  const [status, setStatus] = useState('Préparation des documents de test…');
-  const [testing, setTesting] = useState(false);
   const [journal, setJournal] = useState(readJournal);
-  const [notes, setNotes] = useState(readNotes);
+  const [shown, setShown] = useState<Shown | null>(null);
+  const [manual, setManual] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [used, setUsed] = useState(true);
+  const [status, setStatus] = useState('Préparation des documents de test…');
   const handle = useRef<EngineHandle>(null);
   const key = useRef(0);
   const busy = useRef(false);
 
   const save = (next: Journal) => {
     probe.save('journal', JSON.stringify(next));
-    setJournal({ ...next });
+    setJournal(next);
   };
 
-  const show = (engine: EngineId, path: string) => {
-    let settle: Shown['settle'] = () => {};
-    const outcome = new Promise<{ pages?: number; error?: string }>((resolve) => (settle = resolve));
-    const since = probe.now();
-    setShown({ key: ++key.current, engine, path, settle });
-    return { since, outcome };
-  };
-
-  const runAll = async (files: Record<string, string>, start: Journal) => {
-    if (busy.current) return;
+  const run = async (files: Record<string, string>, current: Journal) => {
+    const step = plan[current.plan];
+    if (busy.current || !step) return;
+    // One engine per process: a process that has already worked cannot give a clean measurement.
+    if (probe.process().used) return setUsed(true);
     busy.current = true;
-    setManual(null);
     setTesting(true);
+    const { pid } = probe.process();
+    probe.save('running', JSON.stringify({ id: step.id, pid }));
     const stage: Stage = {
       documents: files,
-      open: (engine, file) => show(engine, files[file]!),
-      close: async () => {
-        setShown(null);
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      },
+      open: (engine, name) => setShown({ key: ++key.current, engine, name }),
+      close: () => setShown(null),
       jump: (page) => handle.current?.jump(page),
+      status: setStatus,
     };
-    const list = selected(start.filter);
-    const state = { ...start };
-    const add = (result: Result) => {
-      state.results = [...state.results, result];
-      probe.log(JSON.stringify(result));
-    };
-    if (state.running && list[state.index]) {
-      add({ id: list[state.index]!.id, ok: false, crash: true, phase: probe.load('phase') });
-      state.index++;
-    }
-    while (state.index < list.length) {
-      const step = list[state.index]!;
-      setStatus(`${state.index + 1} sur ${list.length} : ${step.title}`);
-      probe.save('phase', '');
-      save({ ...state, running: true });
-      try {
-        add({ id: step.id, ...(await step.run(stage)) });
-      } catch (error) {
-        add({ id: step.id, ok: false, thrown: messageOf(error) });
+    try {
+      const next = { ...current, plan: current.plan + 1 };
+      if (step.engine) {
+        const result = await measureMemory(stage, step.engine, step.id);
+        probe.log(JSON.stringify({ memory: result }));
+        next.memory = [...current.memory, result];
+      } else {
+        next.thumbnails = await checkThumbnails(stage, step.id);
+        probe.log(JSON.stringify({ thumbnails: { ...next.thumbnails, pages: undefined } }));
+        next.thumbnails.pages.forEach((page) =>
+          probe.log(JSON.stringify({ page: { ...page, missing: missingZones(page) } })),
+        );
       }
-      await stage.close();
-      state.index++;
-      save({ ...state, running: false });
+      save(next);
+      probe.save('left', JSON.stringify({ id: step.id, pid }));
+      probe.log(JSON.stringify({ done: step.id, pid }));
+      setStatus('');
+    } catch (error) {
+      setStatus(`Échec : ${messageOf(error)}`);
+      probe.log(JSON.stringify({ failed: step.id, error: messageOf(error) }));
     }
-    probe.log(JSON.stringify({ done: true, count: state.results.length, device: probe.device() }));
-    setStatus(`Terminé : ${state.results.filter(({ ok }) => ok).length} sur ${state.results.length} réussis`);
+    probe.save('running', 'null');
+    setShown(null);
+    setUsed(true);
     setTesting(false);
     busy.current = false;
   };
 
-  const fresh = (filter = '', run = String(Date.now())): Journal => ({
-    run,
-    filter,
-    index: 0,
-    running: false,
-    results: [],
-  });
-
-  const openManually = async (title: string, path: string, engine: EngineId = 'a') => {
-    setManual({ title, path });
-    const { since, outcome } = show(engine, path);
+  const look = (name: string, engine: EngineId = 'c') => {
+    probe.markUsed();
+    setUsed(true);
+    setManual(name);
     setStatus('Ouverture…');
-    const { pages, error } = await outcome;
-    const ms = Math.round(probe.now() - since);
-    setStatus(error ? `Refusé : ${error}` : `${pages} pages, prêt en ${ms} ms`);
-  };
-
-  const closeManual = () => {
-    setShown(null);
-    setManual(null);
-    setStatus('');
-  };
-
-  const addNote = (note: string) => {
-    const next = [...notes, note];
-    probe.save('notes', JSON.stringify(next));
-    setNotes(next);
-  };
-
-  /** Tries what L2a would do: Android's picker, a private copy, a fingerprint, a thumbnail. */
-  const pick = async () => {
-    try {
-      const picked = await File.pickFileAsync({ mimeTypes: 'application/pdf' });
-      if (picked.canceled) return setStatus('Sélection annulée');
-      setStatus('Copie…');
-      const copy = new File(Paths.cache, 'choisi.pdf');
-      let start = probe.now();
-      await picked.result.copy(copy, { overwrite: true });
-      const copied = Math.round(probe.now() - start);
-      start = probe.now();
-      await copy.digest('SHA-256');
-      const digested = Math.round(probe.now() - start);
-      const path = decodeURIComponent(copy.uri.replace(/^file:\/+/, '/'));
-      const times = [];
-      for (const method of Object.keys(thumbnailers) as ThumbnailMethod[]) {
-        start = probe.now();
-        const outcome = await thumbnailers[method](path, 1, 480).then(
-          () => `${Math.round(probe.now() - start)} ms`,
-          messageOf,
-        );
-        times.push(`${method} ${outcome}`);
-      }
-      const pages = await probe.platformInfo(path).then((info) => info.pages, messageOf);
-      addNote(
-        `PDF choisi : ${(copy.size / 1048576).toFixed(1)} Mo, pages ${pages}, copie ${copied} ms, empreinte ${digested} ms, miniature ${times.join(', ')}`,
-      );
-      await openManually('Mon PDF', path);
-    } catch (error) {
-      setStatus(`Échec : ${messageOf(error)}`);
-      addNote(`PDF choisi : échec ${messageOf(error)}`);
-    }
-  };
-
-  const command = (url: string | null | undefined, files: Record<string, string>) => {
-    const [, action, query = ''] = url?.match(/^pdflab:\/\/(\w+)\??(.*)$/) ?? [];
-    const values = Object.fromEntries(query.split('&').map((pair) => pair.split('=').map(decodeURIComponent)));
-    if (action === 'auto') {
-      const saved = readJournal();
-      void runAll(files, saved?.run === values.run ? saved! : fresh(values.filter, values.run));
-    } else if (action === 'view') {
-      void openManually(values.doc!, files[`${values.doc}.pdf`]!, values.engine as EngineId);
-    }
+    setShown({ key: ++key.current, engine, name });
   };
 
   useEffect(() => {
@@ -198,9 +142,17 @@ function Lab() {
     probe.prepareDocuments().then(
       async (files) => {
         if (!active) return;
+        const first = probe.process().used;
+        setUsed(first);
         setDocuments(files);
         setStatus('');
-        command(await Linking.getInitialURL(), files);
+        const url = await Linking.getInitialURL();
+        const [, action, query = ''] = url?.match(/^pdflab:\/\/(\w+)\??(.*)$/) ?? [];
+        if (action === 'auto') {
+          // Used by the emulator script: choose a step of the plan, or only prepare.
+          if (!query) probe.log(JSON.stringify({ prepared: true }));
+          else void run(files, { ...journal, plan: Number(query) });
+        }
       },
       (error) => active && setStatus(`Préparation impossible : ${messageOf(error)}`),
     );
@@ -211,96 +163,119 @@ function Lab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const viewer = shown && (
-    <EngineView
-      key={shown.key}
-      ref={handle}
-      engine={shown.engine}
-      source={shown.path}
-      onReady={(pages) => shown.settle({ pages })}
-      onError={(error) => {
-        shown.settle({ error });
-        if (manual) setStatus(`Erreur : ${error}`);
-      }}
-      onPage={(page, pages) => manual && setStatus(`Page ${page} sur ${pages}`)}
-    />
-  );
-
   if (testing || manual) {
     return (
       <View style={styles.screen}>
         <View style={styles.bar}>
-          <Text style={styles.status} accessibilityLiveRegion="polite">
-            {testing ? `Test en cours, ne touchez pas l’écran. ${status}` : `${manual?.title}. ${status}`}
+          <Text style={styles.status}>
+            {testing
+              ? `${plan[journal.plan]?.id}. Ne touchez pas l’écran. ${status}`
+              : `${samples[manual as keyof typeof samples]}. ${status}`}
           </Text>
           {manual && (
             <View style={styles.row}>
               {(Object.keys(engines) as EngineId[]).map((id) => (
-                <Button
-                  key={id}
-                  label={id.toUpperCase()}
-                  strong={shown?.engine === id}
-                  onPress={() => void openManually(manual.title, manual.path, id)}
-                />
+                <Button key={id} label={id.toUpperCase()} strong={shown?.engine === id} onPress={() => look(manual, id)} />
               ))}
-              <Button label="Fermer" onPress={closeManual} />
+              <Button
+                label="Fermer"
+                onPress={() => {
+                  setShown(null);
+                  setManual(null);
+                  setStatus('');
+                }}
+              />
             </View>
           )}
         </View>
-        <View style={styles.viewer}>{viewer}</View>
+        <View style={styles.viewer}>
+          {shown && documents && (
+            <EngineView
+              key={shown.key}
+              ref={handle}
+              engine={shown.engine}
+              source={documents[shown.name]!}
+              onReady={(pages) => manual && setStatus(`${pages} pages`)}
+              onError={(error) => setStatus(`Erreur : ${error}`)}
+              onPage={manual ? (page, pages) => setStatus(`Page ${page} sur ${pages}`) : undefined}
+            />
+          )}
+        </View>
       </View>
     );
   }
 
-  const unfinished = journal && journal.index < selected(journal.filter).length;
-  const done = journal?.results ?? [];
+  const next = plan[journal.plan];
   return (
     <ScrollView contentContainerStyle={styles.home}>
-      <Text style={styles.title}>Labo PDF Lectio</Text>
-      <Text style={styles.text}>
-        Application d’essai, séparée de Lectio. Aucun accès à Internet : vos documents restent sur le téléphone.
-      </Text>
+      <Text style={styles.title}>Labo PDF Lectio 0.2</Text>
+      <Text style={styles.text}>Application d’essai, séparée de Lectio et sans accès à Internet.</Text>
       {!!status && <Text style={styles.status}>{status}</Text>}
       {documents && (
         <>
-          <Text style={styles.heading}>1. Tests automatiques</Text>
+          <Text style={styles.heading}>1. Tests isolés</Text>
           <Text style={styles.text}>
-            Environ 10 minutes. Ne touchez pas l’écran. Si l’application se ferme toute seule, rouvrez-la et
-            touchez « Reprendre » : c’est un résultat utile.
+            {`${journal.plan} étapes terminées sur ${plan.length}. Chaque étape demande une application fraîchement ouverte.`}
           </Text>
-          {unfinished && (
-            <Button
-              strong
-              label={journal.running ? 'Reprendre après la fermeture' : 'Reprendre les tests'}
-              onPress={() => void runAll(documents, journal)}
-            />
-          )}
-          <Button strong={!unfinished} label="Lancer tous les tests" onPress={() => void runAll(documents, fresh())} />
-
-          <Text style={styles.heading}>2. Essai à la main</Text>
-          <Text style={styles.text}>
-            Ouvrez un document, puis comparez A, B et C : défilement, netteté, zoom avec deux doigts.
-          </Text>
-          {Object.entries(engines).map(([id, { detail }]) => (
-            <Text key={id} style={styles.text}>{`${id.toUpperCase()} : ${detail}`}</Text>
-          ))}
-          <Button label="Choisir un de mes PDF" onPress={() => void pick()} />
-          {Object.entries(samples).map(([name, label]) => (
-            <Button key={name} label={label} onPress={() => void openManually(label, documents[`${name}.pdf`]!)} />
-          ))}
-
-          <Text style={styles.heading}>3. Résultats</Text>
-          <Text style={styles.text}>
-            {done.length ? `${done.filter(({ ok }) => ok).length} sur ${done.length} réussis` : 'Aucun résultat'}
-          </Text>
-          {(done.length > 0 || notes.length > 0) && (
+          {next && !used && (
             <>
-              <Button strong label="Partager les résultats" onPress={() => void Share.share({ message: reportText(done, notes) })} />
-              <Text selectable style={styles.report}>
-                {reportText(done, notes)}
+              <Text style={styles.text}>
+                {next.engine ? 'Environ 6 minutes. Ne touchez pas l’écran.' : 'Environ 1 minute. Ne touchez pas l’écran.'}
               </Text>
+              <Button strong label={`Lancer : ${next.id}`} onPress={() => void run(documents, journal)} />
             </>
           )}
+          {used && (
+            <>
+              <Text style={styles.text}>
+                {next
+                  ? 'Fermez l’application avec ce bouton, attendez 15 secondes, puis rouvrez-la pour l’étape suivante.'
+                  : 'Tout est terminé. Fermez avec ce bouton, attendez 15 secondes et rouvrez : la dernière fermeture sera ajoutée aux résultats.'}
+              </Text>
+              <Button strong label="Fermer l’application" onPress={() => void probe.leave(10)} />
+            </>
+          )}
+
+          {journal.thumbnails && (
+            <>
+              <Text style={styles.heading}>2. Miniatures à comparer</Text>
+              <Text style={styles.text}>À gauche la référence, à droite le moteur Android.</Text>
+              {journal.thumbnails.pages.map((page) => (
+                <View key={page.title} style={styles.pair}>
+                  <Text style={styles.status}>
+                    {page.title}
+                    {missingZones(page).length ? ` : il manque ${missingZones(page).join(', ')}` : ' : conforme'}
+                  </Text>
+                  <View style={styles.images}>
+                    <Image style={styles.image} source={{ uri: `file://${page.comparison.reference}` }} />
+                    <Image style={styles.image} source={{ uri: `file://${page.image}` }} />
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
+
+          <Text style={styles.heading}>{journal.thumbnails ? '3. Résultats' : '2. Résultats'}</Text>
+          {journal.plan > 0 || journal.interrupted.length > 0 ? (
+            <>
+              <Button
+                strong={!next}
+                label="Partager les résultats"
+                onPress={() => void Share.share({ message: reportText(journal) })}
+              />
+              <Text selectable style={styles.report}>
+                {reportText(journal)}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.text}>Aucun résultat</Text>
+          )}
+
+          <Text style={styles.heading}>Regarder un document</Text>
+          <Text style={styles.text}>À faire après les tests. A et C au choix.</Text>
+          {Object.entries(samples).map(([name, label]) => (
+            <Button key={name} label={label} onPress={() => look(name)} />
+          ))}
         </>
       )}
     </ScrollView>
@@ -322,12 +297,15 @@ const styles = StyleSheet.create({
   home: { padding: 20, gap: 10 },
   bar: { paddingHorizontal: 20, paddingVertical: 8, gap: 8, borderBottomWidth: 1, borderColor: '#DDDDDD' },
   viewer: { flex: 1, overflow: 'hidden' },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  row: { flexDirection: 'row', gap: 8 },
   title: { fontSize: 26, fontWeight: '700', color: '#1C1826' },
   heading: { fontSize: 19, fontWeight: '700', color: '#1C1826', marginTop: 14 },
   text: { fontSize: 15, lineHeight: 21, color: '#4A4556' },
   status: { fontSize: 15, lineHeight: 21, color: '#1C1826' },
   report: { fontSize: 12, lineHeight: 18, color: '#1C1826' },
+  pair: { gap: 6, marginTop: 8 },
+  images: { flexDirection: 'row', gap: 8 },
+  image: { flex: 1, aspectRatio: 595 / 842, borderWidth: 1, borderColor: '#999999' },
   button: {
     minHeight: 48,
     minWidth: 48,

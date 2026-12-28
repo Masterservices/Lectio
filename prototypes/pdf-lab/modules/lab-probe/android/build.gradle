@@ -16,6 +16,4 @@ android {
 
 dependencies {
   implementation 'com.facebook.react:react-android'
-  // The engine used by react-native-pdf, called directly to make thumbnails.
-  implementation 'io.legere:pdfiumandroid:1.0.32'
 }

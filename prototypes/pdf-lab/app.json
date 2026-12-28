@@ -2,11 +2,13 @@
   "expo": {
     "name": "Labo PDF Lectio",
     "slug": "lectio-pdf-lab",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "scheme": "pdflab",
     "userInterfaceStyle": "light",
-    "platforms": ["android"],
+    "platforms": [
+      "android"
+    ],
     "android": {
       "package": "com.masterservices.lectio.pdflab",
       "allowBackup": false,
@@ -19,7 +21,8 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE"
-      ]
+      ],
+      "versionCode": 2
     }
   }
 }

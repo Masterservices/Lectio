@@ -1,34 +1,90 @@
-import type { Result } from './steps';
-import { probe } from './probe';
+import { missingZones, readingPages, type MemoryRun, type ThumbnailRun } from './measure';
+import { probe, type Exit, type Memory } from './probe';
 
-const show = (value: unknown) => (value === null || value === undefined ? '-' : String(value));
+export interface Ending {
+  pid: number;
+  /** Seconds during which Android kept the process after the application was left. */
+  alive: (Memory & { seconds: number }) | null;
+  exit: Exit | null;
+}
 
-/** Short text the tester can send. It contains no file name and no document content. */
-export function reportText(results: Result[], notes: string[]): string {
+export interface Journal {
+  plan: number;
+  memory: MemoryRun[];
+  thumbnails: ThumbnailRun | null;
+  endings: Record<string, Ending>;
+  interrupted: { id: string; exit: Exit | null }[];
+}
+
+const brief = (m: Memory) =>
+  `total ${m.total}, java ${m.java}, native ${m.native} (utilisée ${m.nativeUsed}), graphique ${m.graphics}, code ${m.code}, autre ${m.other}, système ${m.system}, fichiers ${m.files}, PDF ouverts ${m.pdfs}`;
+
+/** Steady, or growing at each block? The thresholds are those of the written protocol. */
+export function verdict(values: Memory[]): string {
+  const steps = values.slice(1).map((value, index) => value.total - values[index]!.total);
+  const used = values.slice(1).map((value, index) => value.nativeUsed - values[index]!.nativeUsed);
+  const show = (list: number[]) => list.map((n) => (n > 0 ? `+${n}` : `${n}`)).join(', ');
+  const leftOpen = values.some(({ pdfs }) => pdfs > 0);
+  const result = leftOpen
+    ? 'PDF resté ouvert'
+    : steps.every((n) => n > 5)
+      ? used.every((n) => n > 0)
+        ? 'augmente à chaque bloc'
+        : 'réserve qui augmente, sans mémoire native utilisée en plus'
+      : steps.slice(-2).every((n) => Math.abs(n) <= 5)
+        ? 'stable'
+        : 'irrégulière';
+  return `${result} (total ${show(steps)} ; native utilisée ${show(used)})`;
+}
+
+const endingText = (ending: Ending | undefined) => {
+  if (!ending) return 'pas encore connue';
+  const kept = ending.alive
+    ? `processus encore actif ${ending.alive.seconds} s après avoir quitté l'application, avec ${ending.alive.total} Mo`
+    : "processus arrêté moins d'une seconde après avoir quitté l'application";
+  return `${kept} ; fin : ${ending.exit ? `${ending.exit.reason}, ${ending.exit.description ?? '-'}` : 'raison inconnue'}`;
+};
+
+/** Short text the tester can send. It contains no file name of theirs and no document content. */
+export function reportText(journal: Journal): string {
   const device = probe.device();
-  const lines = results.map((result) => {
-    const r = result as Record<string, any>;
-    const head = `${r.ok ? 'OK ' : 'NON'} ${r.id}`;
-    if (r.crash) return `${head} | l'application s'est fermée${r.phase ? ` (${r.phase})` : ''}`;
-    if (r.thrown) return `${head} | ${r.thrown}`;
-    if (r.id.startsWith('affichage')) {
-      return `${head} | ouverture ${show(r.openMs)} ms, saut ${show(r.jumpMs)}/${show(r.jumpMax)} ms, manqués ${r.missed}, blocage max ${r.scrolling.worstMs} ms, retards ${r.scrolling.late}/${r.scrolling.frames}, vide ${r.scrolling.blank}/${r.scrolling.samples}, mémoire ${r.beforeMb}>${Math.max(r.jumping.peakMb, r.scrolling.peakMb)}>${r.afterMb} Mo${r.error ? `, ${r.error}` : ''}`;
-    }
-    if (r.id.startsWith('miniature')) {
-      return `${head} | couverture ${show(r.coverMs)} ms, page ${r.eachMs} ms, blocage max ${r.monitor.worstMs} ms, mémoire ${r.beforeMb}>${r.monitor.peakMb} Mo, fausses ${r.wrong}`;
-    }
-    if (r.id.startsWith('endurance')) {
-      return `${head} | échecs ${r.failed}, pages manquées ${r.missed}, blocage max ${r.monitor.worstMs} ms, mémoire ${r.beforeMb}>${r.middleMb}>${r.afterMb} Mo, pic ${r.monitor.peakMb}`;
-    }
-    if (r.id.startsWith('fermeture')) return `${head} | ${r.closed} fermetures`;
-    const seen = r.visible ?? (r.image ? (r.image.blank ? 'blanche' : 'dessinée') : false);
-    return `${head} | erreur ${show(r.error)}, page visible ${show(seen)}`;
-  });
-  return [
-    'Labo PDF Lectio 0.1.0',
+  const lines = [
+    'Labo PDF Lectio 0.2.0',
     `${device.maker} ${device.model}, Android ${device.android} (API ${device.api}), ${device.abi}, ${device.ramMb} Mo`,
     device.build,
-    ...lines,
-    ...notes,
-  ].join('\n');
+    'Mémoire de ce processus seulement, en Mo.',
+  ];
+  for (const run of journal.memory) {
+    lines.push(
+      '',
+      `== ${run.id} : moteur ${run.engine.toUpperCase()}, processus ${run.pid}`,
+      `à froid | ${brief(run.cold)}`,
+      `échauffé | ${brief(run.warm)}`,
+      ...run.blocks.flatMap(({ peak, rest, missed }, index) => [
+        `bloc ${index + 1}, pic | ${brief(peak)} | pages en retard ${missed}/36`,
+        `bloc ${index + 1}, repos | ${brief(rest)}`,
+      ]),
+      `lecture, pic | ${brief(run.reading.peak)} | pages en retard ${run.reading.missed}/${readingPages}`,
+      ...run.after.map(({ seconds, memory }) => `après ${seconds} s | ${brief(memory)}`),
+      `entre les blocs : ${verdict(run.blocks.map(({ rest }) => rest))}`,
+      `fermeture : ${endingText(journal.endings[run.id])}`,
+    );
+  }
+  const thumbnails = journal.thumbnails;
+  if (thumbnails) {
+    lines.push('', `== miniatures Android, processus ${thumbnails.pid}`, `avant | ${brief(thumbnails.before)}`);
+    thumbnails.rounds.forEach((memory, index) => lines.push(`tour ${index + 1} | ${brief(memory)}`));
+    lines.push(`entre les tours : ${verdict(thumbnails.rounds)}`);
+    for (const page of thumbnails.pages) {
+      const missing = missingZones(page);
+      lines.push(
+        `${missing.length ? 'NON' : 'OK '} ${page.title} | ${page.ms} ms, écart ${page.comparison.difference} %${missing.length ? `, manque : ${missing.join(', ')}` : ''}${missing.length ? ` | mode impression, manque : ${page.printMissing.join(', ') || 'rien'}` : ''}`,
+      );
+    }
+    lines.push(`fermeture : ${endingText(journal.endings[thumbnails.id])}`);
+  }
+  for (const { id, exit } of journal.interrupted) {
+    lines.push('', `!! ${id} interrompu : ${exit ? `${exit.reason}, ${exit.description ?? '-'}` : 'raison inconnue'}`);
+  }
+  return lines.join('\n');
 }

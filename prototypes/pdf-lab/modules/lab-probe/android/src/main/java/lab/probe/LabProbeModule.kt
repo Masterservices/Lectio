@@ -2,6 +2,7 @@ package lab.probe
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -11,22 +12,20 @@ import android.os.Build
 import android.os.Debug
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.ParcelFileDescriptor
+import android.os.Process
 import android.os.SystemClock
+import android.system.Os
 import android.util.Log
-import android.view.Choreographer
-import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.WindowManager
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import io.legere.pdfiumandroid.PdfPasswordException
-import io.legere.pdfiumandroid.PdfiumCore
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.OutputStream
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -37,18 +36,25 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 private const val SCAN_PAGES = 100
 private const val COLUMN = 240
+private const val DOCUMENTS = "documents-2"
 
-/** Measures what is really on the screen, the main thread and memory. For the prototype only. */
+/** True once this process has done anything that could change the memory of the next measurement. */
+@Volatile private var used = false
+
+/** Reads the screen, the memory of this process, and how the process ends. For the prototype only. */
 class LabProbeModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext)
   private val activity: Activity get() = requireNotNull(appContext.currentActivity)
+  private val manager get() = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
   private val copyHandler by lazy { Handler(HandlerThread("lab-copy").apply { start() }.looper) }
   private val copyDispatcher by lazy { copyHandler.asCoroutineDispatcher() }
-  private val store by lazy { context.getSharedPreferences("lab", Context.MODE_PRIVATE) }
-  @Volatile private var monitor: Monitor? = null
+  private val store by lazy { context.getSharedPreferences("lab-2", Context.MODE_PRIVATE) }
+  private var sampler: Job? = null
+  private var peaks = HashMap<String, Int>()
 
   override fun definition() = ModuleDefinition {
     Name("LabProbe")
@@ -58,10 +64,17 @@ class LabProbeModule : Module() {
     // commit() writes before returning, so the journal survives a crash of the next step.
     Function("save") { key: String, value: String -> store.edit().putString(key, value).commit() }
     Function("load") { key: String -> store.getString(key, null) }
+    Function("markUsed") { used = true }
+
+    Function("process") {
+      mapOf(
+        "pid" to Process.myPid(), "used" to used,
+        "startedAgoMs" to (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()).toInt()
+      )
+    }
 
     Function("device") {
       val memory = ActivityManager.MemoryInfo()
-      val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
       manager.getMemoryInfo(memory)
       mapOf(
         "maker" to Build.MANUFACTURER, "model" to Build.MODEL, "android" to Build.VERSION.RELEASE,
@@ -70,45 +83,90 @@ class LabProbeModule : Module() {
       )
     }
 
-    AsyncFunction("prepareDocuments") Coroutine { -> withContext(Dispatchers.IO) { prepareDocuments() } }
-    AsyncFunction("memory") Coroutine { -> withContext(Dispatchers.IO) { settledMemory() } }
+    /** How a previous process ended, according to Android. Null before Android 11 or if unknown. */
+    Function("exitOf") { pid: Int -> exitOf(pid) }
 
-    /** Waits until [page] is really visible. Returns the time it was seen, or null. */
-    AsyncFunction("awaitPage") Coroutine { page: Int, timeout: Int ->
-      val end = SystemClock.uptimeMillis() + timeout
-      var seen: Double? = null
-      while (seen == null && SystemClock.uptimeMillis() < end) {
-        if (page in visiblePages()) seen = SystemClock.uptimeMillis().toDouble() else delay(6)
+    AsyncFunction("prepareDocuments") Coroutine { -> withContext(Dispatchers.IO) { prepareDocuments() } }
+
+    /** Waits for garbage collection, then measures. */
+    AsyncFunction("settledMemory") Coroutine { ->
+      withContext(Dispatchers.IO) {
+        repeat(2) {
+          Runtime.getRuntime().gc()
+          System.runFinalization()
+          delay(200)
+        }
+        memory()
       }
-      seen
+    }
+    /** Measures every half second. [takePeaks] returns the highest values since the last call. */
+    Function("startSampling") {
+      peaks = HashMap()
+      sampler?.cancel()
+      sampler = CoroutineScope(Dispatchers.IO).launch {
+        while (isActive) {
+          val sample = memory()
+          synchronized(this@LabProbeModule) {
+            for ((key, value) in sample) peaks[key] = max(peaks[key] ?: 0, value)
+          }
+          delay(500)
+        }
+      }
+    }
+    Function("takePeaks") { synchronized(this@LabProbeModule) { peaks.toMap().also { peaks = HashMap() } } }
+    Function("stopSampling") { sampler?.cancel(); sampler = null }
+
+    AsyncFunction("keepScreenOn") Coroutine { on: Boolean ->
+      withContext(Dispatchers.Main) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on) activity.window.addFlags(flag) else activity.window.clearFlags(flag)
+      }
     }
     AsyncFunction("visiblePages") Coroutine { -> visiblePages() }
-
-    AsyncFunction("startMonitor") Coroutine { watchBlank: Boolean ->
-      withContext(Dispatchers.Main) {
-        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        monitor?.stop()
-        monitor = Monitor(watchBlank).also { it.start() }
-      }
-    }
-    AsyncFunction("stopMonitor") Coroutine { ->
-      withContext(Dispatchers.Main) { monitor?.stop().also { monitor = null } }
-    }
-    AsyncFunction("swipe") Coroutine { up: Boolean -> withContext(Dispatchers.Main) { swipe(up) } }
 
     AsyncFunction("platformInfo") Coroutine { path: String ->
       withContext(PlatformPdf.dispatcher) { PlatformPdf.info(path) }
     }
-    AsyncFunction("platformThumbnail") Coroutine { path: String, index: Int, width: Int ->
-      withContext(PlatformPdf.dispatcher) { saveJpeg(PlatformPdf.render(path, index, width)) }
-    }
     AsyncFunction("platformClose") Coroutine { -> withContext(PlatformPdf.dispatcher) { PlatformPdf.close() } }
-    AsyncFunction("pdfiumThumbnail") Coroutine { path: String, index: Int, width: Int ->
-      withContext(Dispatchers.IO) { saveJpeg(pdfiumRender(path, index, width)) }
+
+    /** The document is opened and closed for each thumbnail, as when a library is filled. */
+    AsyncFunction("thumbnail") Coroutine { path: String, index: Int, width: Int, print: Boolean, name: String ->
+      withContext(PlatformPdf.dispatcher) {
+        val start = SystemClock.uptimeMillis()
+        val bitmap = try {
+          PlatformPdf.render(path, index, width, print)
+        } finally {
+          PlatformPdf.close()
+        }
+        coded {
+          val file = File(File(context.cacheDir, "thumbs").apply { mkdirs() }, "$name.jpg")
+          file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+          bitmap.recycle()
+          mapOf("path" to file.path, "ms" to (SystemClock.uptimeMillis() - start).toInt())
+        }
+      }
     }
-    /** Reads a thumbnail back: size, page seen in its band, and whether it is blank. */
-    AsyncFunction("inspectImage") Coroutine { path: String ->
-      withContext(Dispatchers.IO) { inspectImage(path) }
+    AsyncFunction("compare") Coroutine { path: String, reference: String, boxes: List<List<Double>> ->
+      withContext(Dispatchers.IO) { coded { compare(path, reference, boxes) } }
+    }
+
+    /**
+     * Leaves the application as a user would, notes every second whether Android keeps the process,
+     * then ends the process so that the next launch starts from nothing.
+     */
+    AsyncFunction("leave") Coroutine { seconds: Int ->
+      val pid = Process.myPid()
+      val leaving = activity
+      Thread {
+        for (second in 1..seconds) {
+          Thread.sleep(1000)
+          val alive = JSONObject(memory() as Map<*, *>).put("pid", pid).put("seconds", second)
+          store.edit().putString("alive", alive.toString()).commit()
+        }
+        Log.i("PDFLAB", JSONObject(mapOf("left" to true, "pid" to pid)).toString())
+        Process.killProcess(pid)
+      }.start()
+      withContext(Dispatchers.Main) { leaving.finishAndRemoveTask() }
     }
 
     View(LabPageView::class) {
@@ -138,6 +196,7 @@ class LabProbeModule : Module() {
     }
     if (!done.await()) return@withContext emptyList()
     val pages = (0 until COLUMN).map { pageOf(bitmap.getPixel(0, it)) }
+    bitmap.recycle()
     // Three samples in a row, so that a mixed colour between two areas is not taken for a page.
     (2 until COLUMN).mapNotNull { i -> pages[i]?.takeIf { it == pages[i - 1] && it == pages[i - 2] } }.distinct()
   }
@@ -153,149 +212,123 @@ class LabProbeModule : Module() {
     return if (page == 0) 1000 else page
   }
 
-  // --- Main thread and memory ---
+  // --- Memory and process ---
 
-  private inner class Monitor(private val watchBlank: Boolean) : Choreographer.FrameCallback {
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
-    private val started = SystemClock.uptimeMillis()
-    private var last = 0L
-    private var frames = 0
-    private var late = 0
-    private var worst = 0L
-    private var frozen = 0L
-    @Volatile private var peak = 0
-    @Volatile private var samples = 0
-    @Volatile private var blank = 0
-
-    fun start() {
-      Choreographer.getInstance().postFrameCallback(this)
-      scope.launch { while (isActive) { peak = maxOf(peak, pssMb()); delay(250) } }
-      if (watchBlank) scope.launch {
-        while (isActive) {
-          val none = visiblePages().isEmpty()
-          samples++
-          if (none) blank++
-          delay(60)
-        }
-      }
+  /** This process only, in MB, with the names of Android's own memory summary. */
+  private fun memory(): Map<String, Int> {
+    val info = Debug.MemoryInfo()
+    Debug.getMemoryInfo(info)
+    fun part(name: String) = (info.getMemoryStat("summary.$name")?.toIntOrNull() ?: 0) / 1024
+    var files = 0
+    var pdfs = 0
+    for (entry in File("/proc/self/fd").list().orEmpty()) {
+      files++
+      val target = try { Os.readlink("/proc/self/fd/$entry") } catch (_: Exception) { "" }
+      if (target.endsWith(".pdf")) pdfs++
     }
-
-    override fun doFrame(now: Long) {
-      if (last != 0L) {
-        val gap = (now - last) / 1_000_000
-        frames++
-        worst = maxOf(worst, gap)
-        if (gap > 34) late++
-        if (gap > 100) frozen += gap
-      }
-      last = now
-      if (monitor === this) Choreographer.getInstance().postFrameCallback(this)
-    }
-
-    fun stop(): Map<String, Int> {
-      scope.coroutineContext[Job]?.cancel()
-      return mapOf(
-        "ms" to (SystemClock.uptimeMillis() - started).toInt(), "frames" to frames, "late" to late,
-        "worstMs" to worst.toInt(), "frozenMs" to frozen.toInt(), "peakMb" to peak,
-        "samples" to samples, "blank" to blank
-      )
-    }
-  }
-
-  private fun pssMb(): Int = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss / 1024
-
-  private suspend fun settledMemory(): Int {
-    repeat(2) {
-      Runtime.getRuntime().gc()
-      System.runFinalization()
-      delay(250)
-    }
-    return pssMb()
-  }
-
-  private suspend fun swipe(up: Boolean) {
-    val view = activity.window.decorView
-    val (from, to) = if (up) 0.75f to 0.30f else 0.30f to 0.75f
-    val down = SystemClock.uptimeMillis()
-    fun send(action: Int, part: Float) {
-      val y = view.height * (from + (to - from) * part)
-      val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, view.width * 0.5f, y, 0)
-      activity.dispatchTouchEvent(event)
-      event.recycle()
-    }
-    send(MotionEvent.ACTION_DOWN, 0f)
-    for (step in 1..8) {
-      delay(12)
-      send(MotionEvent.ACTION_MOVE, step / 8f)
-    }
-    send(MotionEvent.ACTION_UP, 1f)
-  }
-
-  // --- Images ---
-
-  private fun saveJpeg(bitmap: Bitmap): String = coded {
-    val file = File.createTempFile("lab", ".jpg", File(context.cacheDir, "thumbs").apply { mkdirs() })
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }
-    bitmap.recycle()
-    file.path
-  }
-
-  private fun pdfiumRender(path: String, index: Int, width: Int): Bitmap = coded {
-    ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
-      val document = try {
-        PdfiumCore(context).newDocument(file)
-      } catch (error: PdfPasswordException) {
-        throw LabException("PASSWORD", error.message, error)
-      }
-      document.use { pdf ->
-        pdf.openPage(index).use { page ->
-          val height = (width.toLong() * page.getPageHeightPoint() / page.getPageWidthPoint()).toInt().coerceIn(1, 8192)
-          val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-          bitmap.eraseColor(Color.WHITE)
-          page.renderPageBitmap(bitmap, 0, 0, width, height)
-          bitmap
-        }
-      }
-    }
-  }
-
-  private fun inspectImage(path: String): Map<String, Any?> = coded {
-    val file = File(path.removePrefix("file://"))
-    val bitmap = BitmapFactory.decodeFile(file.path) ?: throw LabException("BAD_IMAGE", "Cannot decode")
-    var ink = 0
-    for (y in 0 until bitmap.height step 4) for (x in 0 until bitmap.width step 4) {
-      if (Color.green(bitmap.getPixel(x, y)) < 200) ink++
-    }
-    val result = mapOf(
-      "width" to bitmap.width, "height" to bitmap.height, "blank" to (ink == 0),
-      "page" to pageOf(bitmap.getPixel(bitmap.width * 3 / 100, bitmap.height / 2))
+    return mapOf(
+      "total" to info.totalPss / 1024,
+      "java" to part("java-heap"), "native" to part("native-heap"), "graphics" to part("graphics"),
+      "code" to part("code"), "other" to part("private-other") + part("stack"), "system" to part("system"),
+      // Really in use, unlike the native total, which includes free memory kept by the allocator.
+      "nativeUsed" to (Debug.getNativeHeapAllocatedSize() / 1_048_576).toInt(),
+      "files" to files, "pdfs" to pdfs
     )
-    bitmap.recycle()
-    file.delete()
-    result
+  }
+
+  private fun exitOf(pid: Int): Map<String, Any?>? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    val exit = manager.getHistoricalProcessExitReasons(context.packageName, pid, 1).firstOrNull() ?: return null
+    val reason = when (exit.reason) {
+      ApplicationExitInfo.REASON_EXIT_SELF -> "sortie normale"
+      ApplicationExitInfo.REASON_SIGNALED -> "arrêt du processus (signal ${exit.status})"
+      ApplicationExitInfo.REASON_LOW_MEMORY -> "manque de mémoire"
+      ApplicationExitInfo.REASON_CRASH -> "plantage"
+      ApplicationExitInfo.REASON_CRASH_NATIVE -> "plantage natif"
+      ApplicationExitInfo.REASON_ANR -> "application bloquée"
+      ApplicationExitInfo.REASON_USER_REQUESTED -> "fermée par l'utilisateur ou le système"
+      else -> "raison ${exit.reason}"
+    }
+    return mapOf("reason" to reason, "description" to exit.description, "pssMb" to (exit.pss / 1024).toInt())
+  }
+
+  // --- Thumbnails ---
+
+  /**
+   * Compares a thumbnail with its reference. `difference` is the percentage of small cells whose
+   * grey level differs. Each box gives the average colours of both images and their amount of ink.
+   */
+  private fun compare(path: String, reference: String, boxes: List<List<Double>>): Map<String, Any> {
+    val expected = context.assets.open("reference/$reference.jpg").use { BitmapFactory.decodeStream(it) }
+    val drawn = BitmapFactory.decodeFile(path)
+    val image = Bitmap.createScaledBitmap(drawn, expected.width, expected.height, true)
+    fun average(bitmap: Bitmap, left: Int, top: Int, right: Int, bottom: Int): DoubleArray {
+      val w = (right - left).coerceAtLeast(1)
+      val h = (bottom - top).coerceAtLeast(1)
+      val pixels = IntArray(w * h)
+      bitmap.getPixels(pixels, 0, w, left, top, w, h)
+      val sum = DoubleArray(4)
+      for (pixel in pixels) {
+        val rgb = intArrayOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel))
+        for (i in 0..2) sum[i] += rgb[i].toDouble()
+        sum[3] += 255.0 - rgb.min()
+      }
+      return DoubleArray(4) { sum[it] / pixels.size }
+    }
+    var different = 0
+    val cell = 8
+    val columns = expected.width / cell
+    val rows = expected.height / cell
+    for (row in 0 until rows) for (column in 0 until columns) {
+      val (a, b) = listOf(expected, image).map {
+        val c = average(it, column * cell, row * cell, (column + 1) * cell, (row + 1) * cell)
+        c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114
+      }
+      if (abs(a - b) > 24) different++
+    }
+    val zones = boxes.map { box ->
+      val (a, b) = listOf(expected, image).map {
+        average(
+          it, (box[0] * it.width).toInt(), (box[1] * it.height).toInt(),
+          (box[2] * it.width).toInt().coerceAtMost(it.width), (box[3] * it.height).toInt().coerceAtMost(it.height)
+        )
+      }
+      val color = (0..2).maxOf { abs(a[it] - b[it]) }
+      val ink = b[3] / max(a[3], 0.1)
+      mapOf("ok" to (color <= 30 && ink in 0.6..1.6), "color" to color.roundToInt(), "ink" to (ink * 100).roundToInt())
+    }
+    val file = File(context.cacheDir, "thumbs/$reference-reference.jpg")
+    if (!file.exists()) context.assets.open("reference/$reference.jpg").use { input ->
+      file.outputStream().use { input.copyTo(it) }
+    }
+    val size = "${drawn.width}x${drawn.height}"
+    listOf(expected, drawn, image).forEach { it.recycle() }
+    return mapOf(
+      "difference" to (different * 1000.0 / (rows * columns)).roundToInt() / 10.0,
+      "zones" to zones, "size" to size, "reference" to file.path
+    )
   }
 
   // --- Test documents ---
 
+  /** Written once. The launch that writes them is then unfit for a measurement. */
   private fun prepareDocuments(): Map<String, String> {
-    val folder = File(context.cacheDir, "documents").apply { mkdirs() }
-    val names = requireNotNull(context.assets.list("pdf"))
-    for (name in names.filter { it.endsWith(".pdf") }) {
-      context.assets.open("pdf/$name").use { input ->
+    File(context.cacheDir, "documents").deleteRecursively() // Left by version 0.1.0 of the lab.
+    val folder = File(context.cacheDir, DOCUMENTS).apply { mkdirs() }
+    val names = requireNotNull(context.assets.list("pdf")).filter { it.endsWith(".pdf") }
+    val ready = File(folder, "ready")
+    if (!ready.exists()) {
+      used = true
+      for (name in names) context.assets.open("pdf/$name").use { input ->
         File(folder, name).outputStream().use { input.copyTo(it) }
       }
-    }
-    val scan = File(folder, "scan.pdf")
-    if (!scan.exists()) {
-      val draft = File(folder, "scan.tmp")
       val images = listOf("scan-1.jpg", "scan-2.jpg").map { name ->
         context.assets.open("pdf/$name").use { it.readBytes() }
       }
-      BufferedOutputStream(draft.outputStream(), 1 shl 16).use { writeScan(it, images) }
-      draft.renameTo(scan)
+      BufferedOutputStream(File(folder, "scan.pdf").outputStream(), 1 shl 16).use { writeScan(it, images) }
+      ready.createNewFile()
     }
-    return (names.filter { it.endsWith(".pdf") } + "scan.pdf" + "absent.pdf")
-      .associateWith { File(folder, it).path }
+    return (names + "scan.pdf").associate { it.removeSuffix(".pdf") to File(folder, it).path }
   }
 
   /** A PDF of full-page 300 dpi images, about 70 MB: too large to ship in the application file. */

@@ -1,16 +1,13 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { FlatList, useWindowDimensions, View } from 'react-native';
-import Pdf, { type PdfRef } from 'react-native-pdf';
 import PdfRendererView, { type PdfRendererViewRefType } from 'react-native-pdf-renderer';
-import PdfThumbnail from 'react-native-pdf-thumbnail';
 
 import { LabPageView, probe } from './probe';
 
-export type EngineId = 'a' | 'b' | 'c';
+export type EngineId = 'a' | 'c';
 
 export const engines: Record<EngineId, { name: string; detail: string }> = {
   a: { name: 'A. pdf-renderer', detail: 'react-native-pdf-renderer 3.2.0, moteur Android' },
-  b: { name: 'B. react-native-pdf', detail: 'react-native-pdf 7.0.5, moteur PDFium embarqué' },
   c: { name: 'C. module Lectio', detail: 'module minimal écrit pour l’essai, moteur Android' },
 };
 
@@ -47,23 +44,6 @@ function EngineA({ ref, source, onReady, onPage, onError }: EngineProps) {
         onPage?.(page + 1, pages);
       }}
       onError={(event) => onError(event.reason)}
-    />
-  );
-}
-
-function EngineB({ ref, source, onReady, onPage, onError }: EngineProps) {
-  const view = useRef<PdfRef>(null);
-  useImperativeHandle(ref, () => ({ jump: (page) => view.current?.setPage(page) }), []);
-  return (
-    <Pdf
-      ref={view as never}
-      style={fill}
-      source={{ uri: `file://${source}` }}
-      fitPolicy={0}
-      spacing={8}
-      onLoadComplete={(pages) => onReady(pages)}
-      onPageChanged={(page, pages) => onPage?.(page, pages)}
-      onError={(error) => onError(String((error as Error)?.message ?? error))}
     />
   );
 }
@@ -131,22 +111,5 @@ function EngineC({ ref, source, onReady, onPage, onError }: EngineProps) {
 
 export function EngineView({ engine, ...props }: EngineProps & { engine: EngineId }) {
   if (engine === 'a') return <EngineA {...props} />;
-  if (engine === 'b') return <EngineB {...props} />;
   return <EngineC {...props} />;
 }
-
-export type ThumbnailMethod = 'paquet' | 'android' | 'pdfium';
-
-/** Each returns the path of a JPEG no wider than `width`. `page` starts at 1. */
-export const thumbnailers: Record<
-  ThumbnailMethod,
-  (path: string, page: number, width: number) => Promise<string>
-> = {
-  /** react-native-pdf-thumbnail 2.0.0 */
-  paquet: async (path, page, width) =>
-    (await PdfThumbnail.generate(path, page - 1, { quality: 80, maxWidth: width })).uri,
-  /** The engine of candidates A and C, without the package. */
-  android: (path, page, width) => probe.platformThumbnail(path, page - 1, width),
-  /** The engine of candidate B, called directly. */
-  pdfium: (path, page, width) => probe.pdfiumThumbnail(path, page - 1, width),
-};

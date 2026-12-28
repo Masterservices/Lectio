@@ -104,6 +104,16 @@ def screen() -> list[tuple[str, int, int]]:
     return found
 
 
+def layout() -> None:
+    """Explains a first failure: sizes, and every box on screen."""
+    print(adb('shell', 'wm size; wm density; dumpsys window displays | grep -m2 -E "cur=|mBounds"'))
+    print(adb('shell', 'dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'))
+    for node in re.findall(r'<node [^>]*>', adb('shell', 'cat', '/sdcard/ui.xml')):
+        value = dict(re.findall(r'(text|class|bounds|scrollable|package)="([^"]*)"', node))
+        print(value.get('bounds'), value.get('class', '').split('.')[-1], value.get('scrollable'),
+              value.get('package', '')[-12:], value.get('text', '')[:30], flush=True)
+
+
 def wait_for(pattern: str, seconds: int = 25) -> str:
     end = time.time() + seconds
     while time.time() < end:
@@ -136,6 +146,8 @@ def by_hand() -> bool:
         print('PASS' if detail else 'FAIL', name, '|', str(detail)[:300], flush=True)
         if not detail:
             print([label for label, _, _ in screen()], flush=True)
+            if checks.count(False) == 1:
+                layout()
 
     source = pathlib.Path('prototypes/pdf-lab/modules/lab-probe/android/src/main/assets/pdf/langues.pdf')
     adb('push', str(source), '/sdcard/Download/lecture-essai.pdf')

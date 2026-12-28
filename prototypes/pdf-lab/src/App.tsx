@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { auditDrawing, auditMemory, auditText, native, type AuditJournal, type Away } from './audit';
 import { engines, EngineView, type EngineHandle, type EngineId } from './engines';
 import { checkThumbnails, measureMemory, missingZones, type Stage } from './measure';
 import { probe, type Memory } from './probe';
@@ -25,6 +26,8 @@ const samples = {
   'scans-varies': 'Scans variés',
   scan: '100 pages scannées',
   long: '1 000 pages',
+  'audit-formulaire': 'Audit, formulaire',
+  'audit-annotations': 'Audit, annotations',
 } as const;
 
 interface Shown {
@@ -34,6 +37,8 @@ interface Shown {
 }
 
 const empty: Journal = { plan: 0, memory: [], thumbnails: null, endings: {}, interrupted: [] };
+const readAudit = (): AuditJournal => JSON.parse(native.load('journal') ?? 'null') ?? { drawing: null, memory: null };
+const readAway = (): Away[] => JSON.parse(native.load('away') ?? '[]');
 const messageOf = (error: unknown) => (error as Error).message ?? String(error);
 
 /** Reads the journal and completes it with what Android says about the previous process. */
@@ -74,6 +79,9 @@ function Lab() {
   const [shown, setShown] = useState<Shown | null>(null);
   const [manual, setManual] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
+  const [audit, setAudit] = useState(readAudit);
+  const [auditing, setAuditing] = useState(false);
+  const [grid, setGrid] = useState<string[] | null>(null);
   const [used, setUsed] = useState(true);
   const [status, setStatus] = useState('Préparation des documents de test…');
   const handle = useRef<EngineHandle>(null);
@@ -129,6 +137,50 @@ function Lab() {
     busy.current = false;
   };
 
+  /** Separate from the plan above: it neither changes nor repeats the results of version 0.2.0. */
+  const runAudit = async (files: Record<string, string>, kind: 'dessin' | 'memoire') => {
+    if (busy.current) return;
+    if (probe.process().used) return setUsed(true);
+    busy.current = true;
+    setAuditing(true);
+    const stage: Stage = {
+      documents: files,
+      open: (engine, name) => setShown({ key: ++key.current, engine, name }),
+      close: () => setShown(null),
+      jump: (page) => handle.current?.jump(page),
+      status: setStatus,
+    };
+    try {
+      const current = readAudit();
+      const next =
+        kind === 'dessin'
+          ? { ...current, drawing: await auditDrawing(stage) }
+          : { ...current, memory: await auditMemory(stage, setGrid) };
+      native.save('journal', JSON.stringify(next));
+      setAudit(next);
+      if (kind === 'dessin') {
+        next.drawing?.results.forEach((result) => probe.log(JSON.stringify({ drawing: result })));
+        probe.log(JSON.stringify({ edit: next.drawing?.edit ?? null }));
+      } else {
+        const { cycles = [], ...rest } = next.memory ?? {};
+        cycles.forEach((cycle, index) => probe.log(JSON.stringify({ cycle: index + 1, ...cycle })));
+        probe.log(JSON.stringify({ rest }));
+        native.save('away', '[]');
+      }
+      probe.log(JSON.stringify({ done: kind, device: probe.device() }));
+      setStatus('');
+      if (kind === 'memoire') await native.leaveAndWatch([10, 30, 60, 120]);
+    } catch (error) {
+      setStatus(`Échec : ${messageOf(error)}`);
+      probe.log(JSON.stringify({ failed: kind, error: messageOf(error) }));
+    }
+    setShown(null);
+    setGrid(null);
+    setUsed(true);
+    setAuditing(false);
+    busy.current = false;
+  };
+
   const look = (name: string, engine: EngineId = 'c') => {
     probe.markUsed();
     setUsed(true);
@@ -151,6 +203,7 @@ function Lab() {
         if (action === 'auto') {
           // Used by the emulator script: choose a step of the plan, or only prepare.
           if (!query) probe.log(JSON.stringify({ prepared: true }));
+          else if (query === 'dessin' || query === 'memoire') void runAudit(files, query);
           else void run(files, { ...journal, plan: Number(query) });
         }
       },
@@ -163,12 +216,27 @@ function Lab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (testing || manual) {
+  if (grid) {
+    return (
+      <View style={styles.screen}>
+        <Text style={styles.status}>{status}</Text>
+        <View style={styles.grid}>
+          {grid.map((file) => (
+            <Image key={file} style={styles.cover} source={{ uri: `file://${file}` }} />
+          ))}
+        </View>
+      </View>
+    );
+  }
+
+  if (testing || auditing || manual) {
     return (
       <View style={styles.screen}>
         <View style={styles.bar}>
           <Text style={styles.status}>
-            {testing
+            {auditing
+              ? `Audit. Ne touchez pas l’écran. ${status}`
+              : testing
               ? `${plan[journal.plan]?.id}. Ne touchez pas l’écran. ${status}`
               : `${samples[manual as keyof typeof samples]}. ${status}`}
           </Text>
@@ -272,6 +340,39 @@ function Lab() {
             <Text style={styles.text}>Aucun résultat</Text>
           )}
 
+          <Text style={styles.heading}>Audit des miniatures et de la mémoire</Text>
+          {used ? (
+            <>
+              <Text style={styles.text}>Chaque audit demande une application fraîchement ouverte.</Text>
+              <Button label="Fermer pour lancer un audit" onPress={() => void probe.leave(8)} />
+            </>
+          ) : (
+            <>
+              <Text style={styles.text}>Formulaires et annotations : environ 1 minute.</Text>
+              <Button label="Lancer l’audit du dessin" onPress={() => void runAudit(documents, 'dessin')} />
+              <Text style={styles.text}>
+                Mémoire : environ 5 minutes. L’application se ferme ensuite seule. Attendez 3 minutes avant de la
+                rouvrir.
+              </Text>
+              <Button label="Lancer l’audit de la mémoire" onPress={() => void runAudit(documents, 'memoire')} />
+            </>
+          )}
+          {(audit.drawing || audit.memory) && (
+            <Button
+              strong
+              label="Partager l’audit"
+              onPress={() => void Share.share({ message: auditText(audit, readAway()) })}
+            />
+          )}
+          {audit.drawing?.sheets.map((sheet) => (
+            <View key={sheet.label} style={styles.pair}>
+              <Text style={styles.status}>{sheet.label}</Text>
+              <ScrollView horizontal>
+                <Image style={styles.sheet} resizeMode="contain" source={{ uri: `file://${sheet.path}` }} />
+              </ScrollView>
+            </View>
+          ))}
+
           <Text style={styles.heading}>Regarder un document</Text>
           <Text style={styles.text}>À faire après les tests. A et C au choix.</Text>
           {Object.entries(samples).map(([name, label]) => (
@@ -306,6 +407,9 @@ const styles = StyleSheet.create({
   report: { fontSize: 12, lineHeight: 18, color: '#1C1826' },
   pair: { gap: 6, marginTop: 8 },
   images: { flexDirection: 'row', gap: 8 },
+  sheet: { width: 1260, height: 384 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 8 },
+  cover: { width: 100, height: 141 },
   image: { flex: 1, aspectRatio: 595 / 842, borderWidth: 1, borderColor: '#999999' },
   button: {
     minHeight: 48,

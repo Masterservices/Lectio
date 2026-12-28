@@ -40,7 +40,7 @@ import org.json.JSONObject
 
 private const val SCAN_PAGES = 100
 private const val COLUMN = 240
-private const val DOCUMENTS = "documents-2"
+private const val DOCUMENTS = "documents-3"
 
 /** True once this process has done anything that could change the memory of the next measurement. */
 @Volatile private var used = false
@@ -336,7 +336,8 @@ class LabProbeModule : Module() {
 
   /** Written once. The launch that writes them is then unfit for a measurement. */
   private fun prepareDocuments(): Map<String, String> {
-    File(context.cacheDir, "documents").deleteRecursively() // Left by version 0.1.0 of the lab.
+    // Left by earlier versions of the lab.
+    for (old in listOf("documents", "documents-2")) File(context.cacheDir, old).deleteRecursively()
     val folder = File(context.cacheDir, DOCUMENTS).apply { mkdirs() }
     val names = requireNotNull(context.assets.list("pdf")).filter { it.endsWith(".pdf") }
     val ready = File(folder, "ready")

@@ -4,6 +4,7 @@ It also checks from outside what the application says about itself: its memory, 
 process is still running after it was left.
 """
 
+import base64
 import json
 import pathlib
 import re
@@ -179,6 +180,52 @@ def by_hand(out: pathlib.Path) -> None:
     adb('shell', 'am', 'force-stop', APP)
 
 
+def show_images(out: pathlib.Path) -> None:
+    """Keeps the raw captures, and prints the contact sheets so that they can be read from the log."""
+    folder = f'/sdcard/Android/data/{APP}/files/audit'
+    names = adb('shell', 'ls', folder).split()
+    check('captures found', [name for name in names if name.startswith('planche-')])
+    for name in names:
+        data = adb('exec-out', 'cat', f'{folder}/{name}', binary=True)
+        (out / name).write_bytes(data)
+        if name.startswith('planche-'):
+            print('IMAGE', name, base64.b64encode(data).decode(), flush=True)
+
+
+def audit(out: pathlib.Path) -> None:
+    prepare()
+    adb('logcat', '-c')
+    start('dessin')
+    check('drawing audit', wait_line('done', 120))
+    for line in lines():
+        print(json.dumps(line, ensure_ascii=False), flush=True)
+    show_images(out)
+    adb('shell', 'am', 'force-stop', APP)
+
+    adb('logcat', '-c')
+    screen()
+    start('memoire')
+    check('memory audit', wait_line('done', 480))
+    before = pid()
+    second = 0
+    for pause in (5, 15, 25, 45):
+        time.sleep(pause)
+        second += pause
+        state = adb('shell', 'dumpsys', 'activity', 'processes', APP)
+        frozen = re.findall(r'isFrozen=\w+|adj=\w+', state)[:3]
+        activities = re.search(r'Activities:\s+(\d+)', adb('shell', 'dumpsys', 'meminfo', APP))
+        print(f'OUTSIDE {second} s: pid {pid() or "none"} (was {before}), {frozen}, '
+              f'activities {activities and activities.group(1)}', flush=True)
+    time.sleep(60)
+    check('process ended by the lab', not pid())
+    for line in lines():
+        print(json.dumps(line, ensure_ascii=False), flush=True)
+    start()
+    check('audit can be shared', tap('^Partager l’audit$', 40) and wait_for('Audit du labo PDF Lectio'))
+    adb('shell', 'input', 'keyevent', 'BACK')
+    adb('shell', 'am', 'force-stop', APP)
+
+
 def main() -> None:
     group = sys.argv[1]
     out = pathlib.Path(sys.argv[2])
@@ -188,7 +235,9 @@ def main() -> None:
     # A smaller screen would make every engine look lighter than on a phone.
     assert '1080x2340' in size, 'The emulator does not have the expected screen'
     results = {}
-    if group == 'miniatures':
+    if group == 'audit':
+        audit(out)
+    elif group == 'miniatures':
         by_hand(out)
         results = measure('miniatures')
         start()

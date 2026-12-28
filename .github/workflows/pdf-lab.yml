@@ -73,9 +73,10 @@ jobs:
       fail-fast: false
       matrix:
         api: [31, 34]
-        group: [ac, ca, miniatures]
+        group: [ac, ca, miniatures, audit]
         include:
           - { api: 35, group: miniatures }
+          - { api: 35, group: audit }
     name: ${{ matrix.group }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4

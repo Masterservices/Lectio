@@ -1,0 +1,1604 @@
+[
+ {
+  "document": "audit-formulaire",
+  "kind": "texte",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "texte",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.1021,
+   0.5882,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "texte",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.1021,
+   0.7697,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.19,
+   0.5882,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.19,
+   0.7697,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case-contradictoire",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "enregistrée, vide",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case-contradictoire",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.2779,
+   0.5882,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case-contradictoire",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.2779,
+   0.7697,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "radio",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "radio",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.3658,
+   0.5882,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "radio",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.3658,
+   0.7697,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "deroulante",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "deroulante",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.4537,
+   0.5882,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "deroulante",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.4537,
+   0.7697,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "liste",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "liste",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.5416,
+   0.5882,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "liste",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.5416,
+   0.7697,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "bouton",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "bouton",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.6295,
+   0.5882,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "bouton",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.6295,
+   0.7697,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "vide",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.7173,
+   0.4067,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "vide",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.7173,
+   0.5882,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "vide",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.7173,
+   0.7697,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "texte",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.1021,
+   0.9513,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.19,
+   0.9513,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "case-contradictoire",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.2779,
+   0.9513,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "radio",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.3658,
+   0.9513,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "deroulante",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.4537,
+   0.9513,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "liste",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.5416,
+   0.9513,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire",
+  "kind": "bouton",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.6295,
+   0.9513,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "texte",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "texte",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.1021,
+   0.5882,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "texte",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Tx",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.1021,
+   0.7697,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.19,
+   0.5882,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.19,
+   0.7697,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case-contradictoire",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "enregistrée, vide",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case-contradictoire",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.2779,
+   0.5882,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case-contradictoire",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Off",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.2779,
+   0.7697,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "radio",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "radio",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.3658,
+   0.5882,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "radio",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "/Oui",
+   "state": "/Oui",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.3658,
+   0.7697,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "deroulante",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "deroulante",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.4537,
+   0.5882,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "deroulante",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.4537,
+   0.7697,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "liste",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "liste",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.5416,
+   0.5882,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "liste",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Ch",
+   "value": "VALEUR 42",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.5416,
+   0.7697,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "bouton",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "bouton",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.6295,
+   0.5882,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "bouton",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Btn",
+   "value": "",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.6295,
+   0.7697,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "vide",
+  "column": "Valeur + apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.7173,
+   0.4067,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "vide",
+  "column": "Valeur, sans apparence",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.7173,
+   0.5882,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "vide",
+  "column": "Valeur, apparence invalide",
+  "file": {
+   "type": "/Tx",
+   "value": "",
+   "state": "",
+   "appearance": "invalide",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.7173,
+   0.7697,
+   0.7601
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "texte",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.1021,
+   0.9513,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.19,
+   0.9513,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "case-contradictoire",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.2779,
+   0.9513,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "radio",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.3658,
+   0.9513,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "deroulante",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.4537,
+   0.9513,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "liste",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.5416,
+   0.9513,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-formulaire-reconstruire",
+  "kind": "bouton",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.6295,
+   0.9513,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.1021,
+   0.5882,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.1021,
+   0.7697,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "dessin",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Ink",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "dessin",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Ink",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.19,
+   0.5882,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "dessin",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Ink",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.19,
+   0.7697,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "texte",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/FreeText",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "texte",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/FreeText",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.2779,
+   0.5882,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "texte",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/FreeText",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.2779,
+   0.7697,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "tampon",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Stamp",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "tampon",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Stamp",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.3658,
+   0.5882,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "tampon",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Stamp",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.3658,
+   0.7697,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "cadre",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Square",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "cadre",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Square",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.4537,
+   0.5882,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "cadre",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Square",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.4537,
+   0.7697,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "note",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Text",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "note",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Text",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.5416,
+   0.5882,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "note",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Text",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 0
+  },
+  "box": [
+   0.6151,
+   0.5416,
+   0.7697,
+   0.5843
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage-masque",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 6
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage-masque",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 6
+  },
+  "box": [
+   0.4336,
+   0.6295,
+   0.5882,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage-masque",
+  "column": "Apparence, sans droit d’impression",
+  "file": {
+   "type": "/Highlight",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 2
+  },
+  "box": [
+   0.6151,
+   0.6295,
+   0.7697,
+   0.6722
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "surlignage",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.1021,
+   0.9513,
+   0.1449
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "dessin",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.19,
+   0.9513,
+   0.2328
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "texte",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.2779,
+   0.9513,
+   0.3207
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "tampon",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.3658,
+   0.9513,
+   0.4086
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "cadre",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.4537,
+   0.9513,
+   0.4964
+  ]
+ },
+ {
+  "document": "audit-annotations",
+  "kind": "note",
+  "column": "Aplati dans la page",
+  "file": {
+   "type": "contenu de la page",
+   "value": "",
+   "state": "",
+   "appearance": "aplatie",
+   "flags": 0
+  },
+  "box": [
+   0.7966,
+   0.5416,
+   0.9513,
+   0.5843
+  ]
+ }
+]

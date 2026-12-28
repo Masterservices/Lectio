@@ -83,15 +83,28 @@ class Node:
         return False
 
 
-def dump() -> list[Node]:
+def dump_all() -> list[Node]:
+    """Everything in the front window, whichever app owns it."""
     for _ in range(5):
-        shell('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1')
+        shell('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1')
         try:
-            root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/ui.xml'))
-            return [n for n in Node(root, None).walk() if n.get('package') == APP]
+            return list(Node(ET.fromstring(adb('exec-out', 'cat', '/sdcard/ui.xml')), None).walk())
         except ET.ParseError:
             time.sleep(0.5)
     return []
+
+
+def dump() -> list[Node]:
+    return [node for node in dump_all() if node.get('package') == APP]
+
+
+def explain() -> str:
+    """What is in front instead of the app, so a failure can be understood from the log."""
+    nodes = dump_all()
+    owners = sorted({node.get('package') or '' for node in nodes})
+    labels = [node.label for node in nodes if node.label][:8]
+    focus = shell('dumpsys window | grep mCurrentFocus').strip()
+    return f'{len(nodes)} nodes, owners {owners}, labels {labels}, {focus}'
 
 
 def wait_for(text: str, seconds: float = 15) -> Node | None:
@@ -205,7 +218,11 @@ def check_navigation() -> None:
     shell(f'pm clear {APP}')
     shell(f'cmd locale set-app-locales {APP} --locales en')
     launch()
-    record('navigation: first launch', wait_for('Lectio', 40))
+    started = wait_for('Lectio', 60)
+    record('navigation: first launch', started, '' if started else explain())
+    if not started:
+        shot('not-started')
+        raise SystemExit('Lectio is not in front: later checks would mean nothing.')
     for tab, proof in [('Library', 'Search'), ('Progress', 'In progress, 3'),
                        ('Settings', 'Appearance, Same as device'), ('Home', 'Resume reading')]:
         nodes = [n for n in dump() if n.label.split(',')[0] == tab]
@@ -268,6 +285,9 @@ def check_large_text() -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     adb('logcat', '-c')
+    # Slow emulators show "System UI isn't responding" over the app. Hide such dialogs, and
+    # look for Lectio's own freezes in the log instead.
+    shell('settings put global hide_error_dialogs 1')
     try:
         check_navigation()
         check_saved_settings()
@@ -284,6 +304,11 @@ def main() -> None:
     finally:
         shell('settings put system font_scale 1.0')
         shell('cmd uimode night no')
+        shell('settings delete global hide_error_dialogs')
+        system_log = adb('logcat', '-d', '-s', 'ActivityManager:E')
+        frozen = [line for line in system_log.splitlines() if 'ANR in ' in line]
+        print('Freezes reported by Android:', frozen or 'none', flush=True)
+        record('Lectio never froze', not any(APP in line for line in frozen))
         log = adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'ReactNativeJS:W')
         (OUT / 'logcat.txt').write_text(log)
         errors = [line for line in log.splitlines() if ' E ' in line]

@@ -115,6 +115,28 @@ describe('with sample documents', () => {
     expect(screen.getByRole('header', { name: 'Les Misérables' })).toBeTruthy();
   });
 
+  // Layout itself is measured on Android by scripts/reader_layout_check.py. This fast test
+  // protects the rule behind it: the centered layer has a width of its own.
+  test('the reader page follows its parent width, up to 640', async () => {
+    await openApp('/reader?id=miserables');
+    expect(styleOf(screen.getByTestId('reader-layer'))).toMatchObject({
+      width: '100%',
+      maxWidth: 640,
+    });
+  });
+
+  test.each(languages)('%s: the sample switch is translated and works', async (language) => {
+    setDeviceLanguage(language);
+    const text = catalogs[language];
+    await openApp('/settings');
+    await press('button', `${text['settings.samples']}, ${text['settings.samples.on']}`);
+    expect(
+      screen.getByRole('button', {
+        name: `${text['settings.samples']}, ${text['settings.samples.off']}`,
+      }),
+    ).toBeTruthy();
+  });
+
   test('Progress counts documents and opens the one being read', async () => {
     const app = await openApp('/progress');
     expect(screen.getByLabelText('In progress, 3')).toBeTruthy();

@@ -153,7 +153,8 @@ def check_empty_app() -> None:
     launch()
     wait_for('Lectio', 40)
     open_url('/settings')
-    tap_text('Sample documents (preview), On')
+    tap_text("Documents d'exemple, Activé")
+    record('empty app: samples can be switched off', wait_for("Documents d'exemple, Désactivé"))
     for index, path in enumerate(['', 'library', 'progress']):
         open_url(f'/{path}')
         time.sleep(1)

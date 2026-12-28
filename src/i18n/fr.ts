@@ -77,6 +77,9 @@ export const fr: Messages = {
   'settings.appearance.light': 'Clair',
   'settings.appearance.dark': 'Sombre',
   'settings.language': 'Langue',
+  'settings.samples': "Documents d'exemple",
+  'settings.samples.on': 'Activé',
+  'settings.samples.off': 'Désactivé',
   'notFound.title': 'Page introuvable',
   'notFound.action': "Aller à l'accueil",
 };

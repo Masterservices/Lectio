@@ -78,6 +78,9 @@ export const de: Messages = {
   'settings.appearance.light': 'Hell',
   'settings.appearance.dark': 'Dunkel',
   'settings.language': 'Sprache',
+  'settings.samples': 'Beispieldokumente',
+  'settings.samples.on': 'Ein',
+  'settings.samples.off': 'Aus',
   'notFound.title': 'Seite nicht gefunden',
   'notFound.action': 'Zur Startseite',
 };

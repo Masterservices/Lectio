@@ -77,6 +77,9 @@ export const ar: Messages = {
   'settings.appearance.light': 'فاتح',
   'settings.appearance.dark': 'داكن',
   'settings.language': 'اللغة',
+  'settings.samples': 'مستندات تجريبية',
+  'settings.samples.on': 'مفعّل',
+  'settings.samples.off': 'متوقف',
   'notFound.title': 'الصفحة غير موجودة',
   'notFound.action': 'الذهاب إلى الرئيسية',
 };

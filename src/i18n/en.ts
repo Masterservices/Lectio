@@ -76,6 +76,9 @@ export const en = {
   'settings.appearance.light': 'Light',
   'settings.appearance.dark': 'Dark',
   'settings.language': 'Language',
+  'settings.samples': 'Sample documents',
+  'settings.samples.on': 'On',
+  'settings.samples.off': 'Off',
   'notFound.title': 'Page not found',
   'notFound.action': 'Go to Home',
 } as const;

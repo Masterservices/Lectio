@@ -77,6 +77,9 @@ export const ru: Messages = {
   'settings.appearance.light': 'Светлое',
   'settings.appearance.dark': 'Тёмное',
   'settings.language': 'Язык',
+  'settings.samples': 'Примеры документов',
+  'settings.samples.on': 'Включено',
+  'settings.samples.off': 'Выключено',
   'notFound.title': 'Страница не найдена',
   'notFound.action': 'На главную',
 };

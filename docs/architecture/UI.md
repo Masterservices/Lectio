@@ -71,7 +71,8 @@ pressed.
 ## Sample documents
 
 Development builds, and preview builds made with `EXPO_PUBLIC_SAMPLE_DOCUMENTS=1`, show
-"Sample documents (preview)" in Settings. `src/dev/` is removed from production; this was confirmed by searching the Android production bundle.
+a translated "Sample documents" switch in Settings. `src/dev/` is removed from production; this
+was confirmed by searching the Android production bundle.
 
 ## Languages and direction
 

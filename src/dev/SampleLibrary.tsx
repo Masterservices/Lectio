@@ -3,6 +3,7 @@ import { createContext, use, type ReactNode } from 'react';
 import { Card } from '@/components/Card';
 import { ListRow } from '@/components/ListRow';
 import { DocumentsProvider, noDocuments } from '@/features/documents/DocumentsProvider';
+import { useI18n } from '@/i18n/I18nProvider';
 import { useStoredPreference } from '@/storage/useStoredPreference';
 
 import type { sampleLibrary as SampleLibraryValue } from './samples';
@@ -40,14 +41,15 @@ export function AppDocuments({ children }: { children: ReactNode }) {
 }
 
 export function DevSettings() {
+  const { t } = useI18n();
   const [samples, setSamples] = use(SamplesContext);
   if (!sampleLibrary) return null;
   return (
     <Card flush>
       <ListRow
         icon="sample"
-        label="Sample documents (preview)"
-        value={samples === 'on' ? 'On' : 'Off'}
+        label={t('settings.samples')}
+        value={t(samples === 'on' ? 'settings.samples.on' : 'settings.samples.off')}
         onPress={() => setSamples(samples === 'on' ? 'off' : 'on')}
       />
     </Card>

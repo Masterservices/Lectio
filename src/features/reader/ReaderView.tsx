@@ -80,7 +80,11 @@ export function ReaderView({ title, content, onBack }: Props) {
           accessible={false}
           onPress={() => setControls(!controls)}
           style={styles.fillGrow}>
-          <Animated.View key={page} entering={FadeIn.duration(motion.normal)}>
+          <Animated.View
+            key={page}
+            testID="reader-layer"
+            entering={FadeIn.duration(motion.normal)}
+            style={styles.layer}>
             <DirectionView direction={direction} style={styles.page}>
               {content.pages[page]!.map((paragraph, index) => (
                 <Text
@@ -167,9 +171,10 @@ export function ReaderView({ title, content, onBack }: Props) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   fillGrow: { flexGrow: 1, alignItems: 'center' },
+  // The direct child of the centered container must carry the width. Without one, Android
+  // sizes this layer from the text, up to maxContentWidth, and the page overflows the screen.
+  layer: { width: '100%', maxWidth: maxContentWidth },
   page: {
-    width: '100%',
-    maxWidth: maxContentWidth,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     gap: spacing.md,

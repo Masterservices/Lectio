@@ -62,7 +62,7 @@ L'application y était relancée avant l'endurance de chaque moteur. Fourchettes
 | **A** | 47 à 49 Mo | 168 à 183 Mo | 50 à 54 Mo | 3 à 5 Mo |
 | **B**, 6 exécutions | 50 à 53 Mo | 536 à 816 Mo | 457 à 732 Mo | **406 à 680 Mo** |
 | **B**, 2 exécutions | - | - | - | Application fermée |
-| **C** | 47 à 50 Mo | 102 à 123 Mo | 54 à 57 Mo | 6 à 8 Mo |
+| **C** | 47 à 50 Mo | 102 à 123 Mo | 54 à 57 Mo | 7 à 8 Mo |
 
 La première série utilisait un scénario un peu plus dur, avec des fermetures immédiates. Les trois premières
 séries sur Android 12 utilisaient un écran trop petit, ce qui réduit surtout les pics.
@@ -70,7 +70,7 @@ séries sur Android 12 utilisaient un écran trop petit, ce qui réduit surtout 
 Conclusions prudentes :
 
 - Le défaut de B n'est pas un effet de l'ordre des tests. Sa cause exacte dans la bibliothèque n'est pas connue.
-- A et C ne montrent pas de fuite importante. Les 6 à 8 Mo de C, comme les 3 à 5 Mo de A, peuvent être un cache
+- A et C ne montrent pas de fuite importante. Les 7 à 8 Mo de C, comme les 3 à 5 Mo de A, peuvent être un cache
   ou une petite fuite : seul un test plus long peut trancher.
 - Le classement C, puis A, puis B tient sans les chiffres du Huawei. **Il reste à confirmer isolément sur ce
   téléphone.**

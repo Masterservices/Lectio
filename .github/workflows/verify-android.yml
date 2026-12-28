@@ -1,0 +1,41 @@
+name: Verify Android files
+
+# Downloads the files of an earlier Android run, as a person would, and checks them.
+on:
+  push:
+    paths: ['.github/workflows/verify-android.yml', 'scripts/check_screenshots.py']
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the Android preview run (default, the latest successful one)
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ inputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download both files
+        run: |
+          RUN="${RUN:-$(gh run list --workflow android.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')}"
+          echo "Android run $RUN"
+          gh run download "$RUN" --dir files
+          find files -type f | wc -l
+      - name: Check the application file
+        run: |
+          APK=files/lectio-preview-apk/lectio-preview.apk
+          sha256sum "$APK"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/apksigner" verify --verbose "$APK" | head -5
+          "$TOOLS/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|native-code"
+      - name: Check the screenshots
+        run: |
+          pip install --quiet pillow
+          python3 scripts/check_screenshots.py files/android-check

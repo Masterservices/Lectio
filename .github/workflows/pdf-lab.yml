@@ -1,0 +1,109 @@
+name: PDF lab
+
+# Prototype only: builds a separate test application and measures PDF engines on emulators.
+# It never touches the Lectio application.
+on:
+  push:
+    paths:
+      - 'prototypes/pdf-lab/**'
+      - '!prototypes/pdf-lab/**.md'
+      - '.github/workflows/pdf-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: prototypes/pdf-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: apk
+        with:
+          path: prototypes/pdf-lab/lectio-pdf-lab.apk
+          key: pdf-lab-apk-${{ hashFiles('prototypes/pdf-lab/src/**', 'prototypes/pdf-lab/modules/**', 'prototypes/pdf-lab/*.json', 'prototypes/pdf-lab/index.ts') }}
+      - uses: actions/setup-node@v4
+        if: steps.apk.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        if: steps.apk.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: prototypes/pdf-lab/package-lock.json
+      - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+          cp app/build/outputs/apk/release/app-release.apk ../lectio-pdf-lab.apk
+      - name: Describe the file
+        run: |
+          sha256sum lectio-pdf-lab.apk
+          unzip -v lectio-pdf-lab.apk | grep -E 'arm64-v8a|classes|files$' | sort -k3 -n
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/aapt2" dump badging lectio-pdf-lab.apk | grep -E 'package|permission|sdk|targetSdk'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lectio-pdf-lab-apk
+          path: prototypes/pdf-lab/lectio-pdf-lab.apk
+          retention-days: 30
+
+  measure:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+        group: [affichage, reste, captures]
+        exclude:
+          - api: 34
+            group: captures
+    name: ${{ matrix.group }}, API ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lectio-pdf-lab-apk
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          script: |
+            adb shell wm size 1080x2388
+            adb shell wm density 440
+            adb install lectio-pdf-lab.apk
+            python3 prototypes/pdf-lab/scripts/lab_check.py ${{ matrix.group }} results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.group }}-api${{ matrix.api }}
+          path: results
+          retention-days: 30

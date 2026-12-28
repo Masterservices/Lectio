@@ -73,7 +73,7 @@ Deleted: two `.gitkeep` placeholders in folders that now contain files.
 | iOS JavaScript bundle | Pass, 2.6 MB |
 | Native project generation | Pass; all five languages declared on both |
 | Browser check | 100 screens pass: 5 screens, 4 sizes, 5 languages. Choice kept after reload in all 5 |
-| GitHub Actions | CIPENDING |
+| GitHub Actions | Pass on `f37c78d`: clean install, types, lint, tests, both bundles |
 | `expo-doctor` | 18 of 20; the other 2 need a host blocked in this environment |
 | `npm audit` | 15 findings (11 moderate, 4 high) |
 
@@ -118,7 +118,8 @@ L2 has **not** been started and needs explicit authorization. To complete L1:
 
 - **Branch:** `claude/lectio-master-spec-9y4940`, currently the default branch. `main` does
   not exist yet.
-- **Commit:** `1def4da` contains the application. This report is in the commit after it.
-- **Push status:** `1def4da` was pushed and verified on GitHub.
+- **Commits:** `1def4da` (application), `89c7eef` (first version of this report),
+  `f37c78d` (five languages and saved preferences). This update is in the commit after it.
+- **Push status:** all three were pushed and verified on GitHub.
 - **Working tree:** Only this report was uncommitted when this section was written.
 - **Pull request:** None.

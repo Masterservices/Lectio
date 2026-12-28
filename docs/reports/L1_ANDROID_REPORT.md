@@ -2,7 +2,15 @@
 
 ## 1. Status
 
-**Emulator check passed. L1 is still partially completed**: a real phone and iOS remain.
+**Awaiting the owner's validation. L1 is not completed.**
+
+| Where | State |
+| --- | --- |
+| **Emulator** (Android 14, on GitHub servers) | Tested: 118 of 118 checks passed |
+| **Physical Android phone** | **Not tested.** The owner will test the preview |
+| **iPhone or iOS simulator** | **Not tested, not compiled.** Postponed by the owner (D-021) |
+
+An emulator pass does not replace a test on a phone.
 
 ## 2. Objective
 
@@ -20,6 +28,7 @@ right to left, in both themes, with navigation and accessibility.
 ## 4. Files affected
 
 - **Created:** `.github/workflows/android.yml`, `scripts/android_check.py`,
+  `.github/workflows/verify-android.yml`, `scripts/check_screenshots.py`,
   `src/components/ReadingWave.tsx`, `src/utils/wave.ts`, `app/(tabs)/progress.tsx`,
   `src/features/progress/ProgressScreen.tsx`, this report
 - **Modified:** tab layout, home, settings, document cards, icons, empty illustration, reader
@@ -29,16 +38,18 @@ right to left, in both themes, with navigation and accessibility.
 
 ## 5. Technical decisions
 
-D-013 to D-020 in [DECISIONS.md](../DECISIONS.md). New dependency: `react-native-svg`, for the
+D-013 to D-022 in [DECISIONS.md](../DECISIONS.md). New dependency: `react-native-svg`, for the
 wave.
 
 ## 6. Tests
 
-Emulator: Android 14, 360 x 640 points, release build with sample documents, commit
+### 6.1 Emulator: tested
+
+Android 14, 360 x 640 points, release build with sample documents, commit
 `88b3905`. **118 of 118 checks passed.**
 [Run and downloads](https://github.com/Masterservices/Lectio/actions/runs/52303748760)
 
-| Check on Android | Result |
+| Check on the emulator | Result |
 | --- | --- |
 | Compiles, installs and starts | Pass |
 | All four tabs, resume, next page, Android back button | Pass |
@@ -50,17 +61,62 @@ Emulator: Android 14, 360 x 640 points, release build with sample documents, com
 
 Targets are 48 points, or 40 for filter chips, which accept touches 4 points above and below.
 
-| Other checks | Result |
+### 6.2 Files to download: checked
+
+Both files of the run above were downloaded and checked on GitHub's servers.
+[Verification](https://github.com/Masterservices/Lectio/actions/runs/52307017225)
+
+| Check | Result |
+| --- | --- |
+| `lectio-preview-apk` and `android-check` | Available until 2027-01-11, download works |
+| Application file | Valid signature; Android 7.0 or later; 64-bit ARM phones and x86_64 |
+| Match with the code | Compiled from `2bb2c58`. Later commits change no application file |
+| Screenshots | 70, all readable and all different |
+| Coverage | 60: 5 languages x 2 themes x 6 screens; plus 4 without documents, 6 at 200% text |
+| Themes | Brightness confirms light or dark in all 60 |
+| Arabic | Active tab at 315, 225, 135, 45 points; the other languages show the reverse |
+
+SHA-256 of `lectio-preview.apk`:
+`dce3ef7a1d5dc73dd35d14cadca79628558c84bed5e80a6d4539f9c9346c8fa6`
+
+**Nobody has reviewed the screenshots by eye yet.** The development environment cannot reach
+the server that stores them. These checks do not judge appearance. The six images at 200% text
+are for the owner to judge. The images in `docs/testing/` come from a browser.
+
+### 6.3 Other automated checks
+
+| Check | Result |
 | --- | --- |
 | Types, lint, 101 automated tests | Pass |
 | Browser: 325 screens | Pass, before the later change to spoken icon names |
-| GitHub Actions CI on `88b3905` | Pass |
+| GitHub Actions CI on `c722ec0` | Pass |
 | Production bundle contains no sample documents | Confirmed |
 
-**Android screenshots were taken but have not been reviewed.** The development environment
-cannot reach the server that stores them. The checks prove that text and controls are present
-and placed correctly, not that each screen looks right. Text at 200% was captured only, not
-checked automatically. The images in `docs/testing/` come from a browser.
+### 6.4 Physical Android phone: not tested
+
+To check on the phone:
+
+- [ ] Installs and opens; all four tabs work
+- [ ] Reading comfort, colors and fonts, in light and dark
+- [ ] Arabic layout, and the other four languages
+- [ ] The wave stays discreet
+- [ ] Smooth animations, touch feel, speed and battery
+- [ ] Notch and gesture navigation
+- [ ] Language and appearance kept after closing the app
+- [ ] TalkBack: reading order and pronunciation
+- [ ] Large system text; tablet if available
+
+### 6.5 iOS: not tested, known limits
+
+Only the iOS JavaScript bundle and the project files were generated. Unknown until tested:
+
+- compilation, launch and saved preferences
+- safe areas and the system font
+- swipe-back in Arabic, which may keep the device direction
+- VoiceOver and Dynamic Type
+
+Lectio must not be presented as working on iPhone until this is done. It needs a Mac, a macOS
+build server or Expo's build service (Q-002).
 
 ## 7. Problems and risks
 
@@ -73,29 +129,22 @@ checked automatically. The images in `docs/testing/` come from a browser.
 3. The preview is signed with a test key. It is for testing, not for a store.
 4. The repository is public, so signed-in GitHub users can download the preview for 14 days.
 
-### Needs a real device
-
-- Comfort of reading, colors and fonts on a real screen; manufacturer fonts
-- Smoothness of animations, touch feel, speed and battery
-- Notches and gesture navigation from several manufacturers
-- TalkBack used by a person: reading order and pronunciation in the five languages
-- Text at 200%, and tablets
-- Everything on iPhone, including swipe-back in Arabic and VoiceOver
-
 ## 8. Questions
 
-Q-009 (does the wave suit you?) and Q-002 (phone tests). Q-006 is needed before L2.
+Q-009: final approval of the design, after the phone test. Q-006 is needed before L2.
 
 ## 9. Next milestone
 
-L2 has not been started and needs explicit authorization. To close L1: review the Android
-screenshots, try the preview on a phone, and decide whether iPhone tests can wait.
+L2 has not been started. L1 closes only when the owner has reviewed the screenshots, tested
+the phone and given final approval. Until then its functions do not change without the owner's
+agreement (D-022).
 
 ## 10. Git status
 
 - **Branch:** `claude/lectio-master-spec-9y4940`
 - **Commits:** `7c0af80` (Progress, wave, Android check), `8e50093` (decisions), `2bb2c58`
-  (spoken names), `88b3905` (clearer check). This report is in the commit after them.
-- **Push status:** all four were pushed and verified on GitHub.
-- **Working tree:** only documentation and images were uncommitted when this was written.
+  (spoken names), `88b3905` (clearer check), `c722ec0` (first version of this report),
+  `c536172` and `b763c3f` (file verification). This update is in the commit after them.
+- **Push status:** all seven were pushed and verified on GitHub.
+- **Working tree:** only documentation was uncommitted when this was written.
 - **Pull request:** None.

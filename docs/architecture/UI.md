@@ -18,7 +18,7 @@ interface stays neutral.
 the icon, wordmark, active tab and empty screens, and prepares the ORP pivot of L5. Orange is
 used nowhere else and is never the only cue.
 
-**Reading wave.** Progress on Home and Progress is a sine wave, violet up to the orange mark.
+**Reading wave.** On Home and Progress only (D-017), progress is a sine wave, violet up to the orange mark.
 It links Lectio to the mathematical idea behind SinusEngine. It is only a drawing: Lectio
 uses nothing from SinusEngine yet (D-007). The same value is always written beside it. The
 library grid and the reader keep a plain bar, because a wave would distract from the text.

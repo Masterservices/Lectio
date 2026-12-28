@@ -1,6 +1,6 @@
 # Open questions
 
-Q-002 blocks **completing** L1. Q-006 must be answered before L2.
+Q-009 blocks **completing** L1. Q-006 must be answered before L2.
 
 ## Q-001: What is the permanent application identifier?
 
@@ -30,8 +30,9 @@ Q-002 blocks **completing** L1. Q-006 must be answered before L2.
     source code to Expo, and device builds for iOS need a paid Apple account.
 - **Recommendation:** A for L1, then B if you have a Mac, otherwise C.
 - **Progress 2026-12-28:** an Android preview is built on GitHub, passes on an emulator and
-  can be installed on an Android phone. iOS still needs an answer.
-- **Blocked:** Starting L1, no. Completing L1, yes.
+  can be installed on an Android phone. iOS is
+  postponed (D-021).
+- **Blocked:** L1, no. Needed before any claim that Lectio works on iPhone.
 
 ## Q-003: Which languages should be supported first?
 
@@ -94,15 +95,9 @@ language. See D-019.
 
 ## Q-009: Is the visual direction final?
 
-**Partly answered 2026-12-28:** approved as a working base, not as the final design (D-013,
-D-017).
-
 - **Milestone:** L1
-- **Still open:** Does the sine wave used for reading progress suit the link with
-  SinusEngine? It is decorative and uses nothing from SinusEngine.
-- **Options:**
-  - A. Keep the wave on Home and Progress, and a plain bar in the library and reader.
-  - B. Use the wave everywhere. Stronger identity; more distracting while reading.
-  - C. Return to plain bars. Calmest; no visual link with SinusEngine.
-- **Recommendation:** A.
-- **Blocked:** Declaring the design final, yes. Other work, no.
+- **Answered so far:** approved as a working base; the sine wave stays on Home and Progress
+  only (D-013, D-017).
+- **Still open:** final approval, which the owner will give after reviewing the Android
+  screenshots and testing the app on a phone.
+- **Blocked:** Completing L1, yes.

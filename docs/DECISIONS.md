@@ -18,10 +18,12 @@
 | D-014 | 2026-12-28 | Three tabs: Home, Library, Settings. Statistics opens from Settings | Rejected by the user; replaced by D-018 |
 | D-015 | 2026-12-28 | Sample documents exist only in development and preview builds; production shows real empty states | Accepted in L1 |
 | D-016 | 2026-12-28 | Use Reanimated for sheets, page changes and reader controls, because it honors the reduce-motion setting | Accepted in L1 |
-| D-017 | 2026-12-28 | Keep the violet and orange identity, fonts by language, both themes, and an immersive interface compatible with SinusEngine's mathematical concept | Confirmed by the user. The sine-wave progress drawing is Lectio's proposal, **awaiting feedback (Q-009)** |
+| D-017 | 2026-12-28 | Keep the violet and orange identity, fonts by language, both themes, and an immersive interface compatible with SinusEngine's mathematical concept | Confirmed by the user. Sine wave accepted **on Home and Progress only**, discreet and decorative |
 | D-018 | 2026-12-28 | Four tabs: Home, Library, Progress, Settings. Statistics are reached directly in Progress | Confirmed by the user; replaces D-014 |
 | D-019 | 2026-12-28 | Do not use the name "Bionic Reading". The feature is "Mise en évidence des débuts de mots" (English: "Word-start emphasis"). It stays independent of the other modes and customizable (answers Q-008) | Confirmed by the user; built in L6 |
 | D-020 | 2026-12-28 | Build an Android preview on GitHub Actions and check it on an emulator after each interface change | Accepted in L1 |
+| D-021 | 2026-12-28 | Finish L1 on Android. iPhone tests wait; iOS limits are documented | Confirmed by the user |
+| D-022 | 2026-12-28 | L1 is not validated until the user has reviewed the Android screenshots and tested the app on a phone. Its functions do not change without the user's agreement | Confirmed by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

@@ -108,6 +108,14 @@ def native_views() -> list[dict]:
     return [view for view in views if view['visible']]
 
 
+def crash_log() -> str:
+    """Why Android closed the app, if it did."""
+    log = adb('logcat', '-d', '-v', 'time')
+    wanted = re.compile(r'AndroidRuntime|ReactNativeJS|libc\s|DEBUG\s|am_|Process .*lectio|'
+                        r'ActivityManager.*lectio|ActivityTaskManager.*lectio')
+    return '\n'.join([line[:260] for line in log.splitlines() if wanted.search(line)][-45:])
+
+
 def reading_texts(views: list[dict]) -> list[dict]:
     """Text views inside the page's scroll view."""
     def scrolled(view):
@@ -164,6 +172,7 @@ def check_page(name: str, language: str, page: int, ui: dict, size: int, capture
         previous = next((n for n in nodes if n.label == ui['reader.previous']), None)
         if not settings or not previous:
             record(name, False, 'reader not in front: ' + explain())
+            print(crash_log(), flush=True)
             return
         if step == 0:
             if capture:
@@ -228,7 +237,8 @@ def check_page(name: str, language: str, page: int, ui: dict, size: int, capture
     unique = list(dict.fromkeys(problems))
     area = f'{screen.points(screen.left)} to {screen.points(screen.right)}'
     record(name, not unique,
-           '; '.join(unique) or f'text {area}, native {layer}, {len(edges)} lines')
+           '; '.join(unique) or f'text {area}, native {layer}, {len(edges)} lines, '
+           f'side bars {screen.points(screen.inset_left)}/{screen.points(screen.inset_right)}')
 
 
 def open_reader(language: str, ui: dict) -> None:
@@ -346,6 +356,7 @@ GROUPS = {'portrait': portrait, 'sizes': sizes, 'displays': displays, 'landscape
 def main() -> None:
     group, out = sys.argv[1], pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
+    adb('logcat', '-c')
     shell('settings put global hide_error_dialogs 1')
     shell('settings put system accelerometer_rotation 0')
     # The reader's page layer is animated, so test it with animations as people see it.
@@ -366,7 +377,15 @@ def main() -> None:
         d = android_device.density()
         print(f"  {view['name']}: {view['left'] / d:.0f} to {view['right'] / d:.0f}")
         view = view['parent']
+    if not reading_texts(views):
+        raw = shell(f'dumpsys activity {APP}/.MainActivity')
+        at = raw.find('View Hierarchy')
+        print(f'No native text found. {len(raw)} characters, hierarchy at {at}, {len(views)} views')
+        print(raw[max(at, 0):][:6000])
     GROUPS[group](out)
+    adb_errors = adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'ReactNativeJS:E')
+    crashes = [line for line in adb_errors.splitlines() if ' E ' in line]
+    record('no crash or JavaScript error', not crashes, crashes[:12])
     (out / 'report.json').write_text(json.dumps(results, ensure_ascii=False, indent=1))
     failed = sum(not result['ok'] for result in results)
     print(f'{group}: {len(results) - failed} passed, {failed} failed')

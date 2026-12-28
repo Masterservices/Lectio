@@ -19,20 +19,35 @@ test.each(languages)('%s has every message, with no blanks', (language) => {
   }
 });
 
+const placeholders = (message: string) => (message.match(/\{\w+\}/g) ?? []).sort();
+
+test.each(languages)('%s keeps the same placeholders as English', (language) => {
+  for (const key of Object.keys(catalogs.en) as (keyof typeof catalogs.en)[]) {
+    expect([key, placeholders(catalogs[language][key])]).toEqual([
+      key,
+      placeholders(catalogs.en[key]),
+    ]);
+  }
+});
+
 test.each([
   ['ar', /\p{Script=Arabic}/u],
   ['ru', /\p{Script=Cyrillic}/u],
 ] as const)('%s messages use the right script', (language, script) => {
   for (const [key, message] of Object.entries(catalogs[language])) {
-    if (key !== 'home.title') expect(message).toMatch(script);
+    expect([key, message]).toEqual([key, expect.stringMatching(script)]);
   }
 });
 
-test.each(['fr', 'de'] as const)('%s messages are translated from English', (language) => {
+test.each([
+  // Words that are genuinely the same in both languages.
+  ['fr', []],
+  ['de', ['reader.tone.sepia']],
+] as const)('%s messages are translated from English', (language, sameWords) => {
   const same = Object.entries(catalogs[language])
     .filter(([key, message]) => message === catalogs.en[key as keyof typeof catalogs.en])
     .map(([key]) => key);
-  expect(same).toEqual(['home.title']);
+  expect(same).toEqual(sameWords);
 });
 
 test('only Arabic is right-to-left', () => {

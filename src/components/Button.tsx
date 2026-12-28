@@ -1,39 +1,43 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTouchSize, radii, spacing } from '@/theme/tokens';
+import { minTouchSize, radii, spacing, type Palette } from '@/theme/tokens';
 
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
+
+type Variant = 'primary' | 'secondary' | 'quiet';
 
 interface Props {
   label: string;
-  onPress?: () => void;
-  variant?: 'primary' | 'secondary';
-  disabled?: boolean;
+  onPress: () => void;
+  variant?: Variant;
+  icon?: IconName;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled = false }: Props) {
+const looks: Record<Variant, { background: keyof Palette | null; text: keyof Palette }> = {
+  primary: { background: 'primary', text: 'onPrimary' },
+  secondary: { background: 'primarySoft', text: 'onPrimarySoft' },
+  quiet: { background: null, text: 'primary' },
+};
+
+export function Button({ label, onPress, variant = 'primary', icon }: Props) {
   const { colors } = useTheme();
-  const primary = variant === 'primary';
-  const background = disabled
-    ? colors.surfaceMuted
-    : primary
-      ? colors.primary
-      : colors.primarySoft;
+  const { background, text } = looks[variant];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      // Without this, the icon's font character would be part of the spoken name.
+      accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: background, opacity: pressed ? 0.8 : 1 },
+        variant === 'quiet' ? styles.quiet : styles.filled,
+        background && { backgroundColor: colors[background] },
+        pressed && styles.pressed,
       ]}>
-      <AppText
-        variant="label"
-        center
-        color={disabled ? 'textMuted' : primary ? 'onPrimary' : 'onPrimarySoft'}>
+      {icon ? <Icon name={icon} color={colors[text]} /> : null}
+      <AppText variant="label" center color={text} style={styles.label}>
         {label}
       </AppText>
     </Pressable>
@@ -43,9 +47,15 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
 const styles = StyleSheet.create({
   button: {
     minHeight: minTouchSize,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
     borderRadius: radii.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
+  filled: { paddingHorizontal: spacing.lg },
+  quiet: { paddingHorizontal: spacing.sm },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  label: { flexShrink: 1 },
 });

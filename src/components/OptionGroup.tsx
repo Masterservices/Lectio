@@ -1,10 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouchSize, radii, spacing } from '@/theme/tokens';
 
 import { AppText } from './AppText';
+import { Icon } from './Icon';
 
 interface Props<T extends string> {
   label: string;
@@ -13,7 +13,7 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** A vertical list of radio options, which leaves room for long translations. */
+/** A single choice shown as a menu, usually inside a Sheet. */
 export function OptionGroup<T extends string>({ label, options, value, onChange }: Props<T>) {
   const { colors } = useTheme();
   return (
@@ -28,15 +28,15 @@ export function OptionGroup<T extends string>({ label, options, value, onChange 
             accessibilityState={{ checked }}
             aria-checked={checked}
             onPress={() => onChange(option.value)}
-            style={[styles.option, checked && { backgroundColor: colors.primarySoft }]}>
-            <Ionicons
-              name={checked ? 'radio-button-on' : 'radio-button-off'}
-              size={22}
-              color={checked ? colors.primary : colors.controlBorder}
-            />
+            style={({ pressed }) => [
+              styles.option,
+              checked && { backgroundColor: colors.primarySoft },
+              pressed && { backgroundColor: colors.surfaceMuted },
+            ]}>
             <AppText color={checked ? 'onPrimarySoft' : 'text'} style={styles.label}>
               {option.label}
             </AppText>
+            {checked ? <Icon name="check" color={colors.onPrimarySoft} /> : null}
           </Pressable>
         );
       })}
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     borderRadius: radii.md,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
   label: { flex: 1 },

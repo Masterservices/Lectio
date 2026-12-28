@@ -14,6 +14,10 @@
 | D-010 | 2026-12-28 | Use a small typed message catalog instead of a translation library | Accepted in L1; revisit if plurals become complex |
 | D-011 | 2026-12-28 | Support exactly five languages: French, English, Arabic, Russian and German. Right-to-left for Arabic only. Save the chosen language | Confirmed by the user; replaces D-005 |
 | D-012 | 2026-12-28 | Save preferences with the key-value store of `expo-sqlite`: it reads synchronously, so the first screen is already in the right language, and L2 needs the package anyway. Appearance is saved the same way | Accepted in L1 |
+| D-013 | 2026-12-28 | Visual direction: neutral surfaces, violet actions, orange reading mark, Literata and Noto Naskh Arabic for titles and reading | **Proposed, awaiting approval (Q-009)** |
+| D-014 | 2026-12-28 | Three tabs: Home, Library, Settings. Statistics opens from Settings | **Proposed, awaiting approval (Q-009)** |
+| D-015 | 2026-12-28 | Sample documents exist only in development builds; production shows real empty states | Accepted in L1 |
+| D-016 | 2026-12-28 | Use Reanimated for sheets, page changes and reader controls, because it honors the reduce-motion setting | Accepted in L1 |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

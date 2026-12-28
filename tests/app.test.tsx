@@ -23,22 +23,25 @@ const setDeviceLanguage = (languageCode: string) =>
     .mockReturnValue([{ languageCode }] as unknown as ReturnType<typeof useLocales>);
 
 const openApp = (initialUrl = '/') => renderRouter('./app', { initialUrl });
-const press = (role: string, name: string) => fireEvent.press(screen.getByRole(role, { name }));
+const press = (role: string, name: string | RegExp) =>
+  fireEvent.press(screen.getByRole(role, { name }));
 const styleOf = (element: { props: { style?: unknown } }) =>
   StyleSheet.flatten(element.props.style as object) as Record<string, unknown>;
-
 const direction = () => styleOf(screen.getByTestId('direction-root')).direction;
+const showSamples = () => mockStored.set('dev-samples', 'on');
 
 beforeEach(() => {
   mockStored.clear();
   setDeviceLanguage('en');
+  jest.useFakeTimers({ now: new Date(2026, 0, 1, 9) });
 });
+afterEach(() => jest.useRealTimers());
 
 test.each([
-  ['/', 'Lectio'],
+  ['/', 'Good morning'],
   ['/library', 'Library'],
-  ['/statistics', 'Statistics'],
   ['/settings', 'Settings'],
+  ['/statistics', 'Statistics'],
   ['/reader', 'Reader'],
   ['/missing', 'Page not found'],
 ])('%s opens the %s screen', async (url, title) => {
@@ -46,39 +49,110 @@ test.each([
   expect(screen.getByRole('header', { name: title })).toBeTruthy();
 });
 
-test('reader opens from Home and leads back or to the library', async () => {
-  const app = await openApp();
-  await press('button', 'Open the reader');
-  expect(app.getPathname()).toBe('/reader');
-  await press('button', 'Back');
-  expect(app.getPathname()).toBe('/');
-  await press('button', 'Open the reader');
-  await press('button', 'Go to the library');
-  expect(app.getPathname()).toBe('/library');
+describe('without documents', () => {
+  test('Home is honestly empty', async () => {
+    await openApp();
+    expect(screen.getByText('Your next read starts here')).toBeTruthy();
+    expect(screen.queryByText('Recently opened')).toBeNull();
+  });
+
+  test('Library is honestly empty', async () => {
+    await openApp('/library');
+    expect(screen.getByText('Your library is empty')).toBeTruthy();
+    expect(screen.queryByLabelText('Search')).toBeNull();
+  });
+
+  test('the import button explains that import is not available', async () => {
+    await openApp();
+    await press('button', 'Import a PDF');
+    expect(screen.getByText('Import is not available yet')).toBeTruthy();
+  });
+
+  test.each([
+    ['Back', '/'],
+    ['Go to the library', '/library'],
+  ])('%s leaves the empty reader', async (button, path) => {
+    const app = await openApp('/reader');
+    await press('button', button);
+    expect(app.getPathname()).toBe(path);
+  });
+
+  test('statistics open from Settings', async () => {
+    const app = await openApp('/settings');
+    await press('button', 'Statistics');
+    expect(app.getPathname()).toBe('/statistics');
+    await press('button', 'Back');
+    expect(app.getPathname()).toBe('/settings');
+  });
 });
 
-test('Back works when the reader is opened from a link', async () => {
-  const app = await openApp('/reader');
-  await press('button', 'Back');
-  expect(app.getPathname()).toBe('/');
-});
+describe('with sample documents', () => {
+  beforeEach(showSamples);
 
-test('import is shown as unavailable until L2', async () => {
-  await openApp('/library');
-  expect(screen.getByRole('button', { name: 'Import a PDF' })).toBeDisabled();
+  test('Home resumes the last unfinished document', async () => {
+    const app = await openApp();
+    expect(screen.getByText('42% read')).toBeTruthy();
+    await press('button', 'Resume reading');
+    expect(app.getPathname()).toBe('/reader');
+    expect(screen.getByRole('header', { name: 'Les Misérables' })).toBeTruthy();
+  });
+
+  test('the library can be searched and reset', async () => {
+    await openApp('/library');
+    await fireEvent(screen.getByTestId('library-grid'), 'layout', {
+      nativeEvent: { layout: { width: 328 } },
+    });
+    expect(screen.getByRole('button', { name: 'Faust. Der Tragödie erster Teil, Not started' }))
+      .toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Search'), 'zzz');
+    expect(screen.getByText('No matching documents')).toBeTruthy();
+    await press('button', 'Clear search and filters');
+    await press('radio', 'Finished');
+    expect(screen.getByRole('button', { name: 'Анна Каренина, Finished' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Faust/ })).toBeNull();
+  });
+
+  test('the reader turns pages and stops at both ends', async () => {
+    await openApp('/reader?id=miserables');
+    expect(screen.getByText('Page 1 of 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await press('button', 'Next page');
+    await press('button', 'Next page');
+    expect(screen.getByText('Page 3 of 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  test('reading settings change the page; planned modes are not controls', async () => {
+    await openApp('/reader?id=karenina');
+    const text = () => styleOf(screen.getByText(/^Пример текста/));
+    expect(text().fontSize).toBe(18);
+    await press('button', 'Reading settings');
+    await press('button', 'Larger text');
+    await press('radio', 'Sepia');
+    expect(text()).toMatchObject({ fontSize: 20, color: '#3A2F20' });
+    expect(screen.getByText('RSVP')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /RSVP/ })).toBeNull();
+  });
+
+  test('page direction follows the document, not the interface', async () => {
+    await openApp('/reader?id=nights');
+    expect(styleOf(screen.getAllByText(/^نص تجريبي/)[0]!).writingDirection).toBe('rtl');
+    expect(direction()).toBe('ltr');
+  });
 });
 
 test('dark appearance changes the colors', async () => {
   await openApp('/settings');
   const title = () => styleOf(screen.getByRole('header', { name: 'Settings' })).color;
   expect(title()).toBe(palettes.light.text);
+  await press('button', /^Appearance/);
   await press('radio', 'Dark');
   expect(title()).toBe(palettes.dark.text);
-  expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
 });
 
 test('the language selector offers every language in its own name', async () => {
   await openApp('/settings');
+  await press('button', /^Language/);
   for (const language of languages) {
     expect(screen.getByRole('radio', { name: languageNames[language] })).toBeTruthy();
   }
@@ -87,6 +161,7 @@ test('the language selector offers every language in its own name', async () => 
 test.each(languages)('choosing %s applies at once and survives a restart', async (language) => {
   const title = catalogs[language]['settings.title'];
   const app = await openApp('/settings');
+  await press('button', /^Language/);
   await press('radio', languageNames[language]);
   expect(screen.getByRole('header', { name: title })).toBeTruthy();
   expect(direction()).toBe(directionOf(language));
@@ -94,12 +169,13 @@ test.each(languages)('choosing %s applies at once and survives a restart', async
   await app.unmount();
   await openApp('/settings');
   expect(screen.getByRole('header', { name: title })).toBeTruthy();
-  expect(screen.getByRole('radio', { name: languageNames[language] })).toBeChecked();
+  expect(screen.getByText(languageNames[language])).toBeTruthy();
   expect(direction()).toBe(directionOf(language));
 });
 
 test('leaving Arabic restores the left-to-right layout', async () => {
   await openApp('/settings');
+  await press('button', /^Language/);
   await press('radio', languageNames.ar);
   expect(direction()).toBe('rtl');
   await press('radio', languageNames.ru);
@@ -114,10 +190,11 @@ test('the device language is used until one is chosen', async () => {
 
 test('the appearance choice survives a restart', async () => {
   const app = await openApp('/settings');
+  await press('button', /^Appearance/);
   await press('radio', 'Dark');
   await app.unmount();
   await openApp('/settings');
-  expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeTruthy();
 });
 
 test('an unknown stored language is ignored', async () => {
@@ -134,6 +211,7 @@ test('the app still works when storage fails', async () => {
   jest.mocked(keyValueStore.get).mockImplementationOnce(fail).mockImplementationOnce(fail);
   jest.mocked(keyValueStore.set).mockImplementationOnce(fail);
   await openApp('/settings');
+  await press('button', /^Language/);
   await press('radio', languageNames.de);
   expect(screen.getByRole('header', { name: 'Einstellungen' })).toBeTruthy();
   expect(warn).toHaveBeenCalledTimes(3);

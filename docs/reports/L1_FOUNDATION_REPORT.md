@@ -1,5 +1,8 @@
 # L1 report: Application foundation
 
+> The interface described here was redesigned afterwards. See the
+> [UI/UX report](L1_UI_UX_REPORT.md) for the current screens, tests and files.
+
 ## 1. Status
 
 **Partially completed.** The code is finished and all available checks pass. The app has
@@ -44,7 +47,7 @@ Created:
 - Interface: `src/components/` (7), `src/features/` (5), `src/theme/` (3), `src/i18n/` (7),
   `src/storage/` (3)
 - Tests: `tests/` (3 files)
-- Documentation: `README.md`, `docs/architecture/UI.md`, `docs/testing/L1_SCREENS.png`,
+- Documentation: `README.md`, `docs/architecture/UI.md`, a screenshot since replaced,
   this report
 
 Modified: `LECTIO_MASTER_SPEC.md` (interface languages section only), `docs/DECISIONS.md`, `docs/OPEN_QUESTIONS.md`, `docs/ROADMAP_STATUS.md`,

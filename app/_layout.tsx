@@ -1,9 +1,15 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
+import { AppDocuments } from '@/dev/SampleLibrary';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { fontAssets } from '@/theme/fonts';
 import { AppThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+SplashScreen.preventAutoHideAsync();
 
 function Navigation() {
   const { colors, scheme } = useTheme();
@@ -31,10 +37,20 @@ function Navigation() {
 }
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts(fontAssets);
+  // If a font fails, the device font is used instead of blocking the app.
+  const ready = loaded || error !== null;
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
+
   return (
     <AppThemeProvider>
       <I18nProvider>
-        <Navigation />
+        <AppDocuments>
+          <Navigation />
+        </AppDocuments>
       </I18nProvider>
     </AppThemeProvider>
   );

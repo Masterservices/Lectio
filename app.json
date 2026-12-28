@@ -11,7 +11,12 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.masterservices.lectio"
+      "package": "com.masterservices.lectio",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-monochrome.png",
+        "backgroundColor": "#5F3DC4"
+      }
     },
     "web": {
       "output": "single"
@@ -30,10 +35,23 @@
             "de"
           ]
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 120,
+          "backgroundColor": "#FAF9FC",
+          "dark": {
+            "image": "./assets/splash.png",
+            "backgroundColor": "#100E15"
+          }
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

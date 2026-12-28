@@ -1,5 +1,5 @@
 import { contrastRatio } from '@/theme/contrast';
-import { palettes, type ColorScheme, type Palette } from '@/theme/tokens';
+import { coverTones, palettes, readerTones, type ColorScheme, type Palette } from '@/theme/tokens';
 
 const textPairs: [keyof Palette, keyof Palette][] = [
   ['text', 'background'],
@@ -7,14 +7,17 @@ const textPairs: [keyof Palette, keyof Palette][] = [
   ['textMuted', 'background'],
   ['textMuted', 'surface'],
   ['textMuted', 'surfaceMuted'],
+  ['text', 'surfaceMuted'],
+  ['primary', 'background'],
   ['primary', 'surface'],
   ['onPrimary', 'primary'],
   ['onPrimarySoft', 'primarySoft'],
-  ['accent', 'background'],
 ];
 const graphicPairs: [keyof Palette, keyof Palette][] = [
   ['controlBorder', 'surface'],
   ['primary', 'primarySoft'],
+  ['accent', 'surface'],
+  ['accent', 'background'],
 ];
 
 test('contrast ratio matches the WCAG reference values', () => {
@@ -31,3 +34,10 @@ describe.each(Object.keys(palettes) as ColorScheme[])('%s palette', (scheme) => 
     expect(contrastRatio(colors[fg], colors[bg])).toBeGreaterThanOrEqual(3);
   });
 });
+
+test.each([...coverTones, ...Object.values(readerTones)])(
+  'cover and reader text $text on $background is readable',
+  ({ text, background }) => {
+    expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(7);
+  },
+);

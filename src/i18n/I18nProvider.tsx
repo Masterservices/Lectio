@@ -1,7 +1,7 @@
 import { useLocales } from 'expo-localization';
 import { createContext, use, useMemo, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
 
+import { DirectionView } from '@/components/DirectionView';
 import { useStoredPreference } from '@/storage/useStoredPreference';
 
 import type { MessageKey } from './en';
@@ -21,7 +21,10 @@ interface I18nValue {
   isRTL: boolean;
   preference: LanguagePreference;
   setPreference: (preference: LanguagePreference) => void;
-  t: (key: MessageKey) => string;
+  t: (key: MessageKey, values?: Record<string, string>) => string;
+  formatNumber: (value: number) => string;
+  /** Takes a fraction: 0.5 becomes "50%" in the current language. */
+  formatPercent: (fraction: number) => string;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -50,18 +53,20 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       isRTL: direction === 'rtl',
       preference,
       setPreference,
-      t: (key) => catalogs[language][key],
+      t: (key, values = {}) =>
+        catalogs[language][key].replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match),
+      formatNumber: (number) => new Intl.NumberFormat(language).format(number),
+      formatPercent: (fraction) =>
+        new Intl.NumberFormat(language, { style: 'percent' }).format(fraction),
     }),
     [language, direction, preference, setPreference],
   );
 
-  // React Native Web reads `dir` and `lang`; native reads the `direction` style.
-  const webProps = Platform.OS === 'web' ? { dir: direction, lang: language } : null;
   return (
     <I18nContext value={value}>
-      <View testID="direction-root" {...webProps} style={{ flex: 1, direction }}>
+      <DirectionView testID="direction-root" direction={direction} style={{ flex: 1 }}>
         {children}
-      </View>
+      </DirectionView>
     </I18nContext>
   );
 }

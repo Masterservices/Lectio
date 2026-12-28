@@ -7,9 +7,10 @@ import { useI18n } from '@/i18n/I18nProvider';
 export default function NotFoundScreen() {
   const { t } = useI18n();
   const router = useRouter();
+  const goHome = () => router.replace('/');
   return (
-    <Screen title={t('notFound.title')} edges={['top', 'left', 'right', 'bottom']}>
-      <Button label={t('notFound.action')} onPress={() => router.replace('/')} />
+    <Screen title={t('notFound.title')} onBack={goHome}>
+      <Button label={t('notFound.action')} onPress={goHome} />
     </Screen>
   );
 }

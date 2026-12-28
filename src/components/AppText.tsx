@@ -1,19 +1,20 @@
 import { Text, type TextProps } from 'react-native';
 
 import { useI18n } from '@/i18n/I18nProvider';
+import { ARABIC_LINE_HEIGHT, isArabicText, serifFamily } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { typography, type Palette, type TypographyVariant } from '@/theme/tokens';
 
-interface Props extends TextProps {
+interface Props extends Omit<TextProps, 'children'> {
+  /** A single string, so the font can follow its script. */
+  children: string;
   variant?: TypographyVariant;
   color?: keyof Palette;
   center?: boolean;
 }
 
-/** Arabic letters and marks extend further vertically than Latin ones. */
-const ARABIC_LINE_HEIGHT = 1.2;
-
 export function AppText({
+  children,
   variant = 'body',
   color = 'text',
   center = false,
@@ -21,22 +22,25 @@ export function AppText({
   ...rest
 }: Props) {
   const { colors } = useTheme();
-  const { language, direction } = useI18n();
-  const font = typography[variant];
+  const { direction } = useI18n();
+  const { fontSize, lineHeight, ...face } = typography[variant];
   return (
     <Text
       {...rest}
       style={[
-        font,
+        'serif' in face ? { fontFamily: serifFamily(children, 'semibold') } : face,
         {
           color: colors[color],
-          lineHeight:
-            language === 'ar' ? Math.round(font.lineHeight * ARABIC_LINE_HEIGHT) : font.lineHeight,
+          fontSize,
+          lineHeight: isArabicText(children)
+            ? Math.round(lineHeight * ARABIC_LINE_HEIGHT)
+            : lineHeight,
           textAlign: center ? 'center' : 'start',
           writingDirection: direction,
         },
         style,
-      ]}
-    />
+      ]}>
+      {children}
+    </Text>
   );
 }

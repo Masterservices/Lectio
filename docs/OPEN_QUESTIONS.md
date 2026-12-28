@@ -1,6 +1,6 @@
 # Open questions
 
-Q-002 blocks **completing** L1. Q-006 must be answered before L2.
+Q-002 and Q-009 block **completing** L1. Q-006 must be answered before L2.
 
 ## Q-001: What is the permanent application identifier?
 
@@ -79,8 +79,31 @@ Settings, General, Danger Zone, then Change visibility.
 - **Why it matters:** The messages were written during development. None has been checked by
   a native speaker; Arabic, Russian and German need it most.
 - **Options:**
-  - A. You or people you know review the files in `src/i18n/`. Free and quick (35 messages
+  - A. You or people you know review the files in `src/i18n/`. Free and quick (70 messages
     per language).
   - B. A professional translator. More reliable; has a cost.
 - **Recommendation:** A now, B before a public release if the text has grown.
 - **Blocked:** No.
+
+## Q-008: What should the Bionic Reading feature be called in the app?
+
+- **Milestone:** L6, but the name is already visible as a planned mode
+- **Why it matters:** "Bionic Reading" is a trademark of its owner. Using it as a feature name
+  in a published app may require permission. This is not legal advice.
+- **Options:**
+  - A. A descriptive name, such as "Emphasized word starts". No permission needed; less known.
+  - B. Keep the name and contact its owner. Recognizable; may cost money or be refused.
+- **Recommendation:** A before publication.
+- **Blocked:** No.
+
+## Q-009: Do you approve the visual direction?
+
+- **Milestone:** L1
+- **Why it matters:** Later screens will be built from these colors, fonts and components.
+- **Options:**
+  - A. Approve as shown. L1 can be closed after phone tests.
+  - B. Approve with changes, for example to color, fonts, density or the icon.
+  - C. Ask for a different direction. Tokens and components make this possible without
+    rebuilding the screens.
+- **Recommendation:** Look at it on a phone before deciding.
+- **Blocked:** Completing L1, yes.

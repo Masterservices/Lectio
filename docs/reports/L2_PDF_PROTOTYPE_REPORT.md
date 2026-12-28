@@ -3,6 +3,8 @@
 > **Complément du 2026-12-28.** L'[analyse de la mémoire](L2_PDF_MEMORY_ANALYSIS.md) corrige la lecture des
 > chiffres du Huawei : sans redémarrage entre les moteurs, la « mémoire ajoutée » par C peut être sous-estimée.
 
+> **Suite.** B est retiré définitivement. Voir le [retest isolé de A et C](L2_PDF_ISOLATED_RETEST_REPORT.md).
+
 ## 1. Statut
 
 **Mesures terminées sur émulateur et sur le Huawei du propriétaire. Choix du moteur en attente.**

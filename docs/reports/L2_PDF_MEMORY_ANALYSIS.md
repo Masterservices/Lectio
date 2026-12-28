@@ -1,5 +1,8 @@
 # Analyse complémentaire : mémoire, retest isolé et miniatures
 
+> **Suite.** Le retest a été autorisé pour A et C, puis exécuté sur émulateur :
+> [rapport du retest isolé](L2_PDF_ISOLATED_RETEST_REPORT.md).
+
 ## 1. Statut
 
 **Analyse terminée. Aucun code modifié, ni dans Lectio ni dans le prototype.** Le retest décrit ici n'a pas été

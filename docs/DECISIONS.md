@@ -32,6 +32,9 @@
 | D-028 | 2026-12-28 | Imported PDFs are copied to Lectio's private storage, chosen with Android's picker, without general storage access (answers Q-006). Permissions stay minimal | Confirmed by the user |
 | D-029 | 2026-12-28 | L2 includes renaming, categories and resuming at the last page (answers Q-013) | Confirmed by the user |
 | D-030 | 2026-12-28 | Only an isolated prototype comparing PDF engines is authorized. A dependency is kept only if really needed. The engine choice and L2a wait for the user's Huawei test and approval | Confirmed by the user |
+| D-031 | 2026-12-28 | Remove engine B (`react-native-pdf`) for good, without trying to repair it | Confirmed by the user |
+| D-032 | 2026-12-28 | Retest engines A and C in the isolated prototype, one engine per process. No engine is integrated and L2a does not start before the user's phone tests and authorization | Confirmed by the user |
+| D-033 | 2026-12-28 | Test Android's own engine for thumbnails, subject to checks on complex documents | Confirmed by the user; final choice pending |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

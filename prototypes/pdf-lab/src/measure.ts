@@ -38,6 +38,7 @@ export interface ThumbnailRun {
     /** Missing places when Android's print mode is used instead. */
     printMissing: string[];
     /** The newer Android engine, null where the phone does not have it. */
+    enrichedError: string | null;
     enriched: { ms: number; image: string; missing: string[]; difference: number } | null;
   }[];
 }
@@ -155,7 +156,13 @@ export async function checkThumbnails(stage: Stage, id: string): Promise<Thumbna
       const comparison = await probe.compare(normal.path, name, boxes);
       const print = (await probe.thumbnail(path, page - 1, 480, 'print', `${name}-print`))!;
       const printed = await probe.compare(print.path, name, boxes);
-      const enriched = await probe.thumbnail(path, page - 1, 480, 'enriched', `${name}-enriched`);
+      let enrichedError: string | null = null;
+      const enriched = await probe
+        .thumbnail(path, page - 1, 480, 'enriched', `${name}-enriched`)
+        .catch((error: Error) => {
+          enrichedError = error.message;
+          return null;
+        });
       const rich = enriched && (await probe.compare(enriched.path, name, boxes));
       const lacking = (result: Comparison) =>
         places.filter((_, index) => !result.zones[index]?.ok).map((place) => place.name);
@@ -168,8 +175,8 @@ export async function checkThumbnails(stage: Stage, id: string): Promise<Thumbna
           image: normal.path,
           comparison,
           printMissing: lacking(printed),
-          enriched: enriched &&
-            rich && { ms: enriched.ms, image: enriched.path, missing: lacking(rich), difference: rich.difference },
+          enrichedError,
+          enriched: enriched && rich && { ms: enriched.ms, image: enriched.path, missing: lacking(rich), difference: rich.difference },
         });
       }
     }

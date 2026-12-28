@@ -92,25 +92,29 @@ object PlatformPdf {
 
   /** The engine that can also draw form fields and annotations. Null where Android does not have it. */
   @Suppress("NewApi") // Checked by hand: Android 15, or extension 13 on Android 12 to 14.
-  fun renderEnriched(source: String, index: Int, width: Int): Bitmap? = coded {
+  fun renderEnriched(source: String, index: Int, width: Int): Bitmap? = try {
     val extension = extension()
     val modern = Build.VERSION.SDK_INT >= 35
-    if (!modern && (Build.VERSION.SDK_INT < 31 || extension < 13)) return@coded null
-    // Text and highlight, then stamp and free text, which came with extension 18.
-    val flags = if (extension >= 18) 2 or 4 or 8 or 16 else 2 or 4
-    val params = RenderParams.Builder(RenderParams.RENDER_MODE_FOR_DISPLAY).setRenderFlags(flags).build()
-    fun blank(w: Int, h: Int) =
-      Bitmap.createBitmap(width, width * h / w, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
-    ParcelFileDescriptor.open(File(source), ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
-      if (modern) PdfRenderer(file).use { pdf ->
-        pdf.openPage(index).use { page ->
-          blank(page.width, page.height).also { page.render(it, null, null, params) }
-        }
-      } else PdfRendererPreV(file).use { pdf ->
-        pdf.openPage(index).use { page ->
-          blank(page.width, page.height).also { page.render(it, null, null, params) }
+    if (!modern && (Build.VERSION.SDK_INT < 31 || extension < 13)) null else {
+      // Text and highlight, then stamp and free text, which came with extension 18.
+      val flags = if (extension >= 18) 2 or 4 or 8 or 16 else 2 or 4
+      val params = RenderParams.Builder(RenderParams.RENDER_MODE_FOR_DISPLAY).setRenderFlags(flags).build()
+      fun blank(w: Int, h: Int) =
+        Bitmap.createBitmap(width, width * h / w, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+      ParcelFileDescriptor.open(File(source), ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
+        if (modern) PdfRenderer(file).use { pdf ->
+          pdf.openPage(index).use { page ->
+            blank(page.width, page.height).also { page.render(it, null, null, params) }
+          }
+        } else PdfRendererPreV(file).use { pdf ->
+          pdf.openPage(index).use { page ->
+            blank(page.width, page.height).also { page.render(it, null, null, params) }
+          }
         }
       }
     }
+  } catch (error: Throwable) {
+    // A maker may ship an incomplete version: missing classes are Errors, not Exceptions.
+    throw LabException("ENRICHED", "${error.javaClass.simpleName}: ${error.message}", error)
   }
 }

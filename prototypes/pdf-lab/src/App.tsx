@@ -109,7 +109,7 @@ function Lab() {
         next.memory = [...current.memory, result];
       } else {
         next.thumbnails = await checkThumbnails(stage, step.id);
-        probe.log(JSON.stringify({ thumbnails: { ...next.thumbnails, pages: undefined } }));
+        probe.log(JSON.stringify({ device: probe.device(), thumbnails: { ...next.thumbnails, pages: undefined } }));
         next.thumbnails.pages.forEach((page) =>
           probe.log(JSON.stringify({ page: { ...page, missing: missingZones(page) } })),
         );
@@ -229,10 +229,10 @@ function Lab() {
             <>
               <Text style={styles.text}>
                 {next
-                  ? 'Fermez l’application avec ce bouton, attendez 15 secondes, puis rouvrez-la pour l’étape suivante.'
+                  ? 'Fermez l’application avec ce bouton, attendez 15 secondes, puis rouvrez-la pour l’étape suivante. Si ce bouton est encore là à la réouverture, touchez-le une seconde fois.'
                   : 'Tout est terminé. Fermez avec ce bouton, attendez 15 secondes et rouvrez : la dernière fermeture sera ajoutée aux résultats.'}
               </Text>
-              <Button strong label="Fermer l’application" onPress={() => void probe.leave(10)} />
+              <Button strong label="Fermer l’application" onPress={() => void probe.leave(8)} />
             </>
           )}
 

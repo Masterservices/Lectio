@@ -151,7 +151,14 @@ def by_hand(out: pathlib.Path) -> None:
     """What the tester does, without the long measurements."""
     adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
     check('first launch asks to close', wait_for("^Fermer l’application$"))
-    leave('first launch')
+    check('left', tap("^Fermer l’application$"))
+    time.sleep(3)
+    before = pid()
+    start()
+    time.sleep(12)
+    # Coming back early must not make the application disappear in front of the tester.
+    check('still open after an early return', before and pid() == before and wait_for("^Fermer l’application$"))
+    leave('second close')
     start()
     check('first step offered', wait_for('^Lancer : A, passage 1$'))
     for name, pages in (('Arabe', 2), ('Annotations', 1)):

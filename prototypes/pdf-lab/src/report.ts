@@ -3,8 +3,8 @@ import { probe, type Exit, type Memory } from './probe';
 
 export interface Ending {
   pid: number;
-  /** Last sign of life after the application was left. The lab itself ends the process after 10 s. */
-  alive: (Partial<Memory> & { seconds: number }) | null;
+  /** Last sign of life after the application was left. The lab itself ends the process after 8 s. */
+  alive: (Partial<Memory> & { seconds: number; returned?: boolean }) | null;
   exit: Exit | null;
 }
 
@@ -40,10 +40,13 @@ export function verdict(values: Memory[]): string {
 const endingText = (ending: Ending | undefined) => {
   if (!ending) return 'pas encore connue';
   if (!ending.alive) return `faite sans le bouton du labo ; fin : ${ending.exit?.reason ?? 'raison inconnue'}`;
+  if (ending.alive.returned) {
+    return `même processus encore présent à la réouverture, ${ending.alive.seconds} s après, avec ${ending.alive.total} Mo`;
+  }
   const kept = ending.alive.seconds
     ? `processus encore actif ${ending.alive.seconds} s après avoir quitté l'application, avec ${ending.alive.total} Mo`
     : "processus arrêté moins d'une seconde après avoir quitté l'application";
-  if (ending.alive.seconds >= 10) return `${kept}, puis arrêté par le labo`;
+  if (ending.alive.seconds >= 7) return `${kept}, puis arrêté par le labo`;
   return `${kept} ; fin : ${ending.exit ? `${ending.exit.reason}, ${ending.exit.description ?? '-'}` : 'raison inconnue'}`;
 };
 
@@ -84,7 +87,9 @@ export function reportText(journal: Journal): string {
       );
     }
     const enriched = thumbnails.pages.filter((page) => page.enriched);
-    if (!enriched.length) lines.push('moteur Android enrichi : absent de ce téléphone');
+    const failure = thumbnails.pages.find((page) => page.enrichedError)?.enrichedError;
+    if (failure) lines.push(`moteur Android enrichi : erreur, ${failure}`);
+    else if (!enriched.length) lines.push('moteur Android enrichi : absent de ce téléphone');
     for (const { title, enriched: rich } of enriched) {
       lines.push(
         `${rich!.missing.length ? 'NON' : 'OK '} enrichi, ${title} | ${rich!.ms} ms, écart ${rich!.difference} %, manque : ${rich!.missing.join(', ') || 'rien'}`,

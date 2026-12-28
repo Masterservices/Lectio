@@ -45,6 +45,10 @@ private const val DOCUMENTS = "documents-2"
 /** True once this process has done anything that could change the memory of the next measurement. */
 @Volatile private var used = false
 
+/** Set when the application is left with the button of the lab. */
+@Volatile private var away = false
+@Volatile private var leftAt = 0L
+
 /** Reads the screen, the memory of this process, and how the process ends. For the prototype only. */
 class LabProbeModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext)
@@ -153,22 +157,33 @@ class LabProbeModule : Module() {
 
     /**
      * Leaves the application as a user would, notes every second whether Android keeps the process,
-     * then ends the process so that the next launch starts from nothing.
+     * then ends the process so that the next launch starts from nothing. If the application comes
+     * back first, nothing is ended behind the user's back: the next call ends the process at once.
      */
     AsyncFunction("leave") Coroutine { seconds: Int ->
       val pid = Process.myPid()
       val leaving = activity
-      store.edit().putString("alive", JSONObject(mapOf("pid" to pid, "seconds" to 0)).toString()).commit()
+      val again = leftAt != 0L
+      if (!again) {
+        leftAt = SystemClock.elapsedRealtime()
+        noteAlive(false)
+      }
+      away = true
       Thread {
-        for (second in 1..seconds) {
-          Thread.sleep(1000)
-          val alive = JSONObject(memory() as Map<*, *>).put("pid", pid).put("seconds", second)
-          store.edit().putString("alive", alive.toString()).commit()
+        val end = SystemClock.elapsedRealtime() + if (again) 500 else seconds * 1000L
+        while (away && SystemClock.elapsedRealtime() < end) {
+          Thread.sleep(500)
+          if (away && !again) noteAlive(false)
         }
-        Log.i("PDFLAB", JSONObject(mapOf("left" to true, "pid" to pid)).toString())
-        Process.killProcess(pid)
+        if (away) Process.killProcess(pid)
       }.start()
       withContext(Dispatchers.Main) { leaving.finishAndRemoveTask() }
+    }
+    OnActivityEntersForeground {
+      if (away) {
+        away = false
+        noteAlive(true)
+      }
     }
 
     View(LabPageView::class) {
@@ -177,6 +192,12 @@ class LabProbeModule : Module() {
       Prop("page") { view: LabPageView, value: Int -> view.page = value }
       OnViewDidUpdateProps { view: LabPageView -> view.load() }
     }
+  }
+
+  private fun noteAlive(returned: Boolean) {
+    val alive = JSONObject(memory() as Map<*, *>).put("pid", Process.myPid()).put("returned", returned)
+      .put("seconds", ((SystemClock.elapsedRealtime() - leftAt) / 1000).toInt())
+    store.edit().putString("alive", alive.toString()).commit()
   }
 
   // --- Reading the screen ---

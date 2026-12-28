@@ -74,6 +74,8 @@ jobs:
       matrix:
         api: [31, 34]
         group: [ac, ca, miniatures]
+        include:
+          - { api: 35, group: miniatures }
     name: ${{ matrix.group }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4

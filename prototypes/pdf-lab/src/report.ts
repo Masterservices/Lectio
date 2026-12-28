@@ -3,8 +3,8 @@ import { probe, type Exit, type Memory } from './probe';
 
 export interface Ending {
   pid: number;
-  /** Seconds during which Android kept the process after the application was left. */
-  alive: (Memory & { seconds: number }) | null;
+  /** Last sign of life after the application was left. The lab itself ends the process after 10 s. */
+  alive: (Partial<Memory> & { seconds: number }) | null;
   exit: Exit | null;
 }
 
@@ -39,9 +39,11 @@ export function verdict(values: Memory[]): string {
 
 const endingText = (ending: Ending | undefined) => {
   if (!ending) return 'pas encore connue';
-  const kept = ending.alive
+  if (!ending.alive) return `faite sans le bouton du labo ; fin : ${ending.exit?.reason ?? 'raison inconnue'}`;
+  const kept = ending.alive.seconds
     ? `processus encore actif ${ending.alive.seconds} s après avoir quitté l'application, avec ${ending.alive.total} Mo`
     : "processus arrêté moins d'une seconde après avoir quitté l'application";
+  if (ending.alive.seconds >= 10) return `${kept}, puis arrêté par le labo`;
   return `${kept} ; fin : ${ending.exit ? `${ending.exit.reason}, ${ending.exit.description ?? '-'}` : 'raison inconnue'}`;
 };
 
@@ -50,7 +52,7 @@ export function reportText(journal: Journal): string {
   const device = probe.device();
   const lines = [
     'Labo PDF Lectio 0.2.0',
-    `${device.maker} ${device.model}, Android ${device.android} (API ${device.api}), ${device.abi}, ${device.ramMb} Mo`,
+    `${device.maker} ${device.model}, Android ${device.android} (API ${device.api}), ${device.abi}, ${device.ramMb} Mo, extension Android ${device.extension}`,
     device.build,
     'Mémoire de ce processus seulement, en Mo.',
   ];
@@ -79,6 +81,13 @@ export function reportText(journal: Journal): string {
       const missing = missingZones(page);
       lines.push(
         `${missing.length ? 'NON' : 'OK '} ${page.title} | ${page.ms} ms, écart ${page.comparison.difference} %${missing.length ? `, manque : ${missing.join(', ')}` : ''}${missing.length ? ` | mode impression, manque : ${page.printMissing.join(', ') || 'rien'}` : ''}`,
+      );
+    }
+    const enriched = thumbnails.pages.filter((page) => page.enriched);
+    if (!enriched.length) lines.push('moteur Android enrichi : absent de ce téléphone');
+    for (const { title, enriched: rich } of enriched) {
+      lines.push(
+        `${rich!.missing.length ? 'NON' : 'OK '} enrichi, ${title} | ${rich!.ms} ms, écart ${rich!.difference} %, manque : ${rich!.missing.join(', ') || 'rien'}`,
       );
     }
     lines.push(`fermeture : ${endingText(journal.endings[thumbnails.id])}`);

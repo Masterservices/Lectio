@@ -47,7 +47,7 @@ function readJournal(): Journal {
   }
   const left = JSON.parse(probe.load('left') ?? 'null') as { id: string; pid: number } | null;
   if (left && left.pid !== pid) {
-    const alive = JSON.parse(probe.load('alive') ?? 'null') as (Memory & { pid: number; seconds: number }) | null;
+    const alive = JSON.parse(probe.load('alive') ?? 'null') as (Partial<Memory> & { pid: number; seconds: number }) | null;
     journal.endings[left.id] = {
       pid: left.pid,
       alive: alive?.pid === left.pid ? alive : null,
@@ -239,7 +239,7 @@ function Lab() {
           {journal.thumbnails && (
             <>
               <Text style={styles.heading}>2. Miniatures à comparer</Text>
-              <Text style={styles.text}>À gauche la référence, à droite le moteur Android.</Text>
+              <Text style={styles.text}>À gauche la référence, puis le moteur Android, puis sa version enrichie si le téléphone la possède.</Text>
               {journal.thumbnails.pages.map((page) => (
                 <View key={page.title} style={styles.pair}>
                   <Text style={styles.status}>
@@ -249,6 +249,7 @@ function Lab() {
                   <View style={styles.images}>
                     <Image style={styles.image} source={{ uri: `file://${page.comparison.reference}` }} />
                     <Image style={styles.image} source={{ uri: `file://${page.image}` }} />
+                    {page.enriched && <Image style={styles.image} source={{ uri: `file://${page.enriched.image}` }} />}
                   </View>
                 </View>
               ))}

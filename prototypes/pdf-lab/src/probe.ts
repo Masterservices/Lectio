@@ -36,7 +36,7 @@ interface LabProbe {
   load(key: string): string | null;
   markUsed(): void;
   process(): { pid: number; used: boolean; startedAgoMs: number };
-  device(): { maker: string; model: string; android: string; api: number; build: string; abi: string; ramMb: number };
+  device(): { maker: string; model: string; android: string; api: number; build: string; abi: string; ramMb: number; extension: number };
   exitOf(pid: number): Exit | null;
   prepareDocuments(): Promise<Record<string, string>>;
   settledMemory(): Promise<Memory>;
@@ -51,9 +51,9 @@ interface LabProbe {
     path: string,
     index: number,
     width: number,
-    print: boolean,
+    mode: 'normal' | 'print' | 'enriched',
     name: string,
-  ): Promise<{ path: string; ms: number }>;
+  ): Promise<{ path: string; ms: number } | null>;
   compare(path: string, reference: string, boxes: number[][]): Promise<Comparison>;
   leave(seconds: number): Promise<void>;
 }

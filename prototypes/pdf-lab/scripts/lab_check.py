@@ -75,6 +75,14 @@ def screen() -> list[tuple[str, int, int]]:
         label = node.get('text') or node.get('content-desc') or ''
         if label and right > left and bottom > top:
             found.append((label, (left + right) // 2, (top + bottom) // 2))
+    # On a slow emulator the home screen itself may stop answering and cover the lab.
+    if any("isn't responding" in label and 'Lectio' not in label for label, _, _ in found):
+        print('NOTE dialog of another application closed:', found[0][0], flush=True)
+        for label, x, y in found:
+            if label == 'Wait':
+                adb('shell', 'input', 'tap', str(x), str(y))
+        time.sleep(2)
+        return screen()
     return found
 
 
@@ -121,6 +129,7 @@ def prepare() -> None:
 
 def measure(step: str) -> dict:
     adb('logcat', '-c')
+    screen()
     start(str(STEPS[step]))
     done = wait_line('done', 480)
     check(f'{step}: finished', done)

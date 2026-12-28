@@ -79,7 +79,7 @@ class LabProbeModule : Module() {
       mapOf(
         "maker" to Build.MANUFACTURER, "model" to Build.MODEL, "android" to Build.VERSION.RELEASE,
         "api" to Build.VERSION.SDK_INT, "build" to Build.DISPLAY, "abi" to Build.SUPPORTED_ABIS.first(),
-        "ramMb" to (memory.totalMem / 1_048_576).toInt(), "heapMb" to manager.memoryClass
+        "extension" to PlatformPdf.extension(), "ramMb" to (memory.totalMem / 1_048_576).toInt(), "heapMb" to manager.memoryClass
       )
     }
 
@@ -130,15 +130,16 @@ class LabProbeModule : Module() {
     AsyncFunction("platformClose") Coroutine { -> withContext(PlatformPdf.dispatcher) { PlatformPdf.close() } }
 
     /** The document is opened and closed for each thumbnail, as when a library is filled. */
-    AsyncFunction("thumbnail") Coroutine { path: String, index: Int, width: Int, print: Boolean, name: String ->
+    AsyncFunction("thumbnail") Coroutine { path: String, index: Int, width: Int, mode: String, name: String ->
       withContext(PlatformPdf.dispatcher) {
         val start = SystemClock.uptimeMillis()
         val bitmap = try {
-          PlatformPdf.render(path, index, width, print)
+          if (mode == "enriched") PlatformPdf.renderEnriched(path, index, width)
+          else PlatformPdf.render(path, index, width, mode == "print")
         } finally {
           PlatformPdf.close()
         }
-        coded {
+        if (bitmap == null) null else coded {
           val file = File(File(context.cacheDir, "thumbs").apply { mkdirs() }, "$name.jpg")
           file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
           bitmap.recycle()
@@ -157,6 +158,7 @@ class LabProbeModule : Module() {
     AsyncFunction("leave") Coroutine { seconds: Int ->
       val pid = Process.myPid()
       val leaving = activity
+      store.edit().putString("alive", JSONObject(mapOf("pid" to pid, "seconds" to 0)).toString()).commit()
       Thread {
         for (second in 1..seconds) {
           Thread.sleep(1000)

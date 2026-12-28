@@ -42,5 +42,6 @@ export function Icon({ name, color, size = 20 }: Props) {
     name in directional
       ? directional[name as keyof typeof directional][isRTL ? 1 : 0]
       : glyphs[name as keyof typeof glyphs];
-  return <Feather name={glyph} size={size} color={color} />;
+  // Decorative: the control around the icon carries the spoken name.
+  return <Feather name={glyph} size={size} color={color} aria-hidden />;
 }

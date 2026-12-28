@@ -44,6 +44,8 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: t(title),
+            // Without this, Android reads the icon font's character before the tab name.
+            tabBarAccessibilityLabel: t(title),
             tabBarIcon: ({ focused }) => (
               <View style={styles.icon}>
                 <View

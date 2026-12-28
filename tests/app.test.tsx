@@ -90,6 +90,13 @@ describe('without documents', () => {
     }
   });
 
+  test('tab names are spoken without the icon character', async () => {
+    await openApp();
+    for (const tab of ['Home', 'Library', 'Progress', 'Settings']) {
+      expect(screen.getByLabelText(tab)).toBeTruthy();
+    }
+  });
+
   test('Progress shows no figures without documents', async () => {
     await openApp('/progress');
     expect(screen.getByText('No reading sessions yet')).toBeTruthy();

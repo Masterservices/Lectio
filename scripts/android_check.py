@@ -224,8 +224,10 @@ def check_saved_settings() -> None:
     open_url('/settings')
     tap_text('Language, Same as device')
     tap_text('Deutsch')
-    record('saved settings: German applies at once', wait_for('Sprache, Deutsch'))
+    # The open sheet hides the screen behind it, so check its title and then the row.
+    record('saved settings: German applies at once', wait_for('Sprache'))
     shell('input keyevent BACK')
+    record('saved settings: German shown in Settings', wait_for('Sprache, Deutsch'))
     shell(f'am force-stop {APP}')
     launch()
     record('saved settings: German kept after a full restart', wait_for('Weiterlesen', 40))

@@ -1,5 +1,8 @@
 # Rapport comparatif : moteurs PDF sur Android
 
+> **Complément du 2026-12-28.** L'[analyse de la mémoire](L2_PDF_MEMORY_ANALYSIS.md) corrige la lecture des
+> chiffres du Huawei : sans redémarrage entre les moteurs, la « mémoire ajoutée » par C peut être sous-estimée.
+
 ## 1. Statut
 
 **Mesures terminées sur émulateur et sur le Huawei du propriétaire. Choix du moteur en attente.**
@@ -134,7 +137,7 @@ Non transmis : l'avis du propriétaire sur la netteté, le défilement et le zoo
 
 ## 6. Recommandation
 
-**Retenir C**, confirmé par les mesures du Huawei, et n'ajouter aucune bibliothèque PDF.
+**Retenir C**, sous réserve du retest isolé de la mémoire sur Huawei, et n'ajouter aucune bibliothèque PDF.
 
 - C a les plus petits pics de mémoire, aucun blocage long et aucun plantage dans ces tests.
 - Il fournit l'affichage et les miniatures avec un seul moteur.

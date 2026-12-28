@@ -1,6 +1,7 @@
 # Open questions
 
-Q-009 blocks **completing** L1. Q-006 must be answered before L2.
+L1 is validated. Q-006 and Q-010 to Q-013 must be answered before L2. Details are in the
+[L2 specification](specs/L2_SPECIFICATION.md), section 13.
 
 ## Q-001: What is the permanent application identifier?
 
@@ -95,11 +96,41 @@ language. See D-019.
 
 ## Q-009: Is the visual direction final?
 
-- **Milestone:** L1
-- **Answered so far:** approved as a working base; the sine wave stays on Home and Progress
-  only (D-013, D-017).
-- **Still open:** final approval, which the owner will give after reviewing the Android
-  screenshots and testing the app on a phone.
-- **First phone test:** Home provisionally approved; Library, Progress and Settings liked. The
-  reader was cut on both sides and has been fixed. The small wave in empty screens stays (D-023).
-- **Blocked:** Completing L1, yes.
+**Answered 2026-12-28:** L1, including its design, is validated after the owner's phone test. See
+D-025. Later changes to the design remain possible with the owner's agreement.
+
+## Q-010: Where does text extraction belong?
+
+- **Milestone:** L2 and L3
+- **Why it matters:** The owner's L2 request includes it; the master specification puts it in L3.
+- **Options:** A. L2a library, L2b measured prototype, L3 full extraction. B. Full extraction in L2.
+  C. No extraction in L2.
+- **Recommendation:** A.
+- **Blocked:** L2, yes.
+
+## Q-011: Which libraries display PDFs and make covers?
+
+- **Milestone:** L2
+- **Why it matters:** They are native code and determine what works on Huawei phones.
+- **Options:** A. `react-native-pdf-renderer` and `react-native-pdf-thumbnail`. B. `react-native-pdf`.
+  C. A Lectio native module.
+- **Recommendation:** A, after a technical trial.
+- **Blocked:** L2, yes.
+
+## Q-012: Which Android permissions and backup behavior?
+
+- **Milestone:** L2
+- **Why it matters:** Android backup could copy private PDFs to a cloud account.
+- **Options:** A. Remove three unused permissions and turn backup off. B. Remove them and back up
+  preferences only. C. Change nothing.
+- **Recommendation:** A.
+- **Blocked:** L2, yes.
+
+## Q-013: Which library functions belong in L2?
+
+- **Milestone:** L2
+- **Why it matters:** Category filters and progress already exist in the interface but need data.
+- **Options:** A. Rename, one category per document, resume at the last page seen. B. Import, open and
+  remove only.
+- **Recommendation:** A.
+- **Blocked:** L2, yes.

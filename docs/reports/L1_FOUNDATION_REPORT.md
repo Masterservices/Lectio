@@ -1,5 +1,9 @@
 # L1 report: Application foundation
 
+> **Final status: VALIDÉ — tests physiques Huawei réussis.** Recorded on 2026-12-28 in the
+> [user validation report](L1_USER_VALIDATION_REPORT.md). The text below describes the state when it was
+> written.
+
 > The interface described here was redesigned afterwards. See the
 > [UI/UX report](L1_UI_UX_REPORT.md), then the [Android report](L1_ANDROID_REPORT.md) for the
 > current state.

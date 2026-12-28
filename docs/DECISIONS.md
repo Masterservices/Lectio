@@ -26,6 +26,8 @@
 | D-022 | 2026-12-28 | L1 is not validated until the user has reviewed the Android screenshots and tested the app on a phone. Its functions do not change without the user's agreement | Confirmed by the user |
 | D-023 | 2026-12-28 | Keep the small static wave in empty-screen illustrations; no wave on a reading page | Confirmed by the user |
 | D-024 | 2026-12-28 | Check reader layout on an Android emulator, not only in a browser: the two compute widths differently | Accepted in L1 |
+| D-025 | 2026-12-28 | L1 is validated after the owner's tests on a Huawei phone. This also approves the visual direction shown (answers Q-009) and meets the condition of D-022 | Confirmed by the user |
+| D-026 | 2026-12-28 | Write the L2 specification only. L2 development waits for the answers to Q-006, Q-010 to Q-013 and an explicit authorization | Confirmed by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

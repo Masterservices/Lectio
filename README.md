@@ -3,7 +3,7 @@
 A mobile app for reading PDF documents comfortably, on Android and iOS.
 Built with Expo, React Native and TypeScript. Interface in French, English, Arabic, Russian and German.
 
-Current state: application shell only. PDF import and reading are not implemented yet.
+Current state: L1 (interface and foundation) is validated on Android. PDF import is not implemented yet.
 See the [roadmap](docs/ROADMAP_STATUS.md).
 
 ## Getting started
@@ -31,4 +31,4 @@ The web target exists only to inspect the interface during development.
 - [Master specification](LECTIO_MASTER_SPEC.md)
 - [Architecture](docs/LECTIO_ARCHITECTURE.md) and [interface](docs/architecture/UI.md)
 - [Decisions](docs/DECISIONS.md) and [open questions](docs/OPEN_QUESTIONS.md)
-- [Milestone reports](docs/reports/)
+- [Milestone reports](docs/reports/) and [L2 specification](docs/specs/L2_SPECIFICATION.md) (proposal)

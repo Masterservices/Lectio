@@ -56,8 +56,8 @@ sentence, because those change whenever the splitting rules improve.
 Preferences (language and appearance) are saved with `expo-sqlite/kv-store`. If storage
 fails, the choice still applies until the app closes.
 
-Proposed for L2: SQLite (`expo-sqlite`) for metadata, positions and sessions,
-with versioned migrations. PDFs live in the app's private file storage. See Q-006.
+Proposed for L2: SQLite (`expo-sqlite`) for document metadata, with versioned migrations. PDFs live
+in the app's private file storage. See Q-006 and the [L2 specification](specs/L2_SPECIFICATION.md).
 
 ## SinusEngine
 
@@ -92,8 +92,9 @@ Known consequences for later milestones:
 | Milestone | Dependencies |
 | --- | --- |
 | L1 | Expo SDK 58 base, Expo Router, `expo-localization`, `expo-sqlite`, Jest, ESLint |
-| L2 | `expo-document-picker`, `expo-file-system`, `expo-crypto` (duplicate detection) |
+| L2 (proposed) | `expo-file-system`, `react-native-pdf-renderer`, `react-native-pdf-thumbnail`; see the [L2 specification](specs/L2_SPECIFICATION.md) |
 | L3 | PDF solution selected after a prototype |
-| L5/L6 | Use Reanimated directly only where measurement justifies it |
+| L5/L6 | Measure before adding animation work to reading modes |
 
-Reanimated is installed as part of the Expo Router base but Lectio does not use it directly.
+Since L1, Lectio uses Reanimated for sheets and reader animations (D-016) and `react-native-svg` for
+the reading wave.

@@ -1,5 +1,9 @@
 # L1 report: Android validation
 
+> **Final status: VALIDÉ — tests physiques Huawei réussis.** Recorded on 2026-12-28 in the
+> [user validation report](L1_USER_VALIDATION_REPORT.md). The text below describes the state when it was
+> written.
+
 > **Later correction.** The owner's phone test found that reader text was cut on both sides. The
 > 118 checks below did not measure this. See the [reader fix report](L1_READER_FIX_REPORT.md) for
 > the cause, the fix and the current application file.

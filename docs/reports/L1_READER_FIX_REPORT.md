@@ -1,5 +1,9 @@
 # L1 report: reader overflow and crash
 
+> **Final status: VALIDÉ — tests physiques Huawei réussis.** Recorded on 2026-12-28 in the
+> [user validation report](L1_USER_VALIDATION_REPORT.md). The text below describes the state when it was
+> written.
+
 ## 1. Status
 
 **Both defects fixed and verified on an Android emulator. L1 is not validated**: the owner's test

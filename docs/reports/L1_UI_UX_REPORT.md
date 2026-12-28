@@ -1,5 +1,9 @@
 # L1 report: UI/UX direction
 
+> **Final status: VALIDÉ — tests physiques Huawei réussis.** Recorded on 2026-12-28 in the
+> [user validation report](L1_USER_VALIDATION_REPORT.md). The text below describes the state when it was
+> written.
+
 > Written before the owner's answers. The direction is now approved as a working base, there
 > are four tabs, and "Bionic Reading" was renamed. See the
 > [Android report](L1_ANDROID_REPORT.md) for the current state.

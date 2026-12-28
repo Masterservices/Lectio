@@ -1,6 +1,6 @@
 # Interface and design system
 
-Status: **approved as a working base, not as the final design** (D-013, D-017).
+Status: **validated with L1** (D-025).
 
 ![Home, library and reader](../testing/L1_UI_MAQUETTE.png)
 ![Colors and type](../testing/L1_UI_SYSTEME.png)

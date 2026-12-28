@@ -45,15 +45,26 @@ def load(name):
 
 
 def mark_position(image, theme):
-    """Horizontal center, in points, of the active tab's mark; None if it is missing."""
-    top = SIZE[1] - 120 * SCALE
-    bar = image.crop((0, top, *SIZE))
-    target = MARK[theme]
-    columns = [
-        x for y in range(bar.height) for x in range(bar.width)
-        if all(abs(a - b) <= 6 for a, b in zip(bar.getpixel((x, y)), target))
-    ]
-    return round(statistics.median(columns) / SCALE) if len(columns) > 50 else None
+    """Horizontal center, in points, of the active tab's mark; None if it is missing.
+
+    The tab mark is a horizontal line, 16 points wide. The mark of a reading wave has the same
+    color but is only 3 wide, so narrow runs of color are ignored.
+    """
+    bar = image.crop((0, SIZE[1] - 120 * SCALE, *SIZE))
+    pixels = bar.load()
+    centers = []
+    for y in range(bar.height):
+        start = None
+        for x in range(bar.width + 1):
+            match = x < bar.width and all(
+                abs(a - b) <= 6 for a, b in zip(pixels[x, y], MARK[theme]))
+            if match and start is None:
+                start = x
+            elif not match and start is not None:
+                if x - start >= 12 * SCALE:
+                    centers.append((start + x) / 2)
+                start = None
+    return round(statistics.median(centers) / SCALE) if centers else None
 
 
 for language in LANGUAGES:

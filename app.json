@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Lectio",
+    "slug": "lectio",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "lectio",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.masterservices.lectio",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.masterservices.lectio"
+    },
+    "web": {
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "supportedLocales": [
+            "en",
+            "fr",
+            "ar"
+          ]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

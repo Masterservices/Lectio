@@ -1,6 +1,6 @@
 # Open questions
 
-No question blocks starting L1. Q-002 blocks **completing** L1.
+Q-002 blocks **completing** L1. Q-006 must be answered before L2.
 
 ## Q-001: What is the permanent application identifier?
 
@@ -13,7 +13,8 @@ No question blocks starting L1. Q-002 blocks **completing** L1.
   - B. A name based on your organization, such as `com.masterservices.lectio`. No
     setup; you may not own the matching domain.
 - **Recommendation:** A if you own a domain, otherwise B.
-- **Blocked:** No. L1 can use a development placeholder. Needed before L8.
+- **Current state:** `com.masterservices.lectio` is used as a placeholder.
+- **Blocked:** No. Needed before L8.
 
 ## Q-002: How will Lectio be run on Android and iOS?
 
@@ -32,28 +33,15 @@ No question blocks starting L1. Q-002 blocks **completing** L1.
 
 ## Q-003: Which languages should be supported first?
 
-- **Milestone:** L1 for the interface, L4 to L6 for text processing
-- **Why it matters:** Sentence splitting and phrase grouping need rules per language.
-  Right-to-left languages also affect layout, ORP and Bionic Reading.
-- **Options:**
-  - A. English only. Simplest; narrowest audience.
-  - B. English and French. Two rule sets; moderate extra testing.
-  - C. Include Arabic or another right-to-left language. Broader; significant layout
-    and typography work.
-- **Recommendation:** B, with interface text kept in translation files from the start.
-- **Blocked:** No. L1 can start in English with translation files.
+**Answered 2026-12-28:** French, English and Arabic, with right-to-left support. See D-005.
 
 ## Q-004: Should the repository stay public, and under which license?
 
-- **Milestone:** Any
-- **Why it matters:** The code is visible to everyone. Without a license, others have
-  no general permission to reuse it, but they can read it.
-- **Options:**
-  - A. Make it private. Protects a commercial product; no outside contributions.
-  - B. Public without a license. Visible, rights reserved; unclear to contributors.
-  - C. Public with an open-source license. Encourages reuse; competitors may reuse it.
-- **Recommendation:** A if Lectio is commercial.
-- **Blocked:** No.
+**Answered 2026-12-28:** Private. See D-006.
+
+**Action needed from the owner:** the repository is still public. The development
+environment is not permitted to change GitHub repository settings. On GitHub, open
+Settings, General, Danger Zone, then Change visibility.
 
 ## Q-005: Which PDF text extraction approach should Lectio use?
 
@@ -83,3 +71,14 @@ No question blocks starting L1. Q-002 blocks **completing** L1.
     between platforms.
 - **Recommendation:** A, one copy per unique file, deleted when the document is removed.
 - **Blocked:** No for L1. Needed before L2.
+
+## Q-007: Who will review the Arabic text?
+
+- **Milestone:** L1, before any release
+- **Why it matters:** The Arabic messages were written during development and have not been
+  checked by a native speaker.
+- **Options:**
+  - A. You or someone you know reviews `src/i18n/ar.ts`. Free and quick (about 40 messages).
+  - B. A professional translator. More reliable; has a cost.
+- **Recommendation:** A now, B before a public release if the text has grown.
+- **Blocked:** No.

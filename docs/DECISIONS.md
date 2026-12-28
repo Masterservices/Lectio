@@ -2,10 +2,16 @@
 
 | ID | Date | Decision | Status |
 | --- | --- | --- | --- |
-| D-001 | 2026-12-28 | Use Expo SDK 58 with the versions Expo pins, TypeScript strict mode and Expo Router | Proposed, applies with L1 approval |
-| D-002 | 2026-12-28 | Keep the reading engine as pure TypeScript, independent of React Native | Proposed, applies with L1 approval |
-| D-003 | 2026-12-28 | Put PDF libraries behind `src/integrations/pdf/` | Proposed, applies with L1 approval |
+| D-001 | 2026-12-28 | Use Expo SDK 58 with the versions Expo pins, TypeScript strict mode and Expo Router | Accepted with L1 |
+| D-002 | 2026-12-28 | Keep the reading engine as pure TypeScript, independent of React Native | Accepted with L1 |
+| D-003 | 2026-12-28 | Put PDF libraries behind `src/integrations/pdf/` | Accepted with L1 |
 | D-004 | 2026-12-28 | Store reading positions as raw-text offsets, not word indexes | Proposed, applies in L3/L4 |
+| D-005 | 2026-12-28 | Support French, English and Arabic, with right-to-left layout for Arabic (answers Q-003) | Confirmed by the user |
+| D-006 | 2026-12-28 | The repository must be private (answers Q-004) | Confirmed by the user, **not applied yet**: see Q-004 |
+| D-007 | 2026-12-28 | Lectio is independent of SinusEngine; integration waits for L7, after its API is verified | Confirmed by the user |
+| D-008 | 2026-12-28 | Start L1; L2 requires separate authorization | Confirmed by the user |
+| D-009 | 2026-12-28 | Set layout direction on the root view, so language changes need no restart | Accepted in L1 |
+| D-010 | 2026-12-28 | Use a small typed message catalog instead of a translation library | Accepted in L1; revisit if plurals become complex |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

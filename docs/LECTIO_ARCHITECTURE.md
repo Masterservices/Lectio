@@ -92,7 +92,7 @@ Known consequences for later milestones:
 | Milestone | Dependencies |
 | --- | --- |
 | L1 | Expo SDK 58 base, Expo Router, `expo-localization`, `expo-sqlite`, Jest, ESLint |
-| L2 (proposed) | `expo-file-system`, `react-native-pdf-renderer`, `react-native-pdf-thumbnail`; see the [L2 specification](specs/L2_SPECIFICATION.md) |
+| L2 (proposed) | `expo-file-system`; PDF engine undecided, see the [prototype report](reports/L2_PDF_PROTOTYPE_REPORT.md) |
 | L3 | PDF solution selected after a prototype |
 | L5/L6 | Measure before adding animation work to reading modes |
 

@@ -28,6 +28,10 @@
 | D-024 | 2026-12-28 | Check reader layout on an Android emulator, not only in a browser: the two compute widths differently | Accepted in L1 |
 | D-025 | 2026-12-28 | L1 is validated after the owner's tests on a Huawei phone. This also approves the visual direction shown (answers Q-009) and meets the condition of D-022 | Confirmed by the user |
 | D-026 | 2026-12-28 | Write the L2 specification only. L2 development waits for the answers to Q-006, Q-010 to Q-013 and an explicit authorization | Confirmed by the user |
+| D-027 | 2026-12-28 | Full text extraction stays in L3. L2 may prepare the ground but not L3's architecture (answers Q-010) | Confirmed by the user |
+| D-028 | 2026-12-28 | Imported PDFs are copied to Lectio's private storage, chosen with Android's picker, without general storage access (answers Q-006). Permissions stay minimal | Confirmed by the user |
+| D-029 | 2026-12-28 | L2 includes renaming, categories and resuming at the last page (answers Q-013) | Confirmed by the user |
+| D-030 | 2026-12-28 | Only an isolated prototype comparing PDF engines is authorized. A dependency is kept only if really needed. The engine choice and L2a wait for the user's Huawei test and approval | Confirmed by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

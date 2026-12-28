@@ -1,6 +1,6 @@
 # Open questions
 
-L1 is validated. Q-006 and Q-010 to Q-013 must be answered before L2. Details are in the
+L1 is validated. Q-011 and Q-012 must be answered before L2a. Details are in the
 [L2 specification](specs/L2_SPECIFICATION.md), section 13.
 
 ## Q-001: What is the permanent application identifier?
@@ -67,15 +67,7 @@ Settings, General, Danger Zone, then Change visibility.
 
 ## Q-006: Should importing a PDF copy it into Lectio?
 
-- **Milestone:** L2
-- **Why it matters:** The specification requires reopening documents but also asks to
-  avoid unnecessary copies.
-- **Options:**
-  - A. Keep one private copy. Reliable even if the original moves; uses storage.
-  - B. Keep only a reference. Saves storage; access can be lost and behavior differs
-    between platforms.
-- **Recommendation:** A, one copy per unique file, deleted when the document is removed.
-- **Blocked:** No for L1. Needed before L2.
+**Answered 2026-12-28:** one private copy per imported PDF. See D-028.
 
 ## Q-007: Who will review the translations?
 
@@ -101,36 +93,26 @@ D-025. Later changes to the design remain possible with the owner's agreement.
 
 ## Q-010: Where does text extraction belong?
 
-- **Milestone:** L2 and L3
-- **Why it matters:** The owner's L2 request includes it; the master specification puts it in L3.
-- **Options:** A. L2a library, L2b measured prototype, L3 full extraction. B. Full extraction in L2.
-  C. No extraction in L2.
-- **Recommendation:** A.
-- **Blocked:** L2, yes.
+**Answered 2026-12-28:** full extraction stays in L3. See D-027.
 
 ## Q-011: Which libraries display PDFs and make covers?
 
 - **Milestone:** L2
 - **Why it matters:** They are native code and determine what works on Huawei phones.
-- **Options:** A. `react-native-pdf-renderer` and `react-native-pdf-thumbnail`. B. `react-native-pdf`.
-  C. A Lectio native module.
-- **Recommendation:** A, after a technical trial.
-- **Blocked:** L2, yes.
+- **Options:** A. `react-native-pdf-renderer`. B. `react-native-pdf`. C. A small Lectio native module.
+- **Recommendation after the [prototype](reports/L2_PDF_PROTOTYPE_REPORT.md):** C, subject to the owner's
+  Huawei test. A is the fallback. No separate thumbnail package is needed.
+- **Blocked:** L2a, yes.
 
 ## Q-012: Which Android permissions and backup behavior?
 
 - **Milestone:** L2
 - **Why it matters:** Android backup could copy private PDFs to a cloud account.
-- **Options:** A. Remove three unused permissions and turn backup off. B. Remove them and back up
-  preferences only. C. Change nothing.
-- **Recommendation:** A.
-- **Blocked:** L2, yes.
+- **Permissions, answered 2026-12-28:** keep the minimum. See D-028.
+- **Backup, open:** consequences and options are in [this note](specs/L2_BACKUP_OPTIONS.md).
+- **Recommendation:** Back up settings only; allow direct phone-to-phone transfer.
+- **Blocked:** L2a, yes.
 
 ## Q-013: Which library functions belong in L2?
 
-- **Milestone:** L2
-- **Why it matters:** Category filters and progress already exist in the interface but need data.
-- **Options:** A. Rename, one category per document, resume at the last page seen. B. Import, open and
-  remove only.
-- **Recommendation:** A.
-- **Blocked:** L2, yes.
+**Answered 2026-12-28:** renaming, categories and resuming at the last page. See D-029.

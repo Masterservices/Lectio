@@ -1,6 +1,11 @@
 # Spécification technique de L2 : importation et bibliothèque
 
-**Statut : proposition, en attente d'approbation. Aucun code de L2 n'a été écrit.**
+**Statut : proposition en cours de validation. Aucun code de L2 n'a été écrit dans Lectio.**
+
+> **Mise à jour du 2026-12-28.** Décisions du propriétaire : extraction complète en L3, donc L2b n'est pas
+> autorisé ; copie privée approuvée ; renommage, catégories et reprise approuvés ; permissions minimales.
+> Le moteur PDF et la sauvegarde restent à décider. Le [rapport du prototype](../reports/L2_PDF_PROTOTYPE_REPORT.md)
+> et la [note sur la sauvegarde](L2_BACKUP_OPTIONS.md) remplacent les recommandations des décisions 3 et 4.
 
 Ce document décrit ce qui serait construit. Les choix marqués **[Décision]** attendent votre réponse
 (section 13). Les points marqués **[À vérifier]** viennent de la lecture du code des bibliothèques, pas

@@ -1,5 +1,9 @@
 # L1 report: Android validation
 
+> **Later correction.** The owner's phone test found that reader text was cut on both sides. The
+> 118 checks below did not measure this. See the [reader fix report](L1_READER_FIX_REPORT.md) for
+> the cause, the fix and the current application file.
+
 ## 1. Status
 
 **Awaiting the owner's validation. L1 is not completed.**
@@ -7,7 +11,7 @@
 | Where | State |
 | --- | --- |
 | **Emulator** (Android 14, on GitHub servers) | Tested: 118 of 118 checks passed |
-| **Physical Android phone** | **Not tested.** The owner will test the preview |
+| **Physical Android phone** | First test by the owner: reader text cut, since fixed. New file to be tested |
 | **iPhone or iOS simulator** | **Not tested, not compiled.** Postponed by the owner (D-021) |
 
 An emulator pass does not replace a test on a phone.

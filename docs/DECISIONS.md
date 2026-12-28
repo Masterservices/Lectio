@@ -24,6 +24,8 @@
 | D-020 | 2026-12-28 | Build an Android preview on GitHub Actions and check it on an emulator after each interface change | Accepted in L1 |
 | D-021 | 2026-12-28 | Finish L1 on Android. iPhone tests wait; iOS limits are documented | Confirmed by the user |
 | D-022 | 2026-12-28 | L1 is not validated until the user has reviewed the Android screenshots and tested the app on a phone. Its functions do not change without the user's agreement | Confirmed by the user |
+| D-023 | 2026-12-28 | Keep the small static wave in empty-screen illustrations; no wave on a reading page | Confirmed by the user |
+| D-024 | 2026-12-28 | Check reader layout on an Android emulator, not only in a browser: the two compute widths differently | Accepted in L1 |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

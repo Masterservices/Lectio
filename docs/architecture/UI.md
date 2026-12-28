@@ -1,6 +1,6 @@
 # Interface and design system
 
-Status: **proposed, awaiting the owner's approval** (Q-009). Implemented in L1.
+Status: **approved as a working base, not as the final design** (D-013, D-017).
 
 ![Home, library and reader](../testing/L1_UI_MAQUETTE.png)
 ![Colors and type](../testing/L1_UI_SYSTEME.png)
@@ -17,6 +17,11 @@ interface stays neutral.
 **Signature: the reading mark.** A short orange line shows where the eye rests. It appears in
 the icon, wordmark, active tab and empty screens, and prepares the ORP pivot of L5. Orange is
 used nowhere else and is never the only cue.
+
+**Reading wave.** Progress on Home and Progress is a sine wave, violet up to the orange mark.
+It links Lectio to the mathematical idea behind SinusEngine. It is only a drawing: Lectio
+uses nothing from SinusEngine yet (D-007). The same value is always written beside it. The
+library grid and the reader keep a plain bar, because a wave would distract from the text.
 
 ## Tokens (`src/theme/tokens.ts`)
 
@@ -41,29 +46,32 @@ reader pages and covers.
 | Fields | `SearchField` |
 | Menus and choices | `ListRow`, `OptionGroup`, `ChipGroup` |
 | Modal | `Sheet` |
-| Progress and brand | `ProgressBar`, `Wordmark`, `PageIllustration` |
+| Progress and brand | `ReadingWave`, `ProgressBar`, `Wordmark`, `PageIllustration` |
 | Direction | `DirectionView` |
 
-Document components (`DocumentCover`, `DocumentCard`, `DocumentRow`, `ImportButton`) are in
+Document components (`DocumentCover`, `DocumentCard`, `DocumentRow`, `DocumentProgress`, `ImportButton`) are in
 `src/features/documents/`.
 
 ## Screens
+
+The four tabs are Home, Library, Progress and Settings.
 
 | Route | Without documents (today) | With documents (sample data until L2) |
 | --- | --- | --- |
 | `/` Home | Greeting by time of day, import | Current read, import, recently opened |
 | `/library` | Invitation to import | Search, status chips, sort, categories, cover grid |
-| `/settings` | Appearance, language, statistics | Same |
-| `/statistics` | Empty; no invented figures | Same |
+| `/progress` | Empty; no invented figures | Counts by status and progress of current reads |
+| `/settings` | Appearance, language | Same |
 | `/reader` | Leads to the library | Page, hideable controls, page turning, reading settings |
 
-The import button opens a sheet saying that import is not available yet. RSVP, ORP and Bionic
-Reading are listed as planned text in the reading settings; they cannot be pressed.
+The import button opens a sheet saying that import is not available yet. RSVP, ORP and
+word-start emphasis are listed as planned text in the reading settings; they cannot be
+pressed.
 
 ## Sample documents
 
-In development, Settings shows "Sample documents (development)". `src/dev/` is removed from
-production by `__DEV__`; this was confirmed by searching the Android production bundle.
+Development builds, and preview builds made with `EXPO_PUBLIC_SAMPLE_DOCUMENTS=1`, show
+"Sample documents (preview)" in Settings. `src/dev/` is removed from production; this was confirmed by searching the Android production bundle.
 
 ## Languages and direction
 

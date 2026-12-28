@@ -14,10 +14,14 @@
 | D-010 | 2026-12-28 | Use a small typed message catalog instead of a translation library | Accepted in L1; revisit if plurals become complex |
 | D-011 | 2026-12-28 | Support exactly five languages: French, English, Arabic, Russian and German. Right-to-left for Arabic only. Save the chosen language | Confirmed by the user; replaces D-005 |
 | D-012 | 2026-12-28 | Save preferences with the key-value store of `expo-sqlite`: it reads synchronously, so the first screen is already in the right language, and L2 needs the package anyway. Appearance is saved the same way | Accepted in L1 |
-| D-013 | 2026-12-28 | Visual direction: neutral surfaces, violet actions, orange reading mark, Literata and Noto Naskh Arabic for titles and reading | **Proposed, awaiting approval (Q-009)** |
-| D-014 | 2026-12-28 | Three tabs: Home, Library, Settings. Statistics opens from Settings | **Proposed, awaiting approval (Q-009)** |
-| D-015 | 2026-12-28 | Sample documents exist only in development builds; production shows real empty states | Accepted in L1 |
+| D-013 | 2026-12-28 | Visual direction: neutral surfaces, violet actions, orange reading mark, Literata and Noto Naskh Arabic for titles and reading | Approved by the user **as a working base, not as the final design**. Extended by D-017 |
+| D-014 | 2026-12-28 | Three tabs: Home, Library, Settings. Statistics opens from Settings | Rejected by the user; replaced by D-018 |
+| D-015 | 2026-12-28 | Sample documents exist only in development and preview builds; production shows real empty states | Accepted in L1 |
 | D-016 | 2026-12-28 | Use Reanimated for sheets, page changes and reader controls, because it honors the reduce-motion setting | Accepted in L1 |
+| D-017 | 2026-12-28 | Keep the violet and orange identity, fonts by language, both themes, and an immersive interface compatible with SinusEngine's mathematical concept | Confirmed by the user. The sine-wave progress drawing is Lectio's proposal, **awaiting feedback (Q-009)** |
+| D-018 | 2026-12-28 | Four tabs: Home, Library, Progress, Settings. Statistics are reached directly in Progress | Confirmed by the user; replaces D-014 |
+| D-019 | 2026-12-28 | Do not use the name "Bionic Reading". The feature is "Mise en évidence des débuts de mots" (English: "Word-start emphasis"). It stays independent of the other modes and customizable (answers Q-008) | Confirmed by the user; built in L6 |
+| D-020 | 2026-12-28 | Build an Android preview on GitHub Actions and check it on an emulator after each interface change | Accepted in L1 |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

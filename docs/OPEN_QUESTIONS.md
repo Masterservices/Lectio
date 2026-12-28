@@ -1,6 +1,6 @@
 # Open questions
 
-Q-002 and Q-009 block **completing** L1. Q-006 must be answered before L2.
+Q-002 blocks **completing** L1. Q-006 must be answered before L2.
 
 ## Q-001: What is the permanent application identifier?
 
@@ -87,23 +87,20 @@ Settings, General, Danger Zone, then Change visibility.
 
 ## Q-008: What should the Bionic Reading feature be called in the app?
 
-- **Milestone:** L6, but the name is already visible as a planned mode
-- **Why it matters:** "Bionic Reading" is a trademark of its owner. Using it as a feature name
-  in a published app may require permission. This is not legal advice.
-- **Options:**
-  - A. A descriptive name, such as "Emphasized word starts". No permission needed; less known.
-  - B. Keep the name and contact its owner. Recognizable; may cost money or be refused.
-- **Recommendation:** A before publication.
-- **Blocked:** No.
+**Answered 2026-12-28:** "Mise en évidence des débuts de mots", with an equivalent in each
+language. See D-019.
 
-## Q-009: Do you approve the visual direction?
+## Q-009: Is the visual direction final?
+
+**Partly answered 2026-12-28:** approved as a working base, not as the final design (D-013,
+D-017).
 
 - **Milestone:** L1
-- **Why it matters:** Later screens will be built from these colors, fonts and components.
+- **Still open:** Does the sine wave used for reading progress suit the link with
+  SinusEngine? It is decorative and uses nothing from SinusEngine.
 - **Options:**
-  - A. Approve as shown. L1 can be closed after phone tests.
-  - B. Approve with changes, for example to color, fonts, density or the icon.
-  - C. Ask for a different direction. Tokens and components make this possible without
-    rebuilding the screens.
-- **Recommendation:** Look at it on a phone before deciding.
-- **Blocked:** Completing L1, yes.
+  - A. Keep the wave on Home and Progress, and a plain bar in the library and reader.
+  - B. Use the wave everywhere. Stronger identity; more distracting while reading.
+  - C. Return to plain bars. Calmest; no visual link with SinusEngine.
+- **Recommendation:** A.
+- **Blocked:** Declaring the design final, yes. Other work, no.

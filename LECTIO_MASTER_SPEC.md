@@ -24,7 +24,7 @@ The application must allow users to:
 - Adjust reading speed.
 - Navigate by sentence, paragraph and section.
 - Use RSVP and ORP reading.
-- Activate Bionic Reading.
+- Activate word-start emphasis.
 - Use syntax-aware text chunking.
 - Customize typography and reading presentation.
 - Track reading progress.
@@ -195,7 +195,7 @@ Allow configuration of:
 - Line spacing.
 - Background.
 - Text contrast.
-- Bionic emphasis.
+- Word-start emphasis.
 - Syntax chunking.
 - Sinus typography when available.
 
@@ -347,9 +347,10 @@ Do not confuse the visual pivot with a guarantee of improved comprehension.
 
 Test different pivot positions and support different word lengths.
 
-## Bionic Reading
+## Word-start emphasis
 
-Implement configurable visual emphasis.
+Implement configurable visual emphasis of the beginning of words. It is independent of the
+other reading modes. Do not call it "Bionic Reading", which is a trademark (decision D-019).
 
 Requirements:
 
@@ -547,7 +548,7 @@ Test:
 - Reading position persistence.
 - RSVP timing.
 - ORP placement.
-- Bionic rendering.
+- Word-start emphasis rendering.
 - Chunking.
 - Context restoration.
 - Sinus adapter fallback.
@@ -752,7 +753,7 @@ Objective: Add the remaining reading modes.
 
 Tasks:
 
-- Implement Bionic Reading.
+- Implement word-start emphasis.
 - Implement syntax-aware chunking.
 - Implement reading window.
 - Implement pacer.

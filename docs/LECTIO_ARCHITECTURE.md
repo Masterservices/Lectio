@@ -78,7 +78,7 @@ in a French interface. From L3, each text block will carry its own language and 
 Known consequences for later milestones:
 
 - PDF files may store Arabic in visual order or as presentation forms; L3 must test this.
-- Arabic letters join, so ORP and Bionic Reading (L5, L6) must not split a word into
+- Arabic letters join, so ORP and word-start emphasis (L5, L6) must not split a word into
   separately shaped pieces.
 - Sentence and abbreviation rules differ in all five languages, for example Russian `т. е.`
   and German `z. B.`, or ordinals such as `3. Oktober`.

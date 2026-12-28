@@ -69,6 +69,8 @@ export interface MemoryAudit {
   start: Snapshot;
   cycles: Snapshot[];
   after: { seconds: number; memory: Snapshot }[];
+  /** The same cycles without showing the images, then without any PDF, to find what grows. */
+  controls: { hidden: Snapshot[]; empty: Snapshot[] };
   /** Once the image cache, which is kept on purpose, has been emptied. */
   cacheCleared: Snapshot;
 }
@@ -138,15 +140,20 @@ export async function auditMemory(stage: Stage, show: (files: string[] | null) =
   const start = await native.measure();
   probe.markUsed();
   const sources = ['langues', 'formulaire', 'annotations', 'scans-varies'].map((name) => stage.documents[name]!);
-  const cycles: Snapshot[] = [];
-  for (let cycle = 1; cycle <= cycleCount; cycle++) {
-    stage.status(`Cycle ${cycle} sur ${cycleCount}`);
-    show(await native.thumbnailCycle(sources, 320));
-    await wait(1200);
-    show(null);
-    await wait(800);
-    cycles.push(await native.measure());
-  }
+  const repeat = async (label: string, pdf: boolean, visible: boolean) => {
+    const found: Snapshot[] = [];
+    for (let cycle = 1; cycle <= cycleCount; cycle++) {
+      stage.status(`${label}, cycle ${cycle} sur ${cycleCount}`);
+      const files = pdf ? await native.thumbnailCycle(sources, 320) : [];
+      if (visible) show(files);
+      await wait(1200);
+      show(null);
+      await wait(800);
+      found.push(await native.measure());
+    }
+    return found;
+  };
+  const cycles = await repeat('Miniatures affichées', true, true);
   const finished = probe.now();
   const after: MemoryAudit['after'] = [];
   for (const seconds of [10, 30, 60, 120]) {
@@ -154,11 +161,15 @@ export async function auditMemory(stage: Stage, show: (files: string[] | null) =
     await wait(Math.max(0, finished + seconds * 1000 - probe.now()));
     after.push({ seconds, memory: await native.measure() });
   }
+  const controls = {
+    hidden: await repeat('Miniatures non affichées', true, false),
+    empty: await repeat('Témoin sans PDF', false, false),
+  };
   native.clearImageCache();
   await wait(1000);
   const cacheCleared = await native.measure();
   await probe.keepScreenOn(false);
-  return { pid: probe.process().pid, start, cycles, after, cacheCleared };
+  return { pid: probe.process().pid, start, cycles, after, controls, cacheCleared };
 }
 
 const line = (m: Snapshot) =>
@@ -196,6 +207,10 @@ export function auditText({ drawing, memory }: AuditJournal, away: Away[]): stri
     lines.push('', `== Mémoire en Mo, processus ${memory.pid}`, `départ | ${line(memory.start)}`);
     memory.cycles.forEach((cycle, index) => lines.push(`cycle ${index + 1} | ${line(cycle)}`));
     memory.after.forEach(({ seconds, memory: value }) => lines.push(`après ${seconds} s | ${line(value)}`));
+    const series = (values: Snapshot[]) =>
+      `total ${values.map(({ total }) => total).join(' ')} | native utilisée ${values.map(({ nativeUsed }) => nativeUsed).join(' ')}`;
+    lines.push(`témoin, miniatures non affichées | ${series(memory.controls.hidden)}`);
+    lines.push(`témoin, sans PDF | ${series(memory.controls.empty)}`);
     lines.push(`cache d’images vidé | ${line(memory.cacheCleared)}`);
     away.forEach((value) => lines.push(`application quittée, ${value.elapsed} s (prévu ${value.planned}) | ${line(value)}`));
     if (away.length < 4) lines.push(`application quittée : ${away.length} mesures sur 4, processus arrêté, gelé ou application rouverte`);

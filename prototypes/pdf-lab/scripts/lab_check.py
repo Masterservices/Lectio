@@ -217,7 +217,9 @@ def audit(out: pathlib.Path) -> None:
         print(f'OUTSIDE {second} s: pid {pid() or "none"} (was {before}), {frozen}, '
               f'activities {activities and activities.group(1)}', flush=True)
     time.sleep(60)
-    check('process ended by the lab', not pid())
+    # Recent versions of Android freeze a closed application: it can then neither measure nor stop.
+    still = 'isFrozen=true' in adb('shell', 'dumpsys', 'activity', 'processes', APP)
+    check('process ended by the lab, or frozen by Android', 'ended' if not pid() else still and 'frozen')
     for line in lines():
         print(json.dumps(line, ensure_ascii=False), flush=True)
     start()

@@ -162,7 +162,11 @@ function Lab() {
         next.drawing?.results.forEach((result) => probe.log(JSON.stringify({ drawing: result })));
         probe.log(JSON.stringify({ edit: next.drawing?.edit ?? null }));
       } else {
-        const { cycles = [], ...rest } = next.memory ?? {};
+        const { cycles = [], controls, ...rest } = next.memory ?? {};
+        for (const [name, values] of Object.entries(controls ?? {})) {
+          const series = values.map(({ total, nativeUsed }) => [total, nativeUsed]);
+          probe.log(JSON.stringify({ control: name, series }));
+        }
         cycles.forEach((cycle, index) => probe.log(JSON.stringify({ cycle: index + 1, ...cycle })));
         probe.log(JSON.stringify({ rest }));
         native.save('away', '[]');
@@ -351,7 +355,7 @@ function Lab() {
               <Text style={styles.text}>Formulaires et annotations : environ 1 minute.</Text>
               <Button label="Lancer l’audit du dessin" onPress={() => void runAudit(documents, 'dessin')} />
               <Text style={styles.text}>
-                Mémoire : environ 5 minutes. L’application se ferme ensuite seule. Attendez 3 minutes avant de la
+                Mémoire : environ 6 minutes. L’application se ferme ensuite seule. Attendez 3 minutes avant de la
                 rouvrir.
               </Text>
               <Button label="Lancer l’audit de la mémoire" onPress={() => void runAudit(documents, 'memoire')} />

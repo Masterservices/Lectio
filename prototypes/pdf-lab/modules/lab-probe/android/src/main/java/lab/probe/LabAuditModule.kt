@@ -116,6 +116,7 @@ class LabAuditModule : Module() {
     AsyncFunction("thumbnailCycle") Coroutine { sources: List<String>, width: Int ->
       Watch.follow(activity.application)
       Watch.add(activity)
+      if (Watch.activityState == "inconnu" && activity.hasWindowFocus()) Watch.activityState = "au premier plan"
       withContext(PlatformPdf.dispatcher) {
         val files = ArrayList<String>()
         for (source in sources) {
@@ -150,9 +151,12 @@ class LabAuditModule : Module() {
       Watch.away = true
       val found = JSONArray()
       Thread {
+        var frozen = false
         for (second in seconds) {
           while (Watch.away && SystemClock.elapsedRealtime() < start + second * 1000L) Thread.sleep(250)
           if (!Watch.away) break
+          // Android may freeze the process: the measurement then comes late, often as the user returns.
+          frozen = SystemClock.elapsedRealtime() > start + second * 1000L + 5000
           val line = JSONObject(measure())
             .put("planned", second)
             .put("elapsed", ((SystemClock.elapsedRealtime() - start) / 1000).toInt())
@@ -161,7 +165,7 @@ class LabAuditModule : Module() {
           Log.i("PDFLAB", JSONObject().put("away", line).toString())
         }
         // Coming back early keeps the application open.
-        if (Watch.away) Process.killProcess(pid)
+        if (Watch.away && !frozen) Process.killProcess(pid)
       }.start()
       withContext(Dispatchers.Main) { leaving.finishAndRemoveTask() }
     }

@@ -100,4 +100,8 @@ language. See D-019.
   only (D-013, D-017).
 - **Still open:** final approval, which the owner will give after reviewing the Android
   screenshots and testing the app on a phone.
+- **Known difference:** the illustration of empty screens contains a short static wave, so it
+  also appears outside Home and Progress, for example in an empty library. It was left as is so
+  that the preview being tested matches the code. The owner decides whether to replace it with
+  a straight line.
 - **Blocked:** Completing L1, yes.

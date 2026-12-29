@@ -21,6 +21,7 @@ type Step = keyof typeof steps;
 const samples = {
   'final-formulaire': 'Formulaire, cas réels',
   'final-annotations': 'Annotations, cas réels',
+  'final-polices': 'Polices absentes du fichier',
   arabe: 'Arabe',
   'pdfium-plan': 'Plan très détaillé',
 } as const;

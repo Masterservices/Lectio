@@ -43,7 +43,7 @@ export async function testDetails(stage: Stage): Promise<Details> {
     }
     details.explained.push({ document, page, c: found[0]!, p: found[1]! });
   }
-  for (const document of new Set(cases.map((item) => item.document))) {
+  for (const document of ['final-formulaire', 'final-annotations', 'final-polices']) {
     const own = cases.filter((item) => item.document === document);
     const seen = own.map<Partial<Record<Way, string>>>(() => ({}));
     const sheet: Picture[] = [];

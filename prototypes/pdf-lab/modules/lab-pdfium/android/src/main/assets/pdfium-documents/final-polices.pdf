@@ -1,0 +1,670 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/PageMode /UseNone
+/Pages 2 0 R
+/Type /Catalog
+>>
+endobj
+2 0 obj
+<<
+/Count 1
+/Kids [ 3 0 R ]
+/Type /Pages
+>>
+endobj
+3 0 obj
+<<
+/Contents 41 0 R
+/MediaBox [ 0 0 595 842 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+>>
+endobj
+4 0 obj
+null
+endobj
+5 0 obj
+<<
+/F1 6 0 R
+/F1-0 38 0 R
+/F2 7 0 R
+/M0 12 0 R
+/M1 16 0 R
+/M2 20 0 R
+/M3 24 0 R
+/M4 28 0 R
+/M5 32 0 R
+/M6 36 0 R
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/Author (anonymous)
+/CreationDate (D\07220000101000000\05300\04700\047)
+/Creator (anonymous)
+/Keywords ()
+/ModDate (D\07220000101000000\05300\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (unspecified)
+/Title (untitled)
+/Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Type /FontDescriptor
+/FontName /Arial
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 80
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /Arial
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 9 0 R
+>>
+endobj
+11 0 obj
+<<
+/Length 398
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+15 beginbfchar
+<0003> <0020>
+<000F> <002C>
+<002F> <004C>
+<0044> <0061>
+<0046> <0063>
+<0048> <0065>
+<0049> <0066>
+<004F> <006C>
+<0051> <006E>
+<0055> <0072>
+<0057> <0074>
+<0058> <0075>
+<00AB> <00E9>
+<0115> <0153>
+<07E5> <2019>
+endbfchar endcmap end end
+endstream
+endobj
+12 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /Arial
+/Encoding /Identity-H
+/DescendantFonts [ 10 0 R ]
+/ToUnicode 11 0 R
+>>
+endobj
+13 0 obj
+<<
+/Type /FontDescriptor
+/FontName /Arial,Bold
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 120
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /Arial,Bold
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 13 0 R
+>>
+endobj
+15 0 obj
+<<
+/Length 370
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+13 beginbfchar
+<0003> <0020>
+<0024> <0041>
+<0044> <0061>
+<0047> <0064>
+<0048> <0065>
+<004A> <0067>
+<004C> <0069>
+<0051> <006E>
+<0053> <0070>
+<0054> <0071>
+<0055> <0072>
+<0057> <0074>
+<0058> <0075>
+endbfchar endcmap end end
+endstream
+endobj
+16 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /Arial,Bold
+/Encoding /Identity-H
+/DescendantFonts [ 14 0 R ]
+/ToUnicode 15 0 R
+>>
+endobj
+17 0 obj
+<<
+/Type /FontDescriptor
+/FontName /TimesNewRoman
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 80
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /TimesNewRoman
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 17 0 R
+>>
+endobj
+19 0 obj
+<<
+/Length 398
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+15 beginbfchar
+<0003> <0020>
+<000F> <002C>
+<002A> <0047>
+<0045> <0062>
+<0046> <0063>
+<0048> <0065>
+<004A> <0067>
+<004B> <0068>
+<0051> <006E>
+<0055> <0072>
+<0056> <0073>
+<0058> <0075>
+<009E> <00DC>
+<00A1> <00DF>
+<00B8> <00F6>
+endbfchar endcmap end end
+endstream
+endobj
+20 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /TimesNewRoman
+/Encoding /Identity-H
+/DescendantFonts [ 18 0 R ]
+/ToUnicode 19 0 R
+>>
+endobj
+21 0 obj
+<<
+/Type /FontDescriptor
+/FontName /Arial
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 80
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /Arial
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 21 0 R
+>>
+endobj
+23 0 obj
+<<
+/Length 398
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+15 beginbfchar
+<0003> <0020>
+<03D3> <0422>
+<03E1> <0430>
+<03E5> <0434>
+<03E6> <0435>
+<03E9> <0438>
+<03EC> <043B>
+<03EE> <043D>
+<03F1> <0440>
+<03F2> <0441>
+<03F3> <0442>
+<03F6> <0445>
+<03F7> <0446>
+<03F8> <0447>
+<0400> <044F>
+endbfchar endcmap end end
+endstream
+endobj
+24 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /Arial
+/Encoding /Identity-H
+/DescendantFonts [ 22 0 R ]
+/ToUnicode 23 0 R
+>>
+endobj
+25 0 obj
+<<
+/Type /FontDescriptor
+/FontName /TimesNewRoman,Bold
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 120
+>>
+endobj
+26 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /TimesNewRoman,Bold
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 25 0 R
+>>
+endobj
+27 0 obj
+<<
+/Length 342
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+11 beginbfchar
+<0003> <0020>
+<03CE> <041D>
+<03E1> <0430>
+<03E6> <0435>
+<03E9> <0438>
+<03EC> <043B>
+<03ED> <043C>
+<03EF> <043E>
+<03F0> <043F>
+<03F1> <0440>
+<03F2> <0441>
+endbfchar endcmap end end
+endstream
+endobj
+28 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /TimesNewRoman,Bold
+/Encoding /Identity-H
+/DescendantFonts [ 26 0 R ]
+/ToUnicode 27 0 R
+>>
+endobj
+29 0 obj
+<<
+/Type /FontDescriptor
+/FontName /Calibri
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 80
+>>
+endobj
+30 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /Calibri
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 29 0 R
+>>
+endobj
+31 0 obj
+<<
+/Length 398
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+15 beginbfchar
+<0003> <0020>
+<003D> <005A>
+<0044> <0061>
+<004A> <0067>
+<004D> <006A>
+<004F> <006C>
+<00B5> <00F3>
+<00C7> <0105>
+<00C9> <0107>
+<00DB> <0119>
+<0104> <0142>
+<0106> <0144>
+<011D> <015B>
+<013C> <017A>
+<013E> <017C>
+endbfchar endcmap end end
+endstream
+endobj
+32 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /Calibri
+/Encoding /Identity-H
+/DescendantFonts [ 30 0 R ]
+/ToUnicode 31 0 R
+>>
+endobj
+33 0 obj
+<<
+/Type /FontDescriptor
+/FontName /Arial
+/Flags 32
+/FontBBox [ -600 -300 2000 1000 ]
+/ItalicAngle 0
+/Ascent 900
+/Descent -200
+/CapHeight 700
+/StemV 80
+>>
+endobj
+34 0 obj
+<<
+/Type /Font
+/Subtype /CIDFontType2
+/BaseFont /Arial
+/CIDToGIDMap /Identity
+/CIDSystemInfo <<
+/Registry (Adobe)
+/Ordering (Identity)
+/Supplement 0
+>>
+/DW 560
+/FontDescriptor 33 0 R
+>>
+endobj
+35 0 obj
+<<
+/Length 328
+>>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+10 beginbfchar
+<0003> <0020>
+<054F> <0621>
+<147D> <FE83>
+<1487> <FE8D>
+<148E> <FE94>
+<14A7> <FEAD>
+<14A8> <FEAE>
+<14D1> <FED7>
+<14D9> <FEDF>
+<14E8> <FEEE>
+endbfchar endcmap end end
+endstream
+endobj
+36 0 obj
+<<
+/Type /Font
+/Subtype /Type0
+/BaseFont /Arial
+/Encoding /Identity-H
+/DescendantFonts [ 34 0 R ]
+/ToUnicode 35 0 R
+>>
+endobj
+37 0 obj
+null
+endobj
+38 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+39 0 obj
+<<
+/Length 952
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+0 .6 .2 RG
+6 w
+n 3 3 589 836 re S
+0 0 0 rg
+BT /F2 15 Tf 18 TL ET
+BT 1 0 0 1 24 806 Tm (Polices absentes du fichier) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+.9 0 .6 rg
+ 
+BT /M0 22 Tf 150 720 Td <002F00440003004F004800460057005800550048000F0003004F07E500AB005700AB000F0003005800510003011500580049> Tj ET
+BT /M1 22 Tf 150 646 Td <0024000300540058004C0048005700030055004800440047004C0051004A000300530044004A0048> Tj ET
+BT /M2 22 Tf 150 572 Td <002A005500B800A10048000F0003009E004500580051004A000F000300560046004B00B80051> Tj ET
+BT /M3 22 Tf 150 498 Td <03D303E903F603E10400000303F203F303F103E103EE03E903F703E1000303E503EC0400000303F803F303E603EE03E90400> Tj ET
+BT /M4 22 Tf 150 424 Td <03CE03EF03ED03E603F1000303F003EF03EC03E903F203E1> Tj ET
+BT /M5 22 Tf 150 350 Td <003D0044013E00B5010400C90003004A00DB011D004F00C70003004D0044013C0106> Tj ET
+BT /M6 22 Tf 150 276 Td <148E14D114A714E814D914870003054F14A814D1147D> Tj ET
+
+Q
+
+endstream
+endobj
+40 0 obj
+<<
+/Length 488
+>>
+stream
+q
+0.0 0.0 595 842 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+BT
+/F1-0 7 Tf
+8.4 TL
+ET
+BT
+1 0 0 1 150 759 Tm
+(Fran\347ais\054 Arial) Tj
+T*
+ET
+BT
+1 0 0 1 150 685 Tm
+(Anglais\054 Arial\054Bold) Tj
+T*
+ET
+BT
+1 0 0 1 150 611 Tm
+(Allemand\054 TimesNewRoman) Tj
+T*
+ET
+BT
+1 0 0 1 150 537 Tm
+(Russe\054 Arial) Tj
+T*
+ET
+BT
+1 0 0 1 150 463 Tm
+(Russe gras\054 TimesNewRoman\054Bold) Tj
+T*
+ET
+BT
+1 0 0 1 150 389 Tm
+(Polonais\054 Calibri) Tj
+T*
+ET
+BT
+1 0 0 1 150 315 Tm
+(Arabe\054 Arial) Tj
+T*
+ET
+Q
+
+endstream
+endobj
+41 0 obj
+[ 39 0 R 40 0 R ]
+endobj
+xref
+0 42
+0000000000 65535 f 
+0000000015 00000 n 
+0000000083 00000 n 
+0000000142 00000 n 
+0000000332 00000 n 
+0000000352 00000 n 
+0000000483 00000 n 
+0000000590 00000 n 
+0000000702 00000 n 
+0000000991 00000 n 
+0000001161 00000 n 
+0000001362 00000 n 
+0000001812 00000 n 
+0000001947 00000 n 
+0000002124 00000 n 
+0000002331 00000 n 
+0000002753 00000 n 
+0000002893 00000 n 
+0000003072 00000 n 
+0000003282 00000 n 
+0000003732 00000 n 
+0000003875 00000 n 
+0000004046 00000 n 
+0000004248 00000 n 
+0000004698 00000 n 
+0000004833 00000 n 
+0000005018 00000 n 
+0000005233 00000 n 
+0000005627 00000 n 
+0000005775 00000 n 
+0000005948 00000 n 
+0000006152 00000 n 
+0000006602 00000 n 
+0000006739 00000 n 
+0000006910 00000 n 
+0000007112 00000 n 
+0000007492 00000 n 
+0000007627 00000 n 
+0000007648 00000 n 
+0000007756 00000 n 
+0000008760 00000 n 
+0000009300 00000 n 
+trailer
+<<
+/Size 42
+/Root 1 0 R
+/Info 8 0 R
+/ID [ <1c178198fbdfa51b25995d89d4102043> <1c178198fbdfa51b25995d89d4102043> ]
+>>
+startxref
+9334
+%%EOF

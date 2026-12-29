@@ -1,4 +1,4 @@
-"""Extra form and annotation cases of the final PDFium audit. Usage, with PyMuPDF installed: make_final_pdfs.py
+"""Extra form and annotation cases of the final PDFium audit. Usage, with PyMuPDF installed: make_final_pdfs.py <latin.ttf> <arabic.ttf>
 
 Same code of colours as make_audit_pdfs.py: a saved appearance is magenta and never shows the value.
 """
@@ -10,7 +10,7 @@ import sys
 import pymupdf
 from PIL import Image
 from pypdf import PdfReader
-from pypdf.generic import ArrayObject, BooleanObject, DictionaryObject, NameObject, NumberObject, TextStringObject
+from pypdf.generic import ArrayObject, BooleanObject, DictionaryObject, NameObject, NumberObject, StreamObject, TextStringObject
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from make_audit_pdfs import LEFT, ROW, STEP, TOP, attach, base, case, numbers, picture, place  # noqa: E402
@@ -137,6 +137,49 @@ def marks(cases):
     save(writer, 'final-annotations', [f'{i + 1}. {item[0]}' for i, item in enumerate(items)])
 
 
+def missing_fonts():
+    """Text whose font is only named. Its characters are given apart (ToUnicode), as Word or Excel do."""
+    from fontTools.ttLib import TTFont
+    writer = base('Polices absentes du fichier', [], [], set())
+    page = writer.pages[0]
+    table = page['/Resources']['/Font']
+    lines = [
+        ('Français', 'Arial', 'La lecture, l’été, un œuf'), ('Anglais', 'Arial,Bold', 'A quiet reading page'),
+        ('Allemand', 'TimesNewRoman', 'Größe, Übung, schön'), ('Russe', 'Arial', 'Тихая страница для чтения'),
+        ('Russe gras', 'TimesNewRoman,Bold', 'Номер полиса'), ('Polonais', 'Calibri', 'Zażółć gęślą jaźń'),
+        ('Arabe', 'Arial', 'ﺔﻗﺭﻮﻟﺍ ءﺮﻗﺃ'),
+    ]
+    source = TTFont(sys.argv[1])
+    arabic = TTFont(sys.argv[2])
+    drawing = []
+    for row, (label, font, text) in enumerate(lines):
+        glyphs = (arabic if label == 'Arabe' else source).getBestCmap()
+        order = (arabic if label == 'Arabe' else source).getReverseGlyphMap()
+        codes = [order[glyphs[ord(letter)]] for letter in text]
+        pairs = '\n'.join(f'<{code:04X}> <{ord(letter):04X}>' for code, letter in sorted(set(zip(codes, text))))
+        unicode = StreamObject()
+        unicode._data = ('/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def\n'
+                         '1 begincodespacerange <0000> <FFFF> endcodespacerange\n'
+                         f'{len(set(codes))} beginbfchar\n{pairs}\nendbfchar endcmap end end').encode()
+        bold = 'Bold' in font
+        descriptor = writer._add_object(names(
+            ('/Type', N('/FontDescriptor')), ('/FontName', N(f'/{font}')), ('/Flags', NumberObject(32)),
+            ('/FontBBox', numbers(-600, -300, 2000, 1000)), ('/ItalicAngle', NumberObject(0)), ('/Ascent', NumberObject(900)),
+            ('/Descent', NumberObject(-200)), ('/CapHeight', NumberObject(700)), ('/StemV', NumberObject(120 if bold else 80))))
+        child = writer._add_object(names(
+            ('/Type', N('/Font')), ('/Subtype', N('/CIDFontType2')), ('/BaseFont', N(f'/{font}')), ('/CIDToGIDMap', N('/Identity')),
+            ('/CIDSystemInfo', names(('/Registry', S('Adobe')), ('/Ordering', S('Identity')), ('/Supplement', NumberObject(0)))),
+            ('/DW', NumberObject(560)), ('/FontDescriptor', descriptor)))
+        table[N(f'/M{row}')] = writer._add_object(names(
+            ('/Type', N('/Font')), ('/Subtype', N('/Type0')), ('/BaseFont', N(f'/{font}')), ('/Encoding', N('/Identity-H')),
+            ('/DescendantFonts', ArrayObject([child])), ('/ToUnicode', writer._add_object(unicode))))
+        drawing.append(f'BT /M{row} 22 Tf 150 {TOP - row * ROW} Td <{"".join(f"{code:04X}" for code in codes)}> Tj ET')
+    stream = StreamObject()
+    stream._data = '\n'.join(drawing).encode()
+    page[N('/Contents')] = ArrayObject([page.raw_get('/Contents'), writer._add_object(stream)])
+    save(writer, 'final-polices', [f'{label}, {font}' for label, font, _ in lines])
+
+
 def save(writer, name, labels):
     """Writes the labels above the boxes, in the page itself."""
     from io import BytesIO
@@ -164,6 +207,7 @@ if __name__ == '__main__':
     found: list[dict] = []
     forms(found)
     marks(found)
+    missing_fonts()
     (HERE / 'src/final').mkdir(exist_ok=True)
     (HERE / 'src/final/cases.json').write_text(json.dumps(found, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(len(found), 'cases')

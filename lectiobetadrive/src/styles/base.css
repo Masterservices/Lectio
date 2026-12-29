@@ -539,6 +539,11 @@ svg {
   pointer-events: none;
 }
 
+.toasts.high {
+  top: 124px;
+  bottom: auto;
+}
+
 .toast {
   display: flex;
   align-items: center;

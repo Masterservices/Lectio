@@ -7,6 +7,11 @@ import { i18n, useI18n } from '@/i18n';
 import { Sheet } from '@/ui/Sheet';
 import { toast } from '@/ui/toast';
 
+/** The first words of a passage. */
+function opening(text: string, length: number): string {
+  return text.length <= length ? text : `${text.slice(0, text.lastIndexOf(' ', length))}…`;
+}
+
 /** Marks the start of the current sentence. */
 export function addBookmark(engine: ReadingEngine, book: BookMeta) {
   const { model } = engine;
@@ -14,7 +19,7 @@ export function addBookmark(engine: ReadingEngine, book: BookMeta) {
   const position = positionOf(model, start);
   const known = book.bookmarks.some((mark) => mark.position.block === position.block && mark.position.offset === position.offset);
   if (!known) {
-    const text = model.blocks[position.block]!.text.slice(position.offset, position.offset + 110).replace(/\s+/g, ' ');
+    const text = opening(model.blocks[position.block]!.text.slice(position.offset).replace(/\s+/g, ' '), 110);
     updateBook(book.id, {
       bookmarks: [...book.bookmarks, { position, page: pageOf(model, start), text, at: Date.now() }].sort(
         (a, b) => a.position.block - b.position.block || a.position.offset - b.position.offset,

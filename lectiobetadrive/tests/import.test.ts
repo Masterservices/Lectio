@@ -1,4 +1,4 @@
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, test } from 'vitest';
 
 import { openArchive } from '@/import/archive';
@@ -138,6 +138,14 @@ describe('text files', () => {
     ]);
   });
 
+  test('Markdown: the header of the file gives the title, not the text', () => {
+    const book = parseMarkdown('---\ntitle: "Le Carnet bleu"\nauthor: Anne Exemple\ntags:\n  - mer\n---\n\n# Un\n\nDu texte.\n', 'fichier');
+    expect(book).toMatchObject({ title: 'Le Carnet bleu', author: 'Anne Exemple' });
+    expect(book.blocks.map((block) => block.text)).toEqual(['Un', 'Du texte.']);
+    // A rule between two paragraphs is not a header.
+    expect(parseMarkdown('---\n\nTexte : un.\n\n---\n\nDeux.', 'x').blocks.map((block) => block.text)).toEqual(['Texte : un.', 'Deux.']);
+  });
+
   test('refuses an empty file and names books after their file', () => {
     expect(() => parsePlainText('  \n ', 'x')).toThrow(ImportError);
     expect(titleFromFileName('Mon_livre_préféré (1).pdf')).toBe('Mon livre préféré');
@@ -169,6 +177,14 @@ describe('electronic books', () => {
       { title: 'Premier', level: 1, block: 0 }, { title: 'Second', level: 1, block: 2 }, { title: 'Section', level: 2, block: 4 },
     ]);
     expect(book.report.noteCalls).toBe(1);
+  });
+
+  test('EPUB: the page of contents fills the contents panel, it is not read as a chapter', async () => {
+    const files = unzipSync(epub());
+    const opf = strFromU8(files['OEBPS/book.opf']!).replace('<spine>', '<spine><itemref idref="nav"/>');
+    const book = await parseEpub(epub({ 'OEBPS/book.opf': opf }), 'x', context);
+    expect(book.blocks[0]!.text).toBe('Chapitre 1');
+    expect(book.toc.map((entry) => entry.title)).toEqual(['Premier', 'Second', 'Section']);
   });
 
   test('EPUB: says when a shop has locked the book', async () => {

@@ -11,6 +11,11 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       '@typescript-eslint/no-non-null-assertion': 'off',
+      // Safari 15 cannot read a file that contains one.
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Literal[regex.pattern=/\\(\\?<[=!]/]', message: 'Lookbehind breaks older browsers.' },
+      ],
     },
   },
   {

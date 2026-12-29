@@ -19,7 +19,7 @@ export function PasswordForm({ wrong, onAnswer }: { wrong: boolean; onAnswer: (p
       <input
         type="password"
         className="field"
-        autoFocus
+        data-focus
         autoComplete="off"
         aria-label={t('password')}
         aria-invalid={wrong}

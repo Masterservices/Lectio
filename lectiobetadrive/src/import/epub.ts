@@ -37,10 +37,13 @@ export async function parseEpub(
   const builder = new BookBuilder();
   const report = emptyReport();
   const anchors = new Map<string, number>();
+  const contents = tableOfContents(archive, manifest, opf);
   for (const [index, chapter] of chapters.entries()) {
     if (context.signal.aborted) throw new ImportError('cancelled');
+    // The page of contents of the file is the contents panel of Lectio: no need to read it aloud.
+    const isContents = contents.length > 1 && /\bnav\b/.test(chapter.properties);
     const source = archive.text(chapter.path);
-    if (source !== undefined) {
+    if (source !== undefined && !isContents) {
       const start = builder.blocks.length;
       const body = first(parseHtml(source), 'body');
       if (body) {
@@ -54,7 +57,7 @@ export async function parseEpub(
 
   const { pages, blocks, toc } = builder.content();
   if (blocks.length === 0) throw new ImportError(report.figures > 0 ? 'scanned' : 'empty');
-  const listed = tableOfContents(archive, manifest, opf).flatMap(({ href, ...entry }): TocEntry[] => {
+  const listed = contents.flatMap(({ href, ...entry }): TocEntry[] => {
     const block = anchors.get(href) ?? anchors.get(href.split('#')[0]!);
     return block === undefined ? [] : [{ ...entry, block }];
   });

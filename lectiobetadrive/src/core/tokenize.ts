@@ -43,7 +43,8 @@ interface Span {
 export function splitWords(text: string): Span[] {
   const spans: Span[] = [];
   let pending: number | null = null;
-  const pattern = /\S+/gu;
+  // "14 832" is one number, whatever the space inside.
+  const pattern = /[^\p{L}\p{N}\s]*\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?!\p{Nd})\S*|\S+/gu;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
     const start = match.index;
     const end = start + match[0].length;
@@ -77,13 +78,15 @@ function startsLine(text: string, index: number): boolean {
 
 /** "mot—mot" is two words; so are the parts of a very long compound or address. */
 function splitLongToken(token: string, offset: number): Span[] {
-  const pattern = token.length > 24 ? /(?<=[\p{L}\p{N}][—–/_-])(?=[\p{L}\p{N}])/u : /(?<=\p{L}[—–])(?=\p{L})/u;
+  const joint = token.length > 24 ? /[\p{L}\p{N}][—–/_-](?=[\p{L}\p{N}])/gu : /\p{L}[—–](?=\p{L})/gu;
   const spans: Span[] = [];
   let start = offset;
-  for (const part of token.split(pattern)) {
-    spans.push({ start, end: start + part.length });
-    start += part.length;
+  for (const match of token.matchAll(joint)) {
+    const end = offset + match.index + match[0].length;
+    spans.push({ start, end });
+    start = end;
   }
+  spans.push({ start, end: offset + token.length });
   return spans;
 }
 
@@ -110,8 +113,16 @@ function endsSentence(word: string, next: string | undefined): boolean {
   return first === undefined || first === first.toUpperCase() || first !== first.toLowerCase();
 }
 
+/** Spaces where a line must not break: before ";" or "%", inside « », between groups of digits. */
+export function tieSpaces(text: string): string {
+  return text
+    .replace(/ (?=[;:!?%»](?:[\s.,;:!?)\]…»”"]|$))/g, '\u00A0')
+    .replace(/(^|[\s(—–-])« /g, '$1«\u00A0')
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0');
+}
+
 export function buildModel(
-  blocks: Block[],
+  original: Block[],
   language: TextLanguage,
   direction: Direction,
   options: { furniture?: boolean } = {},
@@ -122,7 +133,9 @@ export function buildModel(
   const end: number[] = [];
   const sentence: number[] = [];
   const sentenceStart: number[] = [];
-  const blockStart = new Uint32Array(blocks.length + 1);
+  const blockStart = new Uint32Array(original.length + 1);
+  // One space for another: the places in the text stay the same.
+  const blocks = original.map((entry) => (isWholeBlock(entry) ? entry : { ...entry, text: tieSpaces(entry.text) }));
 
   blocks.forEach((source, index) => {
     blockStart[index] = words.length;

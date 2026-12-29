@@ -24,6 +24,8 @@ export function Sheet({ title, onClose, children, foot, wide, className = '', ic
   useEffect(() => {
     const element = dialog.current!;
     if (!element.open) element.showModal();
+    // The browser moves to the first button: a panel made for writing starts in its field.
+    element.querySelector<HTMLElement>('[data-focus]')?.focus();
     return () => element.close();
   }, []);
 

@@ -1,3 +1,4 @@
+import { useScreen } from '@/app/navigation';
 import { createStore, useStore } from '@/app/store';
 
 interface Message {
@@ -21,8 +22,10 @@ export function toast(text: string, action?: Message['action']) {
 
 export function Toasts() {
   const list = useStore(messages, (state) => state.list);
+  // The reader keeps its controls at the bottom: the messages go above the text.
+  const reading = useScreen() === 'read';
   return (
-    <div className="toasts" role="status" aria-live="polite">
+    <div className={reading ? 'toasts high' : 'toasts'} role="status" aria-live="polite">
       {list.map(({ id, text, action }) => (
         <div key={id} className="toast">
           <span>{text}</span>

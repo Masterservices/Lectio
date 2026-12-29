@@ -15,6 +15,8 @@ const steps = (model: TextModel, units: Units) =>
   Array.from({ length: units.start.length - 1 }, (_, i) =>
     model.words.slice(units.start[i], units.start[i + 1]).join(' '),
   );
+/** Spaces that keep a sign with its word read like any other. */
+const plain = (text: string) => text.replace(/\u00A0/g, ' ');
 const sentences = (model: TextModel) =>
   Array.from({ length: model.sentenceStart.length - 1 }, (_, i) =>
     model.words.slice(model.sentenceStart[i], model.sentenceStart[i + 1]).join(' '),
@@ -23,7 +25,7 @@ const sentences = (model: TextModel) =>
 describe('words', () => {
   test('punctuation stays with its word, with French spaces', () => {
     const model = modelOf(['Il dit : « Viens ! » puis il partit…']);
-    expect(model.words).toEqual(['Il', 'dit :', '« Viens ! »', 'puis', 'il', 'partit…']);
+    expect(model.words.map(plain)).toEqual(['Il', 'dit :', '« Viens ! »', 'puis', 'il', 'partit…']);
   });
 
   test('a dialogue dash belongs to the line it opens, an inner dash to the word before', () => {
@@ -46,7 +48,7 @@ describe('words', () => {
       const model = buildModel(blocks, language, language === 'ar' ? 'rtl' : 'ltr');
       model.words.forEach((word, i) => {
         const source = blocks[model.block[i]!]!.text;
-        expect(source.slice(model.start[i], model.end[i])).toBe(word);
+        expect(plain(source.slice(model.start[i], model.end[i]))).toBe(plain(word));
       });
       const letters = (text: string) => text.replace(/\s+/g, '');
       expect(letters(model.words.join(''))).toBe(letters(blocks.map((b) => b.text).join('')));
@@ -63,7 +65,7 @@ describe('sentences', () => {
   });
 
   test('a reply followed by "dit-il" is one sentence', () => {
-    expect(sentences(modelOf(['« Viens ! » dit-il. Elle vint.']))).toEqual([
+    expect(sentences(modelOf(['« Viens ! » dit-il. Elle vint.'])).map(plain)).toEqual([
       '« Viens ! » dit-il.',
       'Elle vint.',
     ]);
@@ -141,6 +143,26 @@ describe('groups', () => {
     const table = 'Nom | Âge\nAnna | 31';
     const model = modelOf(['Avant.', { kind: 'table', text: table }, 'Après.']);
     expect(steps(model, wordUnits(model, true))).toEqual(['Avant.', table, 'Après.']);
+  });
+});
+
+describe('spaces', () => {
+  test('a line never starts with ";" or cuts a number, and places do not move', () => {
+    const text = 'Il dit : « Oui ; 14 832 fois, soit 36,6 % » en 1987. Et 312 autres ?';
+    const model = modelOf([text]);
+    const shown = model.blocks[0]!.text;
+    expect(shown).toBe('Il dit\u00A0: «\u00A0Oui\u00A0; 14\u00A0832 fois, soit 36,6\u00A0%\u00A0» en 1987. Et 312 autres\u00A0?');
+    expect(shown).toHaveLength(text.length);
+    expect(model.words).toContain('14\u00A0832');
+    expect(model.words).toContain('312');
+  });
+
+  test('German quotes keep their free spaces', () => {
+    expect(modelOf(['Er sagte »ja« und ging.'], 'de').blocks[0]!.text).toBe('Er sagte »ja« und ging.');
+  });
+
+  test('a compound is read part by part, a hyphenated word whole', () => {
+    expect(modelOf(['une pause—puis rien, peut-être']).words).toEqual(['une', 'pause—', 'puis', 'rien,', 'peut-être']);
   });
 });
 

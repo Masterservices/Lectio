@@ -81,7 +81,8 @@
   color: var(--ink);
 }
 
-.desktop {
+.desktop,
+.short {
   display: none;
 }
 
@@ -203,7 +204,7 @@
   flex: 1;
 }
 
-/* The sentences around the word, during a pause. */
+/* The sentences around the word, during a pause. Each box is the free space on its side. */
 .around {
   position: absolute;
   inset-inline: 20px;
@@ -215,10 +216,25 @@
   color: var(--ink-2);
   font: 400 17px/1.45 var(--serif);
   text-align: center;
+  pointer-events: none;
   animation: appear 0.3s ease-out;
 }
 
+.around button {
+  display: block;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  pointer-events: auto;
+}
+
+/* Still there, to be measured again when the space grows. */
+.around button.no-room {
+  visibility: hidden;
+}
+
 .around small {
+  display: block;
   color: var(--ink-3);
   font: 500 13px/1.6 var(--ui);
 }
@@ -232,13 +248,14 @@
 }
 
 .around.before {
+  top: 48px;
   bottom: calc(50% + var(--word-size) * 0.9);
-  max-height: calc(50% - var(--word-size) * 0.9 - 48px);
+  justify-content: flex-end;
 }
 
 .around.after {
   top: calc(50% + var(--word-size) * var(--under, 1.36));
-  max-height: calc(50% - var(--word-size) * var(--under, 1.36));
+  bottom: 0;
 }
 
 /* Arabic letters go lower, and so does the point under them. */
@@ -254,7 +271,7 @@
 
 .step-float {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   bottom: 6px;
   left: 50%;
   width: min(420px, calc(100% - 24px));
@@ -332,7 +349,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 30px;
+  gap: 8px 22px;
   margin-block: 6px;
 }
 
@@ -364,9 +381,11 @@
   transition: opacity 0.35s;
 }
 
+/* Free to shrink again: the drawing keeps the width of the last measure. */
 .timeline-track {
   position: relative;
   flex: 1;
+  min-width: 0;
   height: 40px;
   cursor: pointer;
   touch-action: none;
@@ -572,8 +591,8 @@
   .reader.mode-rsvp .stage-chip.resting {
     display: none;
   }
-  .around.before {
-    max-height: calc(50% - var(--word-size) * 0.9 - 8px);
+  .reader.mode-rsvp .stage-chip.resting ~ .around.before {
+    top: 8px;
   }
 }
 
@@ -682,12 +701,17 @@ mark {
   }
 }
 
+/* A phone on its side: the header takes over from the bar at the bottom. */
 @media (max-height: 560px) and (max-width: 1099px) {
   .context,
   .reader-tabs,
   .stage-chip,
+  .step-float,
   .around {
     display: none;
+  }
+  .reader-tools .short {
+    display: grid;
   }
   .reader .transport {
     flex-direction: row;
@@ -697,6 +721,23 @@ mark {
   .stage {
     --word-size: calc(min(14.5vw, 17vh) * var(--scale));
     --river-size: calc(min(9vw, 11vh) * var(--scale));
+  }
+}
+
+/* A small window of a phone that shares its screen. */
+@media (max-height: 560px) and (max-width: 560px) {
+  .reader .transport {
+    gap: 10px;
+  }
+  .reader .transport-main {
+    gap: 8px;
+  }
+  .reader .transport-step {
+    min-width: 48px;
+  }
+  .reader .speed-stepper .icon-button,
+  .reader-tools .wide-only {
+    display: none;
   }
 }
 
@@ -1086,6 +1127,43 @@ kbd {
   .reader-status > p {
     margin-inline-start: auto;
     color: var(--ink-3);
+  }
+}
+
+/* The usual window of a laptop. */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .reader-main {
+    padding-top: 8px;
+  }
+  .stage-chip {
+    top: 5px;
+  }
+  .around.before {
+    top: 40px;
+  }
+  .stage {
+    --word-size: calc(min(clamp(60px, 6.4vw, 104px), 11vh) * var(--scale));
+    --river-size: calc(min(clamp(36px, 3.6vw, 58px), 6.4vh) * var(--scale));
+  }
+  .reader-foot {
+    gap: 4px;
+    padding-bottom: 12px;
+  }
+  .transport-play {
+    width: 62px;
+    height: 62px;
+  }
+  .context {
+    padding-bottom: 12px;
+  }
+  .context-text {
+    max-height: calc(2 * 1.62em);
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 620px) {
+  .reader .reader-status {
+    display: none;
   }
 }
 

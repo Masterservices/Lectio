@@ -131,7 +131,7 @@ function PasteSheet() {
       <textarea
         className="field paste-field"
         dir="auto"
-        autoFocus
+        data-focus
         value={text}
         placeholder={t('pasteHint')}
         aria-label={t('pasteText')}

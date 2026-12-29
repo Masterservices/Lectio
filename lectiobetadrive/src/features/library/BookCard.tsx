@@ -161,7 +161,7 @@ function Rename({ book, onClose }: { book: BookMeta; onClose: () => void }) {
         <input
           className="field"
           dir="auto"
-          autoFocus
+          data-focus
           value={title}
           maxLength={200}
           aria-label={t('bookTitle')}

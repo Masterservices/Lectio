@@ -382,7 +382,7 @@ function markFurniture(lines: Line[], pages: PdfPage[], body: number) {
     for (const line of list) line.furniture = true;
   }
   // "8 | Chapter 4" changes with every chapter, but starts or ends with the number of its page.
-  const outer = (line: Line) => [/^\d+(?=\s)/, /(?<=\s)\d+$/, /^\d+$/].flatMap((p) => p.exec(line.text)?.[0] ?? []).map(Number);
+  const outer = (line: Line) => [/^(\d+)(?=\s)/, /\s(\d+)$/, /^(\d+)$/].flatMap((p) => p.exec(line.text)?.[1] ?? []).map(Number);
   const shifts = new Map<number, number>();
   for (const { line } of edges) {
     for (const number of new Set(outer(line))) shifts.set(number - line.page, (shifts.get(number - line.page) ?? 0) + 1);

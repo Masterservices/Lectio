@@ -197,21 +197,27 @@ function Reading({ open }: { open: OpenBook }) {
         </h1>
         <PageStepper engine={engine} pages={book.pages} />
         <span className="reader-tools">
-          <IconButton label={t('search')} onClick={() => show('search')} className="desktop">
+          <IconButton label={t('contents')} onClick={() => show('contents')} className="short">
+            <List size={22} />
+          </IconButton>
+          <IconButton label={t('search')} onClick={() => show('search')} className="desktop short">
             <Search size={22} />
           </IconButton>
           <IconButton label={t('addBookmark')} onClick={() => addBookmark(engine, book)}>
             <BookmarkPlus size={22} />
           </IconButton>
           {fullscreen.available && (
-            <IconButton label={t(fullscreen.on ? 'leaveFullscreen' : 'fullscreen')} onClick={fullscreen.toggle}>
+            <IconButton label={t(fullscreen.on ? 'leaveFullscreen' : 'fullscreen')} onClick={fullscreen.toggle} className="wide-only">
               {fullscreen.on ? <Minimize size={22} /> : <Maximize size={22} />}
             </IconButton>
           )}
           <IconButton label={t('statistics')} onClick={() => show('stats')} className="desktop">
             <ChartNoAxesColumn size={22} />
           </IconButton>
-          <IconButton label={t('more')} onClick={() => show('more')} className="desktop">
+          <IconButton label={t('tune')} onClick={() => show('settings')} className="short">
+            <SlidersHorizontal size={22} />
+          </IconButton>
+          <IconButton label={t('more')} onClick={() => show('more')} className="desktop short">
             <EllipsisVertical size={22} />
           </IconButton>
         </span>
@@ -262,7 +268,7 @@ function Reading({ open }: { open: OpenBook }) {
         <div className="reader-foot">
           <Timeline engine={engine} book={book} />
           <Transport engine={engine} controls={controls} onSpeed={() => show('speed')} />
-          {p.mode === 'rsvp' && halt !== 'whole' && <ContextCard engine={engine} />}
+          {p.mode === 'rsvp' && halt === null && <ContextCard engine={engine} />}
         </div>
       </main>
 

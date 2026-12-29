@@ -21,7 +21,7 @@ export function SearchSheet({ engine, onClose }: { engine: ReadingEngine; onClos
         <Search size={20} aria-hidden="true" />
         <input
           type="search"
-          autoFocus
+          data-focus
           value={query}
           placeholder={t('searchBook')}
           aria-label={t('searchBook')}

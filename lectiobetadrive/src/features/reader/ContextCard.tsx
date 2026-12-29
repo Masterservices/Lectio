@@ -1,9 +1,10 @@
 import { ChevronDown, Lightbulb } from 'lucide-react';
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { prefs, usePref, type Step } from '@/app/prefs';
 import type { ReadingEngine } from '@/core/engine';
 import { isWholeBlock, type TextModel } from '@/core/tokenize';
+import type { Direction } from '@/core/types';
 import { useI18n } from '@/i18n';
 import { Segments } from '@/ui/controls';
 
@@ -45,12 +46,20 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
   const mark = useRef<HTMLElement>(null);
 
   // Long passages scroll by whole lines, to keep the current one in the second line of the card.
-  useLayoutEffect(() => {
+  const align = useCallback(() => {
     const [outer, inner] = [text.current, mark.current];
     if (!outer || !inner) return;
     const line = parseFloat(getComputedStyle(outer).lineHeight) || 28;
     outer.scrollTop = Math.max(Math.round(inner.offsetTop / line) - 1, 0) * line;
-  }, [unit, open, step]);
+  }, []);
+  useLayoutEffect(align, [align, unit, open, step]);
+  // The lines change when the phone turns.
+  useEffect(() => {
+    if (!text.current) return;
+    const observer = new ResizeObserver(align);
+    observer.observe(text.current);
+    return () => observer.disconnect();
+  }, [align, open]);
 
   const from = engine.units.start[unit] ?? 0;
   const to = engine.units.start[unit + 1] ?? model.words.length;
@@ -112,27 +121,46 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
 
 /** During a pause, the sentences before and after unfold above and below the word. */
 export function Around({ engine }: { engine: ReadingEngine }) {
-  const { t } = useI18n();
   const { model } = engine;
   const sentence = useEngine(engine, (e) => e.sentence);
-  const previous = sentence > 0 ? sentenceText(model, sentence - 1) : '';
-  const next = sentenceText(model, sentence + 1);
-  const jump = (target: number) => engine.seek(model.sentenceStart[target]!, performance.now());
+  const show = (side: 'before' | 'after', target: number) => {
+    const text = target < 0 ? '' : sentenceText(model, target);
+    const jump = () => engine.seek(model.sentenceStart[target]!, performance.now());
+    return text && <Neighbour side={side} text={text} dir={model.direction} onClick={jump} />;
+  };
   return (
     <>
-      {previous && (
-        <button type="button" className="around before" onClick={() => jump(sentence - 1)}>
-          <small>{t('previousSentence')}</small>
-          <span dir={model.direction}>{previous}</span>
-        </button>
-      )}
-      {next && (
-        <button type="button" className="around after" onClick={() => jump(sentence + 1)}>
-          <small>{t('nextSentence')}</small>
-          <span dir={model.direction}>{next}</span>
-        </button>
-      )}
+      {show('before', sentence - 1)}
+      {show('after', sentence + 1)}
     </>
+  );
+}
+
+/** Shows as many whole lines as the free space allows, two at most. */
+function Neighbour({ side, text, dir, onClick }: { side: 'before' | 'after'; text: string; dir: Direction; onClick: () => void }) {
+  const { t } = useI18n();
+  const space = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState(2);
+  useLayoutEffect(() => {
+    const [box, label, sentence] = [space.current!, space.current!.querySelector('small')!, space.current!.querySelector('span')!];
+    const measure = () => {
+      const free = box.clientHeight - label.offsetHeight;
+      setLines(Math.min(Math.max(Math.floor(free / parseFloat(getComputedStyle(sentence).lineHeight)), 0), 2));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={space} className={`around ${side}`}>
+      <button type="button" onClick={onClick} className={lines === 0 ? 'no-room' : ''}>
+        <small>{t(side === 'before' ? 'previousSentence' : 'nextSentence')}</small>
+        <span dir={dir} style={{ WebkitLineClamp: Math.max(lines, 1) }}>
+          {text}
+        </span>
+      </button>
+    </div>
   );
 }
 

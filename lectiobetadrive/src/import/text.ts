@@ -74,7 +74,8 @@ export function percentile(values: number[], share: number): number {
 }
 
 /** The parts of Markdown that matter for reading. */
-export function parseMarkdown(source: string, title: string): ParsedBook {
+export function parseMarkdown(text: string, title: string): ParsedBook {
+  const { source, header } = splitHeader(text.replace(/\r\n?/g, '\n'));
   const builder = new BookBuilder();
   let paragraph: string[] = [];
   let code: string[] | null = null;
@@ -85,14 +86,14 @@ export function parseMarkdown(source: string, title: string): ParsedBook {
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/(\*\*|__)(?=\S)(.+?)\1/g, '$2')
-      .replace(/(?<![\p{L}\p{N}])([*_])(?=\S)(.+?)\1(?![\p{L}\p{N}])/gu, '$2');
+      .replace(/(^|[^\p{L}\p{N}])([*_])(?=\S)(.+?)\2(?![\p{L}\p{N}])/gu, '$1$3');
   const flush = () => {
     if (paragraph.length > 0) builder.add('text', inline(paragraph.join(' ')));
     if (table.length > 0) builder.add('table', table.join('\n'));
     paragraph = [];
     table = [];
   };
-  for (const line of source.replace(/\r\n?/g, '\n').split('\n')) {
+  for (const line of source.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) {
       if (code) {
         builder.add('code', code.join('\n'));
@@ -134,12 +135,26 @@ export function parseMarkdown(source: string, title: string): ParsedBook {
   const first = content.toc[0];
   return {
     ...content,
-    title: first && first.level === 1 && first.block === 0 ? first.title : title,
+    title: header.get('title') ?? (first && first.level === 1 && first.block === 0 ? first.title : title),
+    author: header.get('author'),
     format: 'md',
     pages,
     realPages: false,
     report: emptyReport(),
   };
+}
+
+/** The lines "title: …" between two "---" describe the file: they are not part of the text. */
+function splitHeader(source: string): { source: string; header: Map<string, string> } {
+  const header = new Map<string, string>();
+  const found = /^\uFEFF?---[ \t]*\n((?:[\w-]+:.*\n|[ \t]+.*\n|- .*\n)+)(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(source);
+  if (!found) return { source, header };
+  for (const line of found[1]!.split('\n')) {
+    const [, name, value] = /^([\w-]+):\s*(.+?)\s*$/.exec(line) ?? [];
+    const text = normalizeText((value ?? '').replace(/^(["'])(.*)\1$/, '$2'));
+    if (name && text) header.set(name.toLowerCase(), text);
+  }
+  return { source: source.slice(found[0].length), header };
 }
 
 /** "Mon_livre (1).pdf" becomes "Mon livre". */

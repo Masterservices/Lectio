@@ -229,8 +229,8 @@ def audit(out: pathlib.Path) -> None:
     adb('shell', 'am', 'force-stop', APP)
 
 
-def compare(link: str) -> None:
-    adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://comparer?{link}' {APP}")
+def compare(link: str, screen_name: str = 'comparer') -> None:
+    adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://{screen_name}?{link}' {APP}")
 
 
 def leave_comparison(step: str) -> None:
@@ -270,16 +270,58 @@ def pdfium(steps: list[str], out: pathlib.Path) -> None:
         if done:
             leave_comparison(step)
         adb('shell', 'am', 'force-stop', APP)
-    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    compare('')
     check('results can be shared', tap('^Partager la comparaison$', 40) and wait_for('comparaison A, C, P'))
     adb('shell', 'input', 'keyevent', 'BACK')
     if steps == ['dessin', 'temps']:
         adb('shell', 'am', 'force-stop', APP)
-        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+        compare('')
         check('PDFium by hand', tap('^Formulaire$', 40) and wait_for('Formulaire. 1 pages'))
         check('closed by hand', tap('^Fermer$') and tap('^Ouvrir les tests précédents$', 40))
         check('earlier tests still there', wait_for('Labo PDF Lectio 0.2'))
     adb('shell', 'am', 'force-stop', APP)
+
+
+def final(steps: list[str], out: pathlib.Path) -> None:
+    """Final audit 0.3.1, one step per process."""
+    print('ABI', adb('shell', 'getprop', 'ro.product.cpu.abilist').strip(), '| memory page', adb('shell', 'getconf', 'PAGE_SIZE').strip())
+    compare('', 'final')
+    check('documents prepared', wait_line('prepared', 90))
+    leave_comparison('preparation')
+    for step in steps:
+        adb('logcat', '-c')
+        screen()
+        compare(step, 'final')
+        done = wait_line('done', 1200)
+        check(f'{step}: finished', done)
+        found = lines()
+        for line in found:
+            print(json.dumps(line, ensure_ascii=False), flush=True)
+        (out / f'{step}.json').write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding='utf-8')
+        crash = adb('logcat', '-d', '-b', 'crash', '-t', '200')
+        check(f'{step}: no crash of the lab', 'none' if APP not in crash else '')
+        for line in found:
+            if 'cycle' in line:
+                check(f'{step}: every page was shown', 'yes' if not line['cycle']['missed'] else '')
+                print('MISSED', line['cycle']['missed'], flush=True)
+        if step == 'details':
+            folder = f'/sdcard/Android/data/{APP}/files/audit'
+            for name in adb('shell', 'ls', folder).split():
+                if name.startswith('final-'):
+                    data = adb('exec-out', 'cat', f'{folder}/{name}', binary=True)
+                    (out / name).write_bytes(data)
+                    print('IMAGE', name, base64.b64encode(data).decode(), flush=True)
+        if done:
+            leave_comparison(step)
+        adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    check('results can be shared', tap('^Partager l’audit final$', 40) and wait_for('audit final A, C, P'))
+    adb('shell', 'input', 'keyevent', 'BACK')
+    adb('shell', 'am', 'force-stop', APP)
+    if steps[0] == 'details':
+        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+        check('comparison 0.3.0 still there', tap('^Ouvrir la comparaison 0.3.0$', 40) and wait_for('Comparaison PDFium 0.3'))
+        adb('shell', 'am', 'force-stop', APP)
 
 
 def main() -> None:
@@ -291,7 +333,9 @@ def main() -> None:
     # A smaller screen would make every engine look lighter than on a phone.
     assert '1080x2340' in size, 'The emulator does not have the expected screen'
     results = {}
-    if group.startswith('pdfium-'):
+    if group.startswith('final-'):
+        final(group.split('-')[1:], out)
+    elif group.startswith('pdfium-'):
         pdfium(group.split('-')[1:], out)
     elif group == 'audit':
         audit(out)

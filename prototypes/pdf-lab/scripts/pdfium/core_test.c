@@ -17,7 +17,7 @@ int main(int count, char** args) {
       }
       int pages = lab_page_count(pdf), failed = 0;
       for (int page = 0; page < pages && page < 40; page++)
-        for (int mode = 0; mode < 3; mode++) {
+        for (int mode = 0; mode < 5; mode++) {
           double w, h;
           if (!lab_page_size(pdf, page, &w, &h)) { failed++; continue; }
           int width = 480, height = (int)(width * h / w);
@@ -34,6 +34,12 @@ int main(int count, char** args) {
           }
           free(pixels);
         }
+      for (int page = 0; page < pages && page < 3; page++) {
+        LabField fields[50];
+        int found = lab_fields(pdf, args[i], page, fields, 50);
+        for (int f = 0; f < found; f++)
+          if (!round && fields[f].has_value && !fields[f].visible) printf("  hidden value: %s = %s\n", fields[f].name, fields[f].value);
+      }
       if (!round) printf("%s: %d pages, %d failed, form type %d\n", name, pages, failed, FPDF_GetFormType(pdf->document));
       lab_close(pdf);
     }

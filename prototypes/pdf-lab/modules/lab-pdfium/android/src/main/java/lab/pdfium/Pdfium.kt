@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import java.io.File
 import java.io.FileNotFoundException
+import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
 import lab.probe.LabException
@@ -20,6 +21,9 @@ object Pdfium {
   const val PRINT = 1
   /** What Android 12 and 14 ask of PDFium. Separates a missing option from a different version. */
   const val PLAIN = 2
+  /** One of the two requests alone, for the audit of version 0.3.1. */
+  const val ANNOTS_ONLY = 3
+  const val FIELDS_ONLY = 4
 
   /**
    * PDFium keeps the data of every page it has read until the document is closed: about 0.8 MB for
@@ -36,6 +40,10 @@ object Pdfium {
   private var path = ""
   private var handle = 0L
   private var drawn = 0
+
+  /** Every image made for the screen or a file, to check that none is kept. Emptied by [forget]. */
+  private val made = ArrayList<WeakReference<Bitmap>>()
+  private var total = 0
 
   fun run(task: () -> Unit) = executor.execute(task)
 
@@ -78,6 +86,7 @@ object Pdfium {
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     bitmap.eraseColor(Color.WHITE)
     drawn++
+    synchronized(made) { made.add(WeakReference(bitmap)); total++ }
     if (!nativeRender(pdf, index, bitmap, mode)) {
       bitmap.recycle()
       throw LabException("PAGE", "Page ${index + 1} non dessinée")
@@ -88,6 +97,48 @@ object Pdfium {
   /** Documents, form environments and pages still open in PDFium. */
   fun counters(): List<Int> = nativeCounters().toList()
 
+  /** Images made since the start, and those Android has not collected. Call after a collection. */
+  fun images(): Pair<Int, Int> = synchronized(made) {
+    made.removeAll { it.get() == null }
+    total to made.size
+  }
+
+  /** Opens apart from the document in use, draws the pages and closes. All the times are in ms. */
+  fun phases(source: String, pages: List<Int>, width: Int): Map<String, Any> = coded {
+    val opening = DoubleArray(3)
+    val pdf = nativeOpenTimed(source, opening)
+    if (pdf in -8L..-1L) throw LabException("INVALID", "PDFium, erreur ${-pdf}")
+    val drawing = pages.map { page ->
+      val ratio = nativeRatio(pdf, page - 1)
+      val bitmap = Bitmap.createBitmap(width, (width * ratio).toInt().coerceIn(1, 8192), Bitmap.Config.ARGB_8888)
+      val times = DoubleArray(4)
+      nativeRenderTimed(pdf, page - 1, bitmap, COMPLETE, times)
+      bitmap.recycle()
+      times.toList()
+    }
+    val start = System.nanoTime()
+    nativeClose(pdf)
+    mapOf("open" to opening.toList(), "pages" to drawing, "close" to (System.nanoTime() - start) / 1e6)
+  }
+
+  /** Fields whose value cannot be seen. Boxes of one group are judged together. */
+  fun hiddenValues(source: String, index: Int): List<String> = coded {
+    val fields = nativeFields(open(source), source, index).map { String(it, Charsets.UTF_8).split('\t') }
+    val ticked = fields.filter { it[3] == "1" }.map { it[8] }.toSet()
+    fields.filter { it[2] == "1" }.mapNotNull { field ->
+      val box = field[0] == "2" || field[0] == "3"
+      when {
+        box -> if (field[8] in ticked) null else "${field[8]} : « ${field[7]} » semble non cochée"
+        field[5] == "1" -> null
+        field[1].toInt() and (2 or 32) != 0 -> "${field[8]} : « ${field[6]} » marquée cachée"
+        else -> "${field[8]} : « ${field[6]} » invisible"
+      }
+    }.distinct()
+  }
+
+  private external fun nativeOpenTimed(path: String, times: DoubleArray): Long
+  private external fun nativeRenderTimed(handle: Long, index: Int, bitmap: Bitmap, mode: Int, times: DoubleArray): Boolean
+  private external fun nativeFields(handle: Long, path: String, index: Int): Array<ByteArray>
   private external fun nativeOpen(path: String): Long
   private external fun nativeClose(handle: Long)
   private external fun nativePageCount(handle: Long): Int

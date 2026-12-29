@@ -1,4 +1,4 @@
 {
   "platforms": ["android"],
-  "android": { "modules": ["lab.pdfium.LabPdfiumModule"] }
+  "android": { "modules": ["lab.pdfium.LabPdfiumModule", "lab.pdfium.LabFinalModule"] }
 }

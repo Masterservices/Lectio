@@ -2,7 +2,7 @@
   "expo": {
     "name": "Labo PDF Lectio",
     "slug": "lectio-pdf-lab",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "orientation": "portrait",
     "scheme": "pdflab",
     "userInterfaceStyle": "light",
@@ -22,7 +22,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE"
       ],
-      "versionCode": 4
+      "versionCode": 5
     }
   }
 }

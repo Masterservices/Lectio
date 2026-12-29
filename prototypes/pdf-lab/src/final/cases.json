@@ -1,0 +1,452 @@
+[
+ {
+  "document": "final-formulaire",
+  "kind": "Texte, apparence périmée",
+  "column": "vaut 42, montre 10",
+  "file": {
+   "value": "42",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Texte, apparence vide",
+  "column": "vaut VALEUR 42",
+  "file": {
+   "value": "VALEUR 42",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Texte long, plusieurs lignes",
+  "column": "sans apparence",
+  "file": {
+   "value": "PREMIERE LIGNE\nDEUXIEME",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Texte arabe",
+  "column": "sans apparence",
+  "file": {
+   "value": "مرحبا بالقراءة",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Texte russe",
+  "column": "sans apparence",
+  "file": {
+   "value": "Привет",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Texte allemand",
+  "column": "sans apparence",
+  "file": {
+   "value": "Größe, Übung",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Mot de passe",
+  "column": "sans apparence",
+  "file": {
+   "value": "SECRET",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Cases de caractères",
+  "column": "sans apparence",
+  "file": {
+   "value": "12345",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.7173,
+   0.4067,
+   0.7601
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Champ marqué caché",
+  "column": "vaut VALEUR 42",
+  "file": {
+   "value": "VALEUR 42",
+   "flags": 2
+  },
+  "box": [
+   0.2521,
+   0.8052,
+   0.4067,
+   0.848
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Impression seulement",
+  "column": "vaut VALEUR 42",
+  "file": {
+   "value": "VALEUR 42",
+   "flags": 36
+  },
+  "box": [
+   0.2521,
+   0.8931,
+   0.4067,
+   0.9359
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Case : oui, état absent",
+  "column": "avec apparence",
+  "file": {
+   "value": "/Oui",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.1021,
+   0.7697,
+   0.1449
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Case : non, état oui",
+  "column": "avec apparence",
+  "file": {
+   "value": "/Off",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.19,
+   0.7697,
+   0.2328
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Case : oui, état inconnu",
+  "column": "avec apparence",
+  "file": {
+   "value": "/Oui",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.2779,
+   0.7697,
+   0.3207
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Radio : oui, état non",
+  "column": "avec apparence",
+  "file": {
+   "value": "/Oui",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.3658,
+   0.7697,
+   0.4086
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Menu, code et libellé",
+  "column": "vaut c1",
+  "file": {
+   "value": "c1",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.4537,
+   0.7697,
+   0.4964
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Menu, valeur hors liste",
+  "column": "vaut LIBRE",
+  "file": {
+   "value": "LIBRE",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.5416,
+   0.7697,
+   0.5843
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Liste, deux choix",
+  "column": "UN et TROIS",
+  "file": {
+   "value": "['UN', 'TROIS']",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.6295,
+   0.7697,
+   0.6722
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Champ sans police",
+  "column": "vaut VALEUR 42",
+  "file": {
+   "value": "VALEUR 42",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.7173,
+   0.7697,
+   0.7601
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Signature",
+  "column": "avec apparence",
+  "file": {
+   "value": "",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.8052,
+   0.7697,
+   0.848
+  ]
+ },
+ {
+  "document": "final-formulaire",
+  "kind": "Signature",
+  "column": "sans apparence",
+  "file": {
+   "value": "{'/Type': '/Sig', '/Name': 'Lectrice'}",
+   "flags": 4
+  },
+  "box": [
+   0.6151,
+   0.8931,
+   0.7697,
+   0.9359
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Surlignage multiplié",
+  "column": "apparence avec transparence",
+  "file": {
+   "type": "/Highlight",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Surlignage, opacité 40 %",
+  "column": "sans apparence",
+  "file": {
+   "type": "/Highlight",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Tampon, impression seulement",
+  "column": "avec apparence",
+  "file": {
+   "type": "/Stamp",
+   "flags": 36
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Tampon, invisible si inconnu",
+  "column": "avec apparence",
+  "file": {
+   "type": "/Stamp",
+   "flags": 5
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Type inconnu",
+  "column": "avec apparence",
+  "file": {
+   "type": "/Inconnu",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Calque masqué",
+  "column": "avec apparence",
+  "file": {
+   "type": "/Square",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Texte ajouté français",
+  "column": "sans apparence",
+  "file": {
+   "type": "/FreeText",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Texte ajouté arabe",
+  "column": "sans apparence",
+  "file": {
+   "type": "/FreeText",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.7173,
+   0.4067,
+   0.7601
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Tampon tourné",
+  "column": "avec apparence",
+  "file": {
+   "type": "/Stamp",
+   "flags": 20
+  },
+  "box": [
+   0.2521,
+   0.8052,
+   0.4067,
+   0.848
+  ]
+ },
+ {
+  "document": "final-annotations",
+  "kind": "Note repliée",
+  "column": "sans apparence",
+  "file": {
+   "type": "/Text",
+   "flags": 28
+  },
+  "box": [
+   0.2521,
+   0.8931,
+   0.4067,
+   0.9359
+  ]
+ }
+]

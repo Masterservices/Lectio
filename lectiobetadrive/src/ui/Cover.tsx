@@ -82,7 +82,7 @@ function WaveCover({ book }: { book: BookMeta }) {
         ))}
       </text>
       {book.author && (
-        <text x="100" y="282" fill={tone.text} fillOpacity="0.85" fontSize="11" textAnchor="middle" className="cover-author">
+        <text x="100" y="264" fill={tone.text} fillOpacity="0.85" fontSize="11" textAnchor="middle" className="cover-author">
           {book.author.length > 28 ? `${book.author.slice(0, 27)}…` : book.author}
         </text>
       )}

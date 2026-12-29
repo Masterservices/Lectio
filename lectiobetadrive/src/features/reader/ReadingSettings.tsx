@@ -22,6 +22,8 @@ import type { ReadingMode } from '@/core/types';
 import { useI18n, type MessageKey } from '@/i18n';
 import { Segments, Slider, SwitchRow } from '@/ui/controls';
 
+import './settings.css';
+
 export const modeIcons = { classic: BookOpen, rsvp: Eye, groups: LayoutGrid, wave: Waves };
 export const modes: { value: ReadingMode; label: MessageKey; detail: MessageKey }[] = [
   { value: 'classic', label: 'classic', detail: 'classicDetail' },
@@ -97,7 +99,7 @@ export function Profiles() {
 
 /** The panel "Lecture adaptative" of the mockups. */
 export function AdaptiveSettings({ details = false }: { details?: boolean }) {
-  const { t } = useI18n();
+  const { t, direction } = useI18n();
   const p = usePrefs();
   const help = (key: MessageKey) => (details ? t(key) : undefined);
   const samples: { value: Handwriting; label: MessageKey }[] = [
@@ -131,7 +133,7 @@ export function AdaptiveSettings({ details = false }: { details?: boolean }) {
           {samples.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={p.handwriting === value} onClick={() => set({ handwriting: value })}>
               <span className={`hand-sample hand-${value}`} aria-hidden="true">
-                Aa
+                {direction === 'rtl' ? 'أب' : 'Aa'}
               </span>
               <small>{t(label)}</small>
             </button>

@@ -76,7 +76,7 @@ export function Home() {
               {test ? t('testAgain', { wpm: t('wpm', { n: Math.round(test.wpm) }), score: percent(test.score) }) : t('testLead')}
             </p>
             <button type="button" className="button" onClick={() => go('test')}>
-              {t('testStart')}
+              {t('testGo')}
             </button>
           </section>
         </div>

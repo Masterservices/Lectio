@@ -390,9 +390,10 @@ function StageChip({ engine }: { engine: ReadingEngine }) {
   const playing = useEngine(engine, (e) => e.playing);
   const kind = useMemo(() => passageKind(engine.model, block), [engine, block]);
   if (!playing) {
+    const fresh = engine.wordsRead === 0;
     return (
-      <span className="chip stage-chip" role="status">
-        {t(engine.wordsRead === 0 ? 'tapToStart' : 'paused')}
+      <span className={`chip stage-chip ${fresh ? '' : 'resting'}`} role="status">
+        {t(fresh ? 'tapToStart' : 'paused')}
       </span>
     );
   }

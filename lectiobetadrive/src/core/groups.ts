@@ -1,4 +1,4 @@
-import { bareWord, bindsNext, isDegree, isEnclitic, isFunctionWord, opensPhrase } from './language';
+import { bareWord, bindsNext, isDegree, isEnclitic, isFunctionWord, opensPhrase, setPhraseLength } from './language';
 import { isWholeBlock, type TextModel } from './tokenize';
 
 /** The steps of a reading: first word of each step, and the step that holds each word. */
@@ -139,7 +139,9 @@ export function wordUnits(model: TextModel, join: boolean): Units {
     }
     let end = i + 1;
     if (join && !isWholeBlock(source)) {
-      let text = words[i]!;
+      const fixed = setPhraseLength(words.slice(i, Math.min(i + 3, model.sentenceStart[sentence[i]! + 1]!)), language);
+      end = i + Math.max(fixed, 1);
+      let text = words.slice(i, end).join(' ');
       while (
         end < words.length &&
         end - i < 3 &&

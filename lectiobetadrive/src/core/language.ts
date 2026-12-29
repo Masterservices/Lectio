@@ -78,6 +78,21 @@ const numbers: Record<Exclude<TextLanguage, 'other'>, Set<string>> = {
   ar: words(`مئة مئات ألف آلاف مليون ملايين مليار مليارات`),
 };
 
+/** Set phrases of small words, which mean nothing once cut: "à peu | près". */
+const setPhrases: Partial<Record<TextLanguage, string[]>> = {
+  fr: ['à peu près', 'tout à fait', 'tout à coup', 'tout de suite', 'peu à peu'],
+  en: ['more or less', 'as well as', 'no longer'],
+  de: ['nach und nach', 'so gut wie', 'ab und zu'],
+  ru: ['то есть', 'потому что', 'так как', 'до сих пор', 'друг друга'],
+};
+
+/** Number of words of the set phrase that begins the list, or 0. */
+export function setPhraseLength(following: readonly string[], language: TextLanguage): number {
+  const text = `${following.map(bareWord).join(' ')} `;
+  const phrase = setPhrases[language]?.find((known) => text.startsWith(`${known} `));
+  return phrase ? phrase.split(' ').length : 0;
+}
+
 /** Small words that lean on the word before them and never open a phrase. */
 const enclitics = words('же бы ли ль ж б');
 

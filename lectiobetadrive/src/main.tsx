@@ -9,6 +9,7 @@ import '@fontsource-variable/shantell-sans/full-italic.css';
 
 import './styles/tokens.css';
 import './styles/base.css';
+import './ui/shared.css';
 
 import { App } from './App';
 import { loadLibrary } from './app/library';

@@ -11,9 +11,6 @@ import { ChecksChart, DaysChart, groupChecks } from './charts';
 
 import './progress.css';
 
-/** Checks needed before saying which speed the reader can follow. */
-const ENOUGH = 3;
-
 export function Progress() {
   const i18n = useI18n();
   const { t, number, percent, minutes } = i18n;
@@ -43,10 +40,10 @@ export function Progress() {
 
   const followed = followedSpeed(checks);
   const verdict =
-    checks.length < ENOUGH
-      ? t('followedUnknown', { n: ENOUGH - checks.length })
-      : followed
-        ? t('followed', { wpm: t('wpm', { n: followed.speed }) })
+    followed.kind === 'more'
+      ? t('followedUnknown', { n: followed.checks })
+      : followed.kind === 'speed'
+        ? t('followed', { wpm: t('wpm', { n: followed.wpm }) })
         : t('followedNone', { score: percent(GOOD_SCORE) });
 
   return (

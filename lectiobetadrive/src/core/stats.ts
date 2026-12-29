@@ -107,25 +107,32 @@ export function totals(sessions: readonly Session[]): Totals {
 
 export const GOOD_SCORE = 0.75;
 
+/** Checks needed before saying anything about a speed. */
+const ENOUGH_CHECKS = 3;
+
+export type Followed =
+  { kind: 'speed'; wpm: number } | { kind: 'more'; checks: number } | { kind: 'none' };
+
+const share = (checks: readonly Check[]) =>
+  checks.reduce((sum, check) => sum + check.correct, 0) /
+  checks.reduce((sum, check) => sum + check.asked, 0);
+
 /**
- * The fastest speed at which the reader still follows the text, from their own checks. Null
- * until there are at least three checks.
+ * The fastest speed at which the reader still follows the text, from their own checks. A speed
+ * counts when its own checks are good, and when they are still good together with those taken
+ * just below it: one lucky answer is not enough.
  */
-export function followedSpeed(checks: readonly Check[]): { speed: number; score: number } | null {
-  if (checks.length < 3) return null;
-  const bands = new Map<number, { correct: number; asked: number }>();
-  for (const check of checks) {
-    const band = Math.round(check.wpm / 50) * 50;
-    const sum = bands.get(band) ?? { correct: 0, asked: 0 };
-    sum.correct += check.correct;
-    sum.asked += check.asked;
-    bands.set(band, sum);
+export function followedSpeed(checks: readonly Check[]): Followed {
+  if (checks.length < ENOUGH_CHECKS) return { kind: 'more', checks: ENOUGH_CHECKS - checks.length };
+  const speeds = [...new Set(checks.map((check) => check.wpm))].sort((a, b) => b - a);
+  const promising = speeds.filter(
+    (wpm) => share(checks.filter((check) => check.wpm === wpm)) >= GOOD_SCORE,
+  );
+  for (const wpm of promising) {
+    const near = checks.filter((check) => check.wpm <= wpm && check.wpm >= wpm - 100);
+    if (near.length > 1 && share(near) >= GOOD_SCORE) return { kind: 'speed', wpm };
   }
-  const good = [...bands]
-    .map(([speed, { correct, asked }]) => ({ speed, score: correct / asked }))
-    .filter((band) => band.score >= GOOD_SCORE)
-    .sort((a, b) => b.speed - a.speed);
-  return good[0] ?? null;
+  return promising.length > 0 ? { kind: 'more', checks: 1 } : { kind: 'none' };
 }
 
 /** Speed to try next, from the last check. Moves by small steps, in both directions. */

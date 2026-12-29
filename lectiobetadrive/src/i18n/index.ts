@@ -35,6 +35,8 @@ export interface I18n {
   date: (time: number, options: Intl.DateTimeFormatOptions) => string;
 }
 
+const RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
 /** French punctuation never starts a line: its spaces are unbreakable. */
 const french = (text: string) => text.replace(/« /g, '«\u00A0').replace(/ ([»:;!?%])/g, '\u00A0$1');
 
@@ -60,7 +62,10 @@ export function createI18n(locale: Locale, messages: Messages): I18n {
           : (message[plural.select(Number(values.n ?? 0))] ?? message.other);
       return (locale === 'fr' ? french(text) : text).replace(/\{(\w+)\}/g, (match, name: string) => {
         const value = values[name];
-        return value === undefined ? match : typeof value === 'number' ? number.format(value) : value;
+        if (value === undefined) return match;
+        if (typeof value === 'number') return number.format(value);
+        // A title in the other direction must not move the words around it.
+        return locale === 'ar' || RIGHT_TO_LEFT.test(value) ? `\u2068${value}\u2069` : value;
       });
     },
     number: (value) => number.format(value),

@@ -106,6 +106,7 @@
 }
 
 .resume-text strong {
+  overflow-wrap: anywhere;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
@@ -144,6 +145,7 @@
 
 .home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px;
   padding-top: 8px;
 }

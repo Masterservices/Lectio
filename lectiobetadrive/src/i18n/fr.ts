@@ -28,7 +28,7 @@ export const fr = {
   afternoon: 'Bon après-midi',
   evening: 'Bonsoir',
   resumeWhere: 'Votre livre vous attend là où votre regard s’est arrêté.',
-  goalProgress: '{n} min lues sur {goal} aujourd’hui',
+  goalProgress: 'Aujourd’hui : {n} min sur {goal}',
   goalReached: 'Objectif du jour atteint : le soleil est au plus haut.',
   resume: 'Reprendre',
   importTitle: 'Importez votre livre',
@@ -40,6 +40,7 @@ export const fr = {
   tryDemo: 'Essayer un texte court',
   testTitle: 'Mesurer ma vitesse',
   testLead: 'Deux minutes pour trouver votre vitesse de départ.',
+  testGo: 'Faire le test',
   testAgain: 'Votre dernière mesure : {wpm}, {score} de bonnes réponses.',
   recent: 'Récents',
   seeAll: 'Tout voir',
@@ -81,7 +82,6 @@ export const fr = {
   noMatch: 'Aucun livre ne correspond',
   showAll: 'Afficher tous les livres',
   finished: 'Terminé',
-  unread: 'Pas commencé',
   bookMenu: 'Actions pour « {title} »',
   open: 'Ouvrir',
   rename: 'Renommer',
@@ -112,7 +112,6 @@ export const fr = {
   pasteHint: 'Collez ici un article, un chapitre ou vos notes.',
   pasteRead: 'Lire ce texte',
   pastedTitle: 'Texte collé',
-  added: '« {title} » est prêt.',
   alreadyHere: 'Ce livre est déjà dans votre bibliothèque.',
   importFailed: 'L’import n’a pas abouti',
   anotherFile: 'Choisir un autre fichier',
@@ -193,7 +192,6 @@ export const fr = {
   backToLibrary: 'Retour à la bibliothèque',
   bookMissing: 'Ce livre n’est plus sur cet appareil.',
   opening: 'Ouverture du livre…',
-  resumedAt: 'Reprise page {page}.',
 
   // Passage kinds
   kindProse: 'Texte continu',
@@ -205,7 +203,6 @@ export const fr = {
   kindQuote: 'Citation',
   kindVerse: 'Vers',
   kindWhole: 'Bloc entier',
-  kindFigure: 'Illustration',
 
   // Reading settings
   adaptive: 'Lecture adaptative',
@@ -256,7 +253,6 @@ export const fr = {
   fastDetail: 'Mot à mot, soutenu',
   skim: 'Survol',
   skimDetail: 'Pour repérer, pas pour retenir',
-  custom: 'Personnalisé',
 
   // Reader tools
   searchBook: 'Rechercher dans le livre…',
@@ -300,7 +296,7 @@ export const fr = {
   right: 'Exact.',
   wrong: 'Le mot était « {answer} ».',
   seeResult: 'Voir le résultat',
-  checkScore: '{correct} bonnes réponses sur {asked}',
+  checkScore: 'Bonnes réponses : {correct} sur {asked}',
   checkGreat: 'Vous suivez parfaitement. Vous pouvez essayer un peu plus vite.',
   checkGood: 'Vous suivez bien. Gardez cette vitesse.',
   checkLow: 'Le texte va un peu trop vite pour le moment. Ralentir aide à retenir.',
@@ -345,7 +341,6 @@ export const fr = {
   minutesColumn: 'Minutes',
   minutes: { one: '{n} minute', other: '{n} minutes' },
   scoreColumn: 'Bonnes réponses',
-  dateColumn: 'Date',
   lastReadings: 'Dernières lectures',
 
   // Speed test
@@ -389,7 +384,6 @@ export const fr = {
   honest3:
     'La mise en évidence des débuts de mots et les dégradés sont des aides de confort. Aucune étude solide ne montre qu’ils font lire plus vite.',
   honest4: 'Lectio ne montre donc jamais une compréhension devinée : elle vient de vos réponses.',
-  about: 'À propos',
   aboutDetail: 'Lectio beta drive est une édition web indépendante, pour la lecture rapide de livres. Elle n’utilise pas SinusEngine.',
   install: 'Pour l’avoir comme une application : menu du navigateur, puis « Ajouter à l’écran d’accueil ».',
 } as const;

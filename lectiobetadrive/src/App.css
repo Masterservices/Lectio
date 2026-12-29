@@ -16,6 +16,26 @@
   white-space: nowrap;
 }
 
+/* On a phone the name of the edition goes under the wordmark. */
+@media (max-width: 420px) {
+  .logo {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    row-gap: 3px;
+  }
+  .logo svg {
+    grid-row: 1 / span 2;
+  }
+  .logo-name:last-child {
+    grid-row: 1 / span 2;
+  }
+  .logo-edition {
+    grid-column: 2;
+    margin-top: 0;
+    font-size: 14px;
+  }
+}
+
 .header {
   position: relative;
   z-index: 5;
@@ -134,6 +154,12 @@
   font-weight: 600;
 }
 
+@media (max-width: 340px) {
+  .bottom-tabs a {
+    font-size: 11px;
+  }
+}
+
 @media (min-width: 900px) {
   .header {
     padding-block: 16px;
@@ -158,15 +184,20 @@
     color: var(--primary-ink);
     font-weight: 600;
   }
-  .languages {
-    display: flex;
-  }
-  .language-select,
   .bottom-tabs {
     display: none;
   }
   .page {
     padding-bottom: 56px;
+  }
+}
+
+@media (min-width: 1140px) {
+  .languages {
+    display: flex;
+  }
+  .language-select {
+    display: none;
   }
 }
 

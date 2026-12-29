@@ -130,6 +130,13 @@ describe('groups', () => {
     ]);
   });
 
+  test('one-word mode keeps set phrases whole', () => {
+    const model = modelOf(['À peu près le poids, un peu de sel.']);
+    expect(steps(model, wordUnits(model, true))).toEqual(['À peu près', 'le poids,', 'un peu', 'de sel.']);
+    const russian = modelOf(['Он молчал, потому что думал.'], 'ru');
+    expect(steps(russian, wordUnits(russian, true))).toEqual(['Он молчал,', 'потому что', 'думал.']);
+  });
+
   test('a table is never cut into words', () => {
     const table = 'Nom | Âge\nAnna | 31';
     const model = modelOf(['Avant.', { kind: 'table', text: table }, 'Après.']);

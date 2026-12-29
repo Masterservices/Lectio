@@ -131,6 +131,7 @@ svg {
 }
 
 .between {
+  flex-wrap: wrap;
   justify-content: space-between;
 }
 

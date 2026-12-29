@@ -374,6 +374,7 @@ export const messages: Messages = {
   restored: { one: '{n} book restored.', other: '{n} books restored.' },
   restoreFailed: 'This file is not a Lectio backup.',
   backupFailed: 'The backup could not be saved here.',
+  backupElsewhere: 'This app cannot save files. Open Lectio in a browser to export.',
   erase: 'Erase everything',
   eraseTitle: 'Erase all your data?',
   eraseDetail: 'All your books, bookmarks and statistics will be erased from this device. This cannot be undone.',

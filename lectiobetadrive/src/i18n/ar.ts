@@ -461,6 +461,7 @@ export const messages: Messages = {
   },
   restoreFailed: 'هذا الملف ليس نسخة احتياطية من Lectio.',
   backupFailed: 'تعذّر حفظ النسخة الاحتياطية هنا.',
+  backupElsewhere: 'لا يستطيع هذا التطبيق حفظ الملفات. افتح Lectio في متصفح لتصدير النسخة.',
   erase: 'مسح كل شيء',
   eraseTitle: 'مسح كل بياناتك؟',
   eraseDetail: 'ستُمسح كل كتبك وإشاراتك المرجعية وإحصاءاتك من هذا الجهاز. لا يمكن التراجع عن ذلك.',

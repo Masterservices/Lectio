@@ -374,6 +374,7 @@ export const messages: Messages = {
   restored: { one: '{n} Buch wiederhergestellt.', other: '{n} Bücher wiederhergestellt.' },
   restoreFailed: 'Diese Datei ist keine Lectio-Sicherung.',
   backupFailed: 'Die Sicherung konnte hier nicht gespeichert werden.',
+  backupElsewhere: 'Diese App kann keine Dateien speichern. Öffnen Sie Lectio zum Exportieren in einem Browser.',
   erase: 'Alles löschen',
   eraseTitle: 'Alle Ihre Daten löschen?',
   eraseDetail: 'Alle Ihre Bücher, Lesezeichen und Statistiken werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.',

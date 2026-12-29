@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { saveFile } from '@/app/host';
 import { currentProfile, defaults, profiles, sanitizePrefs } from '@/app/prefs';
 import { followedSpeed, lastDays, streak, suggestedSpeed, totals, type Check, type Session } from '@/core/stats';
 import { groupChecks } from '@/features/progress/charts';
@@ -116,5 +117,25 @@ describe('search in a book', () => {
 
   it('stops at the limit', () => {
     expect(searchBook(modelOf(['la la la la la la la la']), 'la', 3)).toHaveLength(3);
+  });
+});
+
+describe('saving a file inside a page of claude.ai', () => {
+  const host = (save: () => Promise<unknown>) => ({ use: async () => ({ save }) });
+  const save = async (claude: unknown) => {
+    vi.stubGlobal('claude', claude);
+    return saveFile('lectio.json', '{}', 'application/json').finally(() => vi.unstubAllGlobals());
+  };
+
+  it('the host asks and saves', async () => {
+    const asked = vi.fn(async () => ({ status: 'saved' }));
+    expect(await save(host(asked))).toBe('saved');
+    expect(asked).toHaveBeenCalledWith({ filename: 'lectio.json', data: '{}' });
+  });
+
+  it('a refusal is not an error, an application that cannot save is', async () => {
+    expect(await save(host(() => Promise.reject({ code: 'declined' })))).toBe('declined');
+    expect(await save(host(() => Promise.reject({ code: 'host_unavailable' })))).toBe('elsewhere');
+    expect(await save({ use: async () => null })).toBe('elsewhere');
   });
 });

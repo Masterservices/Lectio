@@ -36,6 +36,7 @@
 | D-032 | 2026-12-28 | Retest engines A and C in the isolated prototype, one engine per process. No engine is integrated and L2a does not start before the user's phone tests and authorization | Confirmed by the user |
 | D-033 | 2026-12-28 | Test Android's own engine for thumbnails, subject to checks on complex documents | Confirmed by the user; final choice pending |
 | D-034 | 2026-12-29 | Audit the missing form fields and annotations and the thumbnail memory, as a separate milestone. No correction and no production change without explicit authorization | Confirmed by the user |
+| D-035 | 2026-12-29 | Build `lectiobetadrive`, a separate web edition for reading text books quickly, in its own folder. It does not depend on SinusEngine for now; this can be reviewed later | Confirmed by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

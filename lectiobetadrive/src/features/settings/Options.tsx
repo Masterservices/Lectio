@@ -1,7 +1,7 @@
 import { Download, FlaskConical, Minus, MonitorSmartphone, Moon, Plus, Sun, Trash2, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { createElement, useRef, useState } from 'react';
 
-import { saveFile } from '@/app/download';
+import { embedded, saveFile } from '@/app/host';
 import { eraseEverything, makeBackup, restoreBackup, useLibrary } from '@/app/library';
 import { prefs, usePrefs } from '@/app/prefs';
 import { dayKey } from '@/core/stats';
@@ -114,7 +114,8 @@ export function Options() {
           <section className="card about">
             <Logo />
             <p>{t('aboutDetail')}</p>
-            <p className="muted">{t('install')}</p>
+            {/* Embedded, the host draws its own "Share" button here. */}
+            {embedded ? createElement('claude-share') : <p className="muted">{t('install')}</p>}
           </section>
         </div>
       </div>
@@ -131,7 +132,8 @@ function MyData() {
 
   const backup = async () => {
     try {
-      saveFile(`lectio-${dayKey(new Date())}.json`, await makeBackup(), 'application/json');
+      const name = `lectio-${dayKey(new Date())}.json`;
+      if ((await saveFile(name, await makeBackup(), 'application/json')) === 'elsewhere') toast(t('backupElsewhere'));
     } catch {
       toast(t('backupFailed'));
     }

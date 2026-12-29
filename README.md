@@ -26,6 +26,11 @@ Scan the QR code with an Expo Go version that supports SDK 58.
 
 The web target exists only to inspect the interface during development.
 
+## Web edition
+
+[`lectiobetadrive`](lectiobetadrive/README.md) is a separate web application for reading text books
+quickly. It has its own dependencies and checks.
+
 ## Documentation
 
 - [Master specification](LECTIO_MASTER_SPEC.md)

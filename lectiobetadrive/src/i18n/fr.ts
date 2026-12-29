@@ -372,6 +372,7 @@ export const fr = {
   restored: { one: '{n} livre restauré.', other: '{n} livres restaurés.' },
   restoreFailed: 'Ce fichier n’est pas une sauvegarde de Lectio.',
   backupFailed: 'La sauvegarde n’a pas pu être enregistrée ici.',
+  backupElsewhere: 'Cette application ne peut pas enregistrer de fichier. Ouvrez Lectio dans un navigateur pour exporter.',
   erase: 'Tout effacer',
   eraseTitle: 'Effacer toutes vos données ?',
   eraseDetail: 'Tous vos livres, marque-pages et statistiques seront effacés de cet appareil. Cette action est définitive.',

@@ -119,6 +119,16 @@
   margin-top: 12px;
 }
 
+.about claude-share {
+  --claude-color: var(--primary-ink);
+  --claude-background: var(--tint);
+  --claude-radius: var(--pill);
+  --claude-height: 44px;
+  --claude-font-family: var(--ui);
+  display: inline-block;
+  margin-top: 14px;
+}
+
 .research p {
   color: var(--ink-2);
 }

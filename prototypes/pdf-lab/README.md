@@ -3,6 +3,9 @@
 Prototype jetable qui compare des moteurs PDF sur Android. Il est **séparé de Lectio** : autre application
 (`com.masterservices.lectio.pdflab`), autres dépendances, autre workflow. Lectio n'importe rien d'ici.
 
+- Essai de PDFium direct : [rapport](../../docs/reports/L2_PDFIUM_DIRECT_REPORT.md), module indépendant
+  `modules/lab-pdfium/` (`get_pdfium.sh` télécharge le moteur), `src/pdfium/`, `scripts/make_pdfium_pdfs.py`,
+  `scripts/pdfium/core_test.c`
 - Audit des miniatures et de la mémoire : [rapport](../../docs/reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md),
   `src/audit.ts`, `LabAuditModule.kt`, `scripts/make_audit_pdfs.py`, `scripts/audit_flags.py`
 - Résultats : [retest isolé de A et C](../../docs/reports/L2_PDF_ISOLATED_RETEST_REPORT.md),

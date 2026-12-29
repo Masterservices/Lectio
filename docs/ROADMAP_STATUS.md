@@ -8,6 +8,7 @@ Last updated: 2026-12-29
 | L1 Application foundation | **VALIDÉ — tests physiques Huawei réussis** (Android). iOS postponed, not tested | [User validation](reports/L1_USER_VALIDATION_REPORT.md), [Foundation](reports/L1_FOUNDATION_REPORT.md), [UI/UX](reports/L1_UI_UX_REPORT.md), [Android](reports/L1_ANDROID_REPORT.md), [Reader fix](reports/L1_READER_FIX_REPORT.md) |
 | L2 Document library and PDF import | Not started; isolated A/C retest done on emulators and on the owner's Huawei; engine choice and authorization are awaited | [Specification](specs/L2_SPECIFICATION.md), [PDF prototype](reports/L2_PDF_PROTOTYPE_REPORT.md), [memory analysis](reports/L2_PDF_MEMORY_ANALYSIS.md), [isolated retest](reports/L2_PDF_ISOLATED_RETEST_REPORT.md) |
 | L2 audit: PDF thumbnails and memory | Audit completed on emulators; Huawei run and decisions awaited. No correction applied. Separate from the overall validation of lab 0.2.0, which stays open | [Audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md) |
+| L2 trial: direct PDFium, lab only | Compared with A and C on emulators; Huawei run and authorization awaited. Nothing integrated | [Trial](reports/L2_PDFIUM_DIRECT_REPORT.md) |
 | L3 PDF extraction and structure | Not started | |
 | L4 Reading engine and navigation | Not started | |
 | L5 RSVP and ORP | Not started | |

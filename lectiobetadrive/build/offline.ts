@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
+/** Kept once used, since they would double the first visit: PDF.js files, letters of other languages. */
+const onDemand = /^pdfjs\/|\.map$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|math|symbols|extra|cyrillic-ext)-/;
+
 /**
  * Writes a service worker that keeps the application on the device, so that books open without a
  * network. A new version is installed in the background and used from the next visit.
@@ -11,8 +14,7 @@ export function offline(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const files = Object.keys(bundle)
-        // Loaded on demand and kept once used: they would double the first download.
-        .filter((name) => !name.startsWith('pdfjs/') && !name.endsWith('.map'))
+        .filter((name) => !onDemand.test(name))
         .concat('icon.svg', 'manifest.webmanifest')
         .sort();
       const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);

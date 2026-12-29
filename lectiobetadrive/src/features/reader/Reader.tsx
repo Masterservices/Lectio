@@ -184,6 +184,10 @@ function Reading({ open }: { open: OpenBook }) {
       className={`reader mode-${p.mode} ${paged ? 'paged' : 'words'}`}
       data-mode={mode}
       data-paper={p.paper === 'auto' ? undefined : p.paper}
+      onMouseDown={(event) => {
+        // A click leaves the focus where it was, so Space and the arrows still drive the reading.
+        if ((event.target as Element).closest('button')) event.preventDefault();
+      }}
       data-quiet={quiet || undefined}
       data-playing={playing || undefined}
       style={{ '--scale': p.textSize / 20 } as React.CSSProperties}

@@ -106,14 +106,19 @@ describe('clock', () => {
     expect(engine.unitText(engine.unit)).toBe('Après');
   });
 
-  test('offers a break at the end of a section, never in the middle of one', async () => {
+  test('offers a break at the end of a section, after five minutes of reading', async () => {
     const { model, content } = await demo();
-    const engine = new ReadingEngine(model, content.toc, { ...settings, wpm: 700, breaks: true });
+    const engine = new ReadingEngine(model, content.toc, { ...settings, wpm: 100, breaks: true });
     engine.play(0);
     run(engine, 0, 5 * 60000);
+    expect(engine.halt).toBe(null);
+    run(engine, 5 * 60000, 5 * 60000);
     expect(engine.halt).toBe('break');
-    expect(engine.wordsRead).toBeGreaterThanOrEqual(280);
     expect(engine.sections.some((section) => section.start === engine.word)).toBe(true);
+
+    engine.play(10 * 60000);
+    run(engine, 10 * 60000, 60000);
+    expect(engine.playing).toBe(true);
   });
 
   test('moves by sentence, paragraph and section', async () => {

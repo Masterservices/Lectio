@@ -29,8 +29,8 @@ export type Halt = 'whole' | 'break' | 'end' | null;
 const LONGEST_PAUSE = 60_000;
 /** After a pause this long, reading resumes at the start of the sentence. */
 const LOST_THREAD = 2_500;
-/** No break is offered before this many words. */
-const BREAK_AFTER = 280;
+/** Reading time before a break is offered, at the end of the section. */
+const BREAK_AFTER = 5 * 60_000;
 
 /**
  * The clock of a reading. It knows nothing of the screen: the interface calls `tick` on every
@@ -200,6 +200,7 @@ export class ReadingEngine {
     if (this.pausedAt !== null) {
       const pause = now - this.pausedAt;
       if (pause < LONGEST_PAUSE) this.pauseMs += pause;
+      else this.sinceBreak = 0;
       if (pause > LOST_THREAD && !this.moved && this.halt === null) {
         this.unit = this.units.of[this.model.sentenceStart[this.sentence]!]!;
       }
@@ -216,7 +217,7 @@ export class ReadingEngine {
 
   pause(now: number) {
     if (!this.playing) return;
-    this.activeMs += Math.max(now - this.shownAt, 0);
+    this.spend(now);
     this.playing = false;
     this.pausedAt = now;
     this.moved = false;
@@ -241,12 +242,17 @@ export class ReadingEngine {
     if (changed) this.emit();
   }
 
+  private spend(until: number) {
+    const time = Math.max(until - this.shownAt, 0);
+    this.activeMs += time;
+    this.sinceBreak += time;
+  }
+
   private finishUnit(at: number) {
     const { unit } = this;
     const words = this.units.start[unit + 1]! - this.units.start[unit]!;
-    this.activeMs += Math.max(at - this.shownAt, 0);
+    this.spend(at);
     this.wordsRead += words;
-    this.sinceBreak += words;
     this.step += 1;
     if (unit + 2 >= this.units.start.length) return this.stop('end', at);
 
@@ -281,7 +287,7 @@ export class ReadingEngine {
   seek(word: number, now: number) {
     const target = Math.min(Math.max(word, 0), this.total - 1);
     const unit = this.units.of[target] ?? 0;
-    if (this.playing) this.activeMs += Math.max(now - this.shownAt, 0);
+    if (this.playing) this.spend(now);
     // A jump starts a new run: the comprehension check must cover only what was read.
     if (Math.abs(target - this.word) > 60) this.runStart = this.units.start[unit]!;
     this.unit = unit;

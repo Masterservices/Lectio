@@ -1,0 +1,42 @@
+ABI x86_64,arm64-v8a | memory page 4096
+PASS documents prepared | {'prepared': True}
+PASS preparation: close button | True
+PASS preparation: process has ended | True
+PASS a: finished | {'done': 'a', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '15', 'api': 35, 'build': 'sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys', 'abi': 'x86_64', 'extension': 13, 'ramMb': 3919, 'heapMb': 192}}
+{"pass": 1, "engine": "a", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 20180, "total": 49, "javaKb": 3255, "files": 0, "purged": true, "usedKb": 12085}}
+{"pass": 1, "engine": "a", "name": "tous les documents à la suite", "state": {"nativeKb": 26107, "total": 58, "javaKb": 3287, "files": 0, "purged": true, "usedKb": 20049}}
+{"pass": 1, "engine": "a", "name": "1 000 pages", "state": {"nativeKb": 26175, "total": 58, "javaKb": 3311, "files": 0, "purged": true, "usedKb": 20585}}
+{"pass": 1, "engine": "a", "name": "100 scans", "state": {"nativeKb": 26255, "total": 59, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 20625}}
+{"pass": 1, "engine": "a", "name": "220 miniatures", "state": {"nativeKb": 26273, "total": 59, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 20641}}
+{"pass": 1, "engine": "a", "name": "30 fermetures immédiates", "state": {"nativeKb": 24888, "total": 59, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 19709}}
+{"pass": 1, "engine": "a", "name": "navigation après réouverture", "state": {"nativeKb": 24968, "total": 60, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 20037}}
+{"pass": 2, "engine": "a", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 25429, "total": 61, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 20833}}
+{"pass": 2, "engine": "a", "name": "tous les documents à la suite", "state": {"nativeKb": 26046, "total": 61, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 21741}}
+{"pass": 2, "engine": "a", "name": "1 000 pages", "state": {"nativeKb": 26100, "total": 62, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 22101}}
+{"pass": 2, "engine": "a", "name": "100 scans", "state": {"nativeKb": 26165, "total": 62, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 22101}}
+{"pass": 2, "engine": "a", "name": "220 miniatures", "state": {"nativeKb": 26180, "total": 62, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 22113}}
+{"pass": 2, "engine": "a", "name": "30 fermetures immédiates", "state": {"nativeKb": 25261, "total": 61, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 20925}}
+{"pass": 2, "engine": "a", "name": "navigation après réouverture", "state": {"nativeKb": 25338, "total": 61, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 21185}}
+{"pass": 3, "engine": "a", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 25810, "total": 62, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 21777}}
+{"pass": 3, "engine": "a", "name": "tous les documents à la suite", "state": {"nativeKb": 26422, "total": 62, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 22469}}
+{"pass": 3, "engine": "a", "name": "1 000 pages", "state": {"nativeKb": 26476, "total": 63, "javaKb": 3315, "files": 0, "purged": true, "usedKb": 22849}}
+{"pass": 3, "engine": "a", "name": "100 scans", "state": {"nativeKb": 26540, "total": 63, "javaKb": 3323, "files": 0, "purged": true, "usedKb": 22737}}
+{"pass": 3, "engine": "a", "name": "220 miniatures", "state": {"nativeKb": 26555, "total": 63, "javaKb": 3323, "files": 0, "purged": true, "usedKb": 22753}}
+{"pass": 3, "engine": "a", "name": "30 fermetures immédiates", "state": {"nativeKb": 25362, "total": 61, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 21385}}
+{"pass": 3, "engine": "a", "name": "navigation après réouverture", "state": {"nativeKb": 25435, "total": 62, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 21597}}
+{"pass": 4, "engine": "a", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 25902, "total": 62, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 22085}}
+{"pass": 4, "engine": "a", "name": "tous les documents à la suite", "state": {"nativeKb": 26518, "total": 62, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 22577}}
+{"pass": 4, "engine": "a", "name": "1 000 pages", "state": {"nativeKb": 26571, "total": 63, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 22993}}
+{"pass": 4, "engine": "a", "name": "100 scans", "state": {"nativeKb": 26635, "total": 63, "javaKb": 3323, "files": 0, "purged": true, "usedKb": 22889}}
+{"pass": 4, "engine": "a", "name": "220 miniatures", "state": {"nativeKb": 26650, "total": 63, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 22893}}
+{"pass": 4, "engine": "a", "name": "30 fermetures immédiates", "state": {"nativeKb": 25180, "total": 61, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 20913}}
+{"pass": 4, "engine": "a", "name": "navigation après réouverture", "state": {"nativeKb": 25257, "total": 61, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 21241}}
+{"cycle": {"engine": "a", "start": {"nativeKb": 19478, "total": 41, "javaKb": 3293, "files": 0, "purged": true, "usedKb": 11149}, "loops": [], "missed": [], "end": {"nativeKb": 25276, "total": 61, "javaKb": 3319, "files": 0, "purged": true, "usedKb": 21285}}}
+{"done": "a", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "15", "api": 35, "build": "sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys", "abi": "x86_64", "extension": 13, "ramMb": 3919, "heapMb": 192}}
+PASS a: no crash of the lab | none
+PASS a: every page was shown | yes
+MISSED []
+PASS a: close button | True
+PASS a: process has ended | True
+PASS results can be shared | Labo PDF Lectio 0.3.1, audit final A, C, P (PDFium direct 8230)
+9 of 9 checks passed

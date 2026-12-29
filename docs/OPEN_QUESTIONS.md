@@ -105,7 +105,9 @@ D-025. Later changes to the design remain possible with the owner's agreement.
 - **Decided 2026-12-29:** covers keep Android's engine for now, and reading must show saved appearances
   (D-035, D-036).
 - **Still open:** the reading engine. The [direct PDFium trial](reports/L2_PDFIUM_DIRECT_REPORT.md) shows every
-  field and annotation on emulators, for 6.7 MB more; the Huawei run is awaited.
+  field and annotation on emulators, for 6.7 MB more, and the Huawei run was encouraging (D-038).
+- **Recommendation after the [final audit](reports/L2_PDFIUM_FINAL_AUDIT_REPORT.md):** integrate PDFium only
+  under seven conditions, first of all a separate process with a time limit. The user's decision is awaited.
 - **Cause:** on Android 12 and 14, this engine does not draw form fields or annotations. This
   also affects reading with A and C. The [audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md)
   confirms the cause and lists four options.

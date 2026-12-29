@@ -1,0 +1,42 @@
+ABI x86_64,arm64-v8a | memory page 4096
+PASS documents prepared | {'prepared': True}
+PASS preparation: close button | True
+PASS preparation: process has ended | True
+PASS c: finished | {'done': 'c', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '12', 'api': 31, 'build': 'sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys', 'abi': 'x86_64', 'extension': 1, 'ramMb': 3916, 'heapMb': 192}}
+{"pass": 1, "engine": "c", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 16651, "total": 55, "javaKb": 3910, "files": 0, "purged": true, "usedKb": 16878}}
+{"pass": 1, "engine": "c", "name": "tous les documents à la suite", "state": {"nativeKb": 15684, "total": 63, "javaKb": 3910, "files": 0, "purged": true, "usedKb": 26675}}
+{"pass": 1, "engine": "c", "name": "1 000 pages", "state": {"nativeKb": 14429, "total": 64, "javaKb": 3934, "files": 0, "purged": true, "usedKb": 26428}}
+{"pass": 1, "engine": "c", "name": "100 scans", "state": {"nativeKb": 13132, "total": 65, "javaKb": 3944, "files": 0, "purged": true, "usedKb": 26457}}
+{"pass": 1, "engine": "c", "name": "220 miniatures", "state": {"nativeKb": 1699, "total": 65, "javaKb": 3951, "files": 0, "purged": true, "usedKb": 26805}}
+{"pass": 1, "engine": "c", "name": "30 fermetures immédiates", "state": {"nativeKb": 3, "total": 65, "javaKb": 3951, "files": 0, "purged": true, "usedKb": 28121}}
+{"pass": 1, "engine": "c", "name": "navigation après réouverture", "state": {"nativeKb": 0, "total": 64, "javaKb": 3952, "files": 0, "purged": true, "usedKb": 27017}}
+{"pass": 2, "engine": "c", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 0, "total": 67, "javaKb": 3955, "files": 0, "purged": true, "usedKb": 28219}}
+{"pass": 2, "engine": "c", "name": "tous les documents à la suite", "state": {"nativeKb": 0, "total": 65, "javaKb": 3955, "files": 0, "purged": true, "usedKb": 27618}}
+{"pass": 2, "engine": "c", "name": "1 000 pages", "state": {"nativeKb": 0, "total": 66, "javaKb": 3955, "files": 0, "purged": true, "usedKb": 27906}}
+{"pass": 2, "engine": "c", "name": "100 scans", "state": {"nativeKb": 0, "total": 68, "javaKb": 3955, "files": 0, "purged": true, "usedKb": 28677}}
+{"pass": 2, "engine": "c", "name": "220 miniatures", "state": {"nativeKb": 0, "total": 68, "javaKb": 3962, "files": 0, "purged": true, "usedKb": 28797}}
+{"pass": 2, "engine": "c", "name": "30 fermetures immédiates", "state": {"nativeKb": 0, "total": 68, "javaKb": 3962, "files": 0, "purged": true, "usedKb": 30013}}
+{"pass": 2, "engine": "c", "name": "navigation après réouverture", "state": {"nativeKb": 0, "total": 67, "javaKb": 3962, "files": 0, "purged": true, "usedKb": 28553}}
+{"pass": 3, "engine": "c", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 0, "total": 69, "javaKb": 3963, "files": 0, "purged": true, "usedKb": 29721}}
+{"pass": 3, "engine": "c", "name": "tous les documents à la suite", "state": {"nativeKb": 0, "total": 67, "javaKb": 3962, "files": 0, "purged": true, "usedKb": 28801}}
+{"pass": 3, "engine": "c", "name": "1 000 pages", "state": {"nativeKb": 0, "total": 67, "javaKb": 3984, "files": 0, "purged": true, "usedKb": 28901}}
+{"pass": 3, "engine": "c", "name": "100 scans", "state": {"nativeKb": 0, "total": 69, "javaKb": 3984, "files": 0, "purged": true, "usedKb": 29637}}
+{"pass": 3, "engine": "c", "name": "220 miniatures", "state": {"nativeKb": 0, "total": 69, "javaKb": 3990, "files": 0, "purged": true, "usedKb": 29761}}
+{"pass": 3, "engine": "c", "name": "30 fermetures immédiates", "state": {"nativeKb": 0, "total": 69, "javaKb": 3991, "files": 0, "purged": true, "usedKb": 30513}}
+{"pass": 3, "engine": "c", "name": "navigation après réouverture", "state": {"nativeKb": 0, "total": 68, "javaKb": 3991, "files": 0, "purged": true, "usedKb": 29205}}
+{"pass": 4, "engine": "c", "name": "20 ouvertures et fermetures", "state": {"nativeKb": 0, "total": 70, "javaKb": 3996, "files": 0, "purged": true, "usedKb": 30449}}
+{"pass": 4, "engine": "c", "name": "tous les documents à la suite", "state": {"nativeKb": 0, "total": 68, "javaKb": 3990, "files": 0, "purged": true, "usedKb": 29513}}
+{"pass": 4, "engine": "c", "name": "1 000 pages", "state": {"nativeKb": 0, "total": 68, "javaKb": 3991, "files": 0, "purged": true, "usedKb": 29365}}
+{"pass": 4, "engine": "c", "name": "100 scans", "state": {"nativeKb": 0, "total": 70, "javaKb": 3991, "files": 0, "purged": true, "usedKb": 30173}}
+{"pass": 4, "engine": "c", "name": "220 miniatures", "state": {"nativeKb": 0, "total": 70, "javaKb": 3998, "files": 0, "purged": true, "usedKb": 30293}}
+{"pass": 4, "engine": "c", "name": "30 fermetures immédiates", "state": {"nativeKb": 0, "total": 70, "javaKb": 3998, "files": 0, "purged": true, "usedKb": 31113}}
+{"pass": 4, "engine": "c", "name": "navigation après réouverture", "state": {"nativeKb": 0, "total": 68, "javaKb": 3998, "files": 0, "purged": true, "usedKb": 29509}}
+{"cycle": {"engine": "c", "start": {"nativeKb": 18739, "total": 46, "javaKb": 3890, "files": 0, "purged": true, "usedKb": 15550}, "loops": [{"nativeKb": 0, "total": 69, "javaKb": 4011, "files": 0, "purged": true, "usedKb": 29565}, {"nativeKb": 0, "total": 69, "javaKb": 4022, "files": 0, "purged": true, "usedKb": 29641}, {"nativeKb": 0, "total": 69, "javaKb": 4036, "files": 0, "purged": true, "usedKb": 29781}, {"nativeKb": 0, "total": 69, "javaKb": 4046, "files": 0, "purged": true, "usedKb": 29837}, {"nativeKb": 0, "total": 69, "javaKb": 4062, "files": 0, "purged": true, "usedKb": 29765}, {"nativeKb": 0, "total": 69, "javaKb": 4072, "files": 0, "purged": true, "usedKb": 29921}], "missed": [], "end": {"nativeKb": 0, "total": 69, "javaKb": 4071, "files": 0, "purged": true, "usedKb": 29888}}}
+{"done": "c", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "12", "api": 31, "build": "sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys", "abi": "x86_64", "extension": 1, "ramMb": 3916, "heapMb": 192}}
+PASS c: no crash of the lab | none
+PASS c: every page was shown | yes
+MISSED []
+PASS c: close button | True
+PASS c: process has ended | True
+PASS results can be shared | Labo PDF Lectio 0.3.1, audit final A, C, P (PDFium direct 8230)
+9 of 9 checks passed

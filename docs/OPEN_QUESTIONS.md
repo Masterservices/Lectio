@@ -101,9 +101,10 @@ D-025. Later changes to the design remain possible with the owner's agreement.
 - **Why it matters:** They are native code and determine what works on Huawei phones.
 - **Options:** A. `react-native-pdf-renderer`. C. A small Lectio native module. B was removed (D-031).
 - **Recommendation after the [isolated retest](reports/L2_PDF_ISOLATED_RETEST_REPORT.md):** C, with A as
-  the fallback, pending the owner's Huawei results. Android's engine is enough for covers.
+  the fallback. On the owner's Huawei, C peaks about 23 % below A. Android's engine is enough for covers.
 - **New point:** on Android 12 and 14, this engine does not draw form fields or annotations. This
-  also affects reading with A and C. The report lists three options.
+  also affects reading with A and C. The [audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md)
+  confirms the cause and lists four options.
 - **Blocked:** L2a, yes.
 
 ## Q-012: Which Android permissions and backup behavior?

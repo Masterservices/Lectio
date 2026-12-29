@@ -1,5 +1,8 @@
 # Rapport : retest isolé des moteurs A et C, et miniatures
 
+> **Suite.** Les tests du Huawei confirment l'avantage de C au pic, environ 23,4 % de moins que A, et les deux
+> échecs de miniatures. Leur cause est établie dans l'[audit](L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md).
+
 ## 1. Statut
 
 **Terminé sur émulateur (Android 12, 14 et 15). Mesures sur le Huawei en attente.**

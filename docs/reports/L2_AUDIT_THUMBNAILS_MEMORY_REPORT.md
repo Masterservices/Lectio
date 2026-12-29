@@ -44,7 +44,7 @@ fidélité). Le texte brut n'est pas archivé ici.
 
 | Où | Fonction | Rôle |
 | --- | --- | --- |
-| Android 12 et 14, `libs/hwui/jni/pdf/PdfRenderer.cpp` | `nativeRenderPage`, lignes 74 à 110 | **Origine du manque** |
+| Android 12 et 14, `libs/hwui/jni/pdf/PdfRenderer.cpp` | `nativeRenderPage`, lignes 72 à 110 | **Origine du manque** |
 | Android 15, `pdf/framework/libs/pdfClient/page.cc` | `Page::Render`, lignes 80 à 106 | Masque les types non demandés |
 | Android 15, `pdf/framework/libs/pdfClient/page.h` | `renderFlagsAnnotsMap`, ligne 44 | Liste des types possibles |
 | Moteur C, `PlatformPdf.kt` | `render`, ligne 77 | Appelle Android, usage correct |

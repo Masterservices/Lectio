@@ -1,0 +1,122 @@
+PASS documents prepared | {'prepared': True}
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+PASS preparation: close button | True
+PASS preparation: process has ended | True
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+PASS c: finished | {'done': 'c', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '14', 'api': 34, 'build': 'sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys', 'abi': 'x86_64', 'extension': 7, 'ramMb': 3921, 'heapMb': 192}}
+OUTSIDE c: total 62 MB
+{"memory": {"engine": "c", "pid": 5606, "cold": {"total": 45, "java": 1, "native": 15, "graphics": 0, "code": 18, "other": 5, "system": 3, "nativeUsed": 19, "files": 117, "pdfs": 0}, "warm": {"total": 51, "java": 1, "native": 17, "graphics": 0, "code": 20, "other": 6, "system": 4, "nativeUsed": 19, "files": 121, "pdfs": 0}, "usage": {"samples": 248, "average": 83.3, "peak": 112, "nativePeak": 66}, "reading": {"samples": 95, "average": 88.5, "peak": 114, "nativePeak": 70, "missed": 0}, "open": null}}
+{"after": [{"seconds": 10, "memory": {"total": 57, "java": 1, "native": 19, "graphics": 0, "code": 20, "other": 10, "system": 4, "nativeUsed": 21, "files": 123, "pdfs": 0}}, {"seconds": 30, "memory": {"total": 57, "java": 1, "native": 19, "graphics": 0, "code": 20, "other": 10, "system": 4, "nativeUsed": 21, "files": 122, "pdfs": 0}}, {"seconds": 60, "memory": {"total": 57, "java": 1, "native": 19, "graphics": 0, "code": 20, "other": 10, "system": 4, "nativeUsed": 21, "files": 123, "pdfs": 0}}]}
+{"series": "cycles", "engine": "c", "values": [[52, 20, 0], [53, 20, 0], [53, 18, 0], [54, 19, 0], [54, 20, 0], [54, 20, 0], [53, 19, 0], [54, 19, 0], [54, 20, 0], [54, 20, 0], [55, 21, 0], [54, 19, 0], [55, 19, 0], [55, 20, 0], [55, 20, 0], [55, 21, 0], [54, 19, 0], [55, 20, 0], [55, 20, 0], [55, 21, 0]]}
+{"series": "thumbnails", "engine": "c", "values": [[57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [57, 21, 0], [58, 21, 0], [57, 21, 0]]}
+{"thumbnails": {"usage": {"samples": 49, "average": 61.9, "peak": 115, "nativePeak": 66}, "made": 220, "alive": 0}}
+{"stability": {"engine": "c", "shown": {"annotations": "1 pages", "arabe": "2 pages", "audit-annotations": "1 pages", "audit-formulaire": "1 pages", "audit-formulaire-reconstruire": "1 pages", "court": "5 pages", "faux": "INVALID", "formulaire": "1 pages", "geante": "1 pages", "langues": "5 pages", "long": "1000 pages", "mixte": "6 pages", "pages-abimees": "5 pages", "pdfium-annotations-1": "1 pages", "pdfium-annotations-2": "1 pages", "pdfium-plan": "1 pages", "pdfium-polices": "1 pages", "protege": "PASSWORD", "scan": "100 pages", "scans-varies": "4 pages", "transparence": "1 pages", "tronque": "INVALID", "verrou-proprietaire": "5 pages", "vide": "INVALID"}, "rapid": {"times": 60, "answers": true}, "end": {"total": 66, "java": 1, "native": 29, "graphics": 0, "code": 21, "other": 8, "system": 4, "nativeUsed": 21, "files": 123, "pdfs": 0}, "open": null}}
+{"sweep": "annotations", "engine": "c", "pages": 1, "failures": [], "ms": 11, "slowest": 2.4}
+{"sweep": "arabe", "engine": "c", "pages": 2, "failures": [], "ms": 40, "slowest": 17}
+{"sweep": "audit-annotations", "engine": "c", "pages": 1, "failures": [], "ms": 17, "slowest": 4.1}
+{"sweep": "audit-formulaire", "engine": "c", "pages": 1, "failures": [], "ms": 21, "slowest": 7.5}
+{"sweep": "audit-formulaire-reconstruire", "engine": "c", "pages": 1, "failures": [], "ms": 32, "slowest": 4.2}
+{"sweep": "court", "engine": "c", "pages": 5, "failures": [], "ms": 54, "slowest": 6.7}
+{"sweep": "faux", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 12, "slowest": 0}
+{"sweep": "formulaire", "engine": "c", "pages": 1, "failures": [], "ms": 17, "slowest": 3.3}
+{"sweep": "geante", "engine": "c", "pages": 1, "failures": [], "ms": 22, "slowest": 5.7}
+{"sweep": "langues", "engine": "c", "pages": 5, "failures": [], "ms": 61, "slowest": 10.7}
+{"sweep": "long", "engine": "c", "pages": 1000, "failures": [], "ms": 3589, "slowest": 11.4}
+{"sweep": "mixte", "engine": "c", "pages": 6, "failures": [], "ms": 52, "slowest": 11.4}
+{"sweep": "pages-abimees", "engine": "c", "pages": 5, "failures": [], "ms": 12, "slowest": 1.4}
+{"sweep": "pdfium-annotations-1", "engine": "c", "pages": 1, "failures": [], "ms": 24, "slowest": 13.4}
+{"sweep": "pdfium-annotations-2", "engine": "c", "pages": 1, "failures": [], "ms": 37, "slowest": 5.6}
+{"sweep": "pdfium-plan", "engine": "c", "pages": 1, "failures": [], "ms": 489, "slowest": 370.1}
+{"sweep": "pdfium-polices", "engine": "c", "pages": 1, "failures": [], "ms": 81, "slowest": 33.9}
+{"sweep": "protege", "engine": "c", "pages": 0, "failures": ["PASSWORD"], "ms": 7, "slowest": 0}
+{"sweep": "scan", "engine": "c", "pages": 100, "failures": [], "ms": 2703, "slowest": 39.5}
+{"sweep": "scans-varies", "engine": "c", "pages": 4, "failures": [], "ms": 248, "slowest": 120.1}
+{"sweep": "transparence", "engine": "c", "pages": 1, "failures": [], "ms": 17, "slowest": 7}
+{"sweep": "tronque", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 8, "slowest": 0}
+{"sweep": "verrou-proprietaire", "engine": "c", "pages": 5, "failures": [], "ms": 71, "slowest": 11.3}
+{"sweep": "vide", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 16, "slowest": 0}
+{"done": "c", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "14", "api": 34, "build": "sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys", "abi": "x86_64", "extension": 7, "ramMb": 3921, "heapMb": 192}}
+PASS c: no crash of the lab | none
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+PASS c: close button | True
+PASS c: process has ended | True
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+PASS c: finished | {'done': 'c', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '14', 'api': 34, 'build': 'sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys', 'abi': 'x86_64', 'extension': 7, 'ramMb': 3921, 'heapMb': 192}}
+OUTSIDE c: total 65 MB
+{"memory": {"engine": "c", "pid": 7765, "cold": {"total": 45, "java": 1, "native": 15, "graphics": 0, "code": 18, "other": 5, "system": 3, "nativeUsed": 18, "files": 115, "pdfs": 0}, "warm": {"total": 50, "java": 1, "native": 17, "graphics": 0, "code": 20, "other": 6, "system": 3, "nativeUsed": 19, "files": 122, "pdfs": 0}, "usage": {"samples": 249, "average": 82.9, "peak": 105, "nativePeak": 61}, "reading": {"samples": 95, "average": 90.6, "peak": 126, "nativePeak": 79, "missed": 0}, "open": null}}
+{"after": [{"seconds": 10, "memory": {"total": 57, "java": 1, "native": 19, "graphics": 0, "code": 20, "other": 10, "system": 4, "nativeUsed": 20, "files": 123, "pdfs": 0}}, {"seconds": 30, "memory": {"total": 57, "java": 1, "native": 19, "graphics": 0, "code": 20, "other": 10, "system": 4, "nativeUsed": 20, "files": 124, "pdfs": 0}}, {"seconds": 60, "memory": {"total": 59, "java": 1, "native": 19, "graphics": 0, "code": 21, "other": 10, "system": 6, "nativeUsed": 21, "files": 124, "pdfs": 0}}]}
+{"series": "cycles", "engine": "c", "values": [[51, 20, 0], [52, 20, 0], [53, 18, 0], [54, 19, 0], [54, 19, 0], [54, 20, 0], [54, 18, 0], [54, 19, 0], [54, 19, 0], [55, 20, 0], [55, 21, 0], [54, 19, 0], [54, 19, 0], [55, 20, 0], [55, 20, 0], [55, 21, 0], [54, 19, 0], [55, 19, 0], [55, 20, 0], [55, 20, 0]]}
+{"series": "thumbnails", "engine": "c", "values": [[59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0], [59, 21, 0]]}
+{"thumbnails": {"usage": {"samples": 49, "average": 63.1, "peak": 117, "nativePeak": 66}, "made": 220, "alive": 0}}
+{"stability": {"engine": "c", "shown": {"annotations": "1 pages", "arabe": "2 pages", "audit-annotations": "1 pages", "audit-formulaire": "1 pages", "audit-formulaire-reconstruire": "1 pages", "court": "5 pages", "faux": "INVALID", "formulaire": "1 pages", "geante": "1 pages", "langues": "5 pages", "long": "1000 pages", "mixte": "6 pages", "pages-abimees": "5 pages", "pdfium-annotations-1": "1 pages", "pdfium-annotations-2": "1 pages", "pdfium-plan": "1 pages", "pdfium-polices": "1 pages", "protege": "PASSWORD", "scan": "100 pages", "scans-varies": "4 pages", "transparence": "1 pages", "tronque": "INVALID", "verrou-proprietaire": "5 pages", "vide": "INVALID"}, "rapid": {"times": 60, "answers": true}, "end": {"total": 64, "java": 1, "native": 24, "graphics": 0, "code": 21, "other": 8, "system": 6, "nativeUsed": 21, "files": 124, "pdfs": 0}, "open": null}}
+{"sweep": "annotations", "engine": "c", "pages": 1, "failures": [], "ms": 12, "slowest": 2.7}
+{"sweep": "arabe", "engine": "c", "pages": 2, "failures": [], "ms": 33, "slowest": 10.8}
+{"sweep": "audit-annotations", "engine": "c", "pages": 1, "failures": [], "ms": 28, "slowest": 3.5}
+{"sweep": "audit-formulaire", "engine": "c", "pages": 1, "failures": [], "ms": 25, "slowest": 6.9}
+{"sweep": "audit-formulaire-reconstruire", "engine": "c", "pages": 1, "failures": [], "ms": 15, "slowest": 4.2}
+{"sweep": "court", "engine": "c", "pages": 5, "failures": [], "ms": 64, "slowest": 10.8}
+{"sweep": "faux", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 11, "slowest": 0}
+{"sweep": "formulaire", "engine": "c", "pages": 1, "failures": [], "ms": 36, "slowest": 13.8}
+{"sweep": "geante", "engine": "c", "pages": 1, "failures": [], "ms": 25, "slowest": 5.9}
+{"sweep": "langues", "engine": "c", "pages": 5, "failures": [], "ms": 81, "slowest": 13.8}
+{"sweep": "long", "engine": "c", "pages": 1000, "failures": [], "ms": 3547, "slowest": 13.5}
+{"sweep": "mixte", "engine": "c", "pages": 6, "failures": [], "ms": 42, "slowest": 11}
+{"sweep": "pages-abimees", "engine": "c", "pages": 5, "failures": [], "ms": 27, "slowest": 1.4}
+{"sweep": "pdfium-annotations-1", "engine": "c", "pages": 1, "failures": [], "ms": 26, "slowest": 8.5}
+{"sweep": "pdfium-annotations-2", "engine": "c", "pages": 1, "failures": [], "ms": 29, "slowest": 8.9}
+{"sweep": "pdfium-plan", "engine": "c", "pages": 1, "failures": [], "ms": 462, "slowest": 334.9}
+{"sweep": "pdfium-polices", "engine": "c", "pages": 1, "failures": [], "ms": 89, "slowest": 33.1}
+{"sweep": "protege", "engine": "c", "pages": 0, "failures": ["PASSWORD"], "ms": 7, "slowest": 0}
+{"sweep": "scan", "engine": "c", "pages": 100, "failures": [], "ms": 2695, "slowest": 40.1}
+{"sweep": "scans-varies", "engine": "c", "pages": 4, "failures": [], "ms": 254, "slowest": 124}
+{"sweep": "transparence", "engine": "c", "pages": 1, "failures": [], "ms": 17, "slowest": 6.3}
+{"sweep": "tronque", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 37, "slowest": 0}
+{"sweep": "verrou-proprietaire", "engine": "c", "pages": 5, "failures": [], "ms": 49, "slowest": 18.3}
+{"sweep": "vide", "engine": "c", "pages": 0, "failures": ["INVALID"], "ms": 10, "slowest": 0}
+{"done": "c", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "14", "api": 34, "build": "sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys", "abi": "x86_64", "extension": 7, "ramMb": 3921, "heapMb": 192}}
+PASS c: no crash of the lab | none
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+PASS c: close button | True
+PASS c: process has ended | True
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+FAIL results can be shared | False
+NOTE dialog of another application closed: Pixel Launcher isn't responding

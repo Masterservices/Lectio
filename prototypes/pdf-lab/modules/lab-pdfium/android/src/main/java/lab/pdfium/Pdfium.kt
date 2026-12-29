@@ -21,6 +21,12 @@ object Pdfium {
   /** What Android 12 and 14 ask of PDFium. Separates a missing option from a different version. */
   const val PLAIN = 2
 
+  /**
+   * PDFium keeps the data of every page it has read until the document is closed: about 0.8 MB for
+   * each scanned page. Reopening costs less than 1 ms on the test files, so it bounds the memory.
+   */
+  private const val PAGES_BEFORE_REOPENING = 8
+
   init {
     System.loadLibrary("labpdfium")
   }
@@ -29,6 +35,7 @@ object Pdfium {
   val dispatcher = executor.asCoroutineDispatcher()
   private var path = ""
   private var handle = 0L
+  private var drawn = 0
 
   fun run(task: () -> Unit) = executor.execute(task)
 
@@ -51,6 +58,7 @@ object Pdfium {
     if (handle != 0L) nativeClose(handle)
     handle = 0L
     path = ""
+    drawn = 0
   }
 
   fun info(source: String): Map<String, Any> = coded {
@@ -62,12 +70,14 @@ object Pdfium {
   }
 
   fun render(source: String, index: Int, width: Int, mode: Int = COMPLETE): Bitmap = coded {
+    if (drawn >= PAGES_BEFORE_REOPENING) close()
     val pdf = open(source)
     val ratio = nativeRatio(pdf, index)
     if (ratio <= 0) throw LabException("PAGE", "Page ${index + 1} illisible")
     val height = (width * ratio).toInt().coerceIn(1, 8192)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     bitmap.eraseColor(Color.WHITE)
+    drawn++
     if (!nativeRender(pdf, index, bitmap, mode)) {
       bitmap.recycle()
       throw LabException("PAGE", "Page ${index + 1} non dessinée")

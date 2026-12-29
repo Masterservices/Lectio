@@ -256,7 +256,7 @@ export function Comparison({ onEarlier }: { onEarlier: () => void }) {
               </>
             )
           )}
-          {next !== 'dessin' && (
+          {(!!journal.drawing || !!journal.timing || Object.keys(journal.memory).length > 0) && (
             <>
               <Text style={styles.heading}>Résultats</Text>
               <Button

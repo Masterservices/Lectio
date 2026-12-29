@@ -1,0 +1,76 @@
+PASS documents prepared | {'prepared': True}
+PASS preparation: close button | True
+PASS preparation: process has ended | True
+PASS p: finished | {'done': 'p', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '12', 'api': 31, 'build': 'sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys', 'abi': 'x86_64', 'extension': 1, 'ramMb': 3916, 'heapMb': 192}}
+OUTSIDE p: total 74 MB
+{"memory": {"engine": "p", "pid": 6060, "cold": {"total": 45, "java": 2, "native": 15, "graphics": 0, "code": 18, "other": 4, "system": 4, "nativeUsed": 18, "files": 107, "pdfs": 0}, "warm": {"total": 52, "java": 2, "native": 17, "graphics": 0, "code": 22, "other": 5, "system": 4, "nativeUsed": 18, "files": 115, "pdfs": 0}, "usage": {"samples": 251, "average": 82.3, "peak": 99, "nativePeak": 61}, "reading": {"samples": 97, "average": 106.5, "peak": 144, "nativePeak": 105, "missed": 0}, "open": [0, 0, 0]}}
+{"after": [{"seconds": 10, "memory": {"total": 57, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 4, "nativeUsed": 16, "files": 117, "pdfs": 0}}, {"seconds": 30, "memory": {"total": 57, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 4, "nativeUsed": 16, "files": 117, "pdfs": 0}}, {"seconds": 60, "memory": {"total": 57, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 4, "nativeUsed": 16, "files": 116, "pdfs": 0}}]}
+{"series": "cycles", "engine": "p", "values": [[53, 19, 0], [54, 19, 0], [55, 17, 0], [55, 18, 0], [55, 18, 0], [56, 18, 0], [55, 17, 0], [55, 17, 0], [55, 17, 0], [56, 18, 0], [56, 18, 0], [55, 16, 0], [56, 17, 0], [56, 17, 0], [56, 17, 0], [57, 18, 0], [56, 15, 0], [56, 16, 0], [56, 16, 0], [57, 16, 0]]}
+{"series": "thumbnails", "engine": "p", "values": [[59, 16, 0], [59, 16, 0], [59, 16, 0], [59, 15, 0], [60, 15, 0], [59, 15, 0], [60, 15, 0], [60, 15, 0], [60, 15, 0], [60, 14, 0], [60, 14, 0], [60, 14, 0], [60, 14, 0], [60, 14, 0], [60, 14, 0], [60, 13, 0], [60, 13, 0], [60, 13, 0], [60, 13, 0], [60, 13, 0]]}
+{"thumbnails": {"usage": {"samples": 41, "average": 59.9, "peak": 64, "nativePeak": 25}, "made": 220, "alive": 0}}
+{"stability": {"engine": "p", "shown": {"annotations": "1 pages", "arabe": "2 pages", "audit-annotations": "1 pages", "audit-formulaire": "1 pages", "audit-formulaire-reconstruire": "1 pages", "court": "5 pages", "faux": "INVALID", "formulaire": "1 pages", "geante": "1 pages", "langues": "5 pages", "long": "1000 pages", "mixte": "6 pages", "pages-abimees": "5 pages", "pdfium-annotations-1": "1 pages", "pdfium-annotations-2": "1 pages", "pdfium-plan": "1 pages", "pdfium-polices": "1 pages", "protege": "PASSWORD", "scan": "100 pages", "scans-varies": "4 pages", "transparence": "1 pages", "tronque": "INVALID", "verrou-proprietaire": "5 pages", "vide": "INVALID"}, "rapid": {"times": 60, "answers": true}, "end": {"total": 72, "java": 2, "native": 32, "graphics": 0, "code": 22, "other": 7, "system": 5, "nativeUsed": 8, "files": 117, "pdfs": 0}, "open": [0, 0, 0]}}
+{"sweep": "annotations", "engine": "p", "pages": 1, "failures": [], "ms": 3, "slowest": 3}
+{"sweep": "arabe", "engine": "p", "pages": 2, "failures": [], "ms": 8, "slowest": 5}
+{"sweep": "audit-annotations", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 1.9}
+{"sweep": "audit-formulaire", "engine": "p", "pages": 1, "failures": [], "ms": 3, "slowest": 2.3}
+{"sweep": "audit-formulaire-reconstruire", "engine": "p", "pages": 1, "failures": [], "ms": 4, "slowest": 3.7}
+{"sweep": "court", "engine": "p", "pages": 5, "failures": [], "ms": 14, "slowest": 5.5}
+{"sweep": "faux", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 1, "slowest": 0}
+{"sweep": "formulaire", "engine": "p", "pages": 1, "failures": [], "ms": 4, "slowest": 3.1}
+{"sweep": "geante", "engine": "p", "pages": 1, "failures": [], "ms": 7, "slowest": 7}
+{"sweep": "langues", "engine": "p", "pages": 5, "failures": [], "ms": 37, "slowest": 13.5}
+{"sweep": "long", "engine": "p", "pages": 1000, "failures": [], "ms": 1462, "slowest": 13.4}
+{"sweep": "mixte", "engine": "p", "pages": 6, "failures": [], "ms": 11, "slowest": 2.9}
+{"sweep": "pages-abimees", "engine": "p", "pages": 5, "failures": [], "ms": 2, "slowest": 0.4}
+{"sweep": "pdfium-annotations-1", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 1.7}
+{"sweep": "pdfium-annotations-2", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 1.5}
+{"sweep": "pdfium-plan", "engine": "p", "pages": 1, "failures": [], "ms": 144, "slowest": 143.4}
+{"sweep": "pdfium-polices", "engine": "p", "pages": 1, "failures": [], "ms": 30, "slowest": 26.9}
+{"sweep": "protege", "engine": "p", "pages": 0, "failures": ["PASSWORD"], "ms": 0, "slowest": 0}
+{"sweep": "scan", "engine": "p", "pages": 100, "failures": [], "ms": 1962, "slowest": 32.2}
+{"sweep": "scans-varies", "engine": "p", "pages": 4, "failures": [], "ms": 107, "slowest": 45.3}
+{"sweep": "transparence", "engine": "p", "pages": 1, "failures": [], "ms": 4, "slowest": 3.5}
+{"sweep": "tronque", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 0, "slowest": 0}
+{"sweep": "verrou-proprietaire", "engine": "p", "pages": 5, "failures": [], "ms": 9, "slowest": 2.5}
+{"sweep": "vide", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 0, "slowest": 0}
+{"done": "p", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "12", "api": 31, "build": "sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys", "abi": "x86_64", "extension": 1, "ramMb": 3916, "heapMb": 192}}
+PASS p: no crash of the lab | none
+PASS p: close button | True
+PASS p: process has ended | True
+PASS p: finished | {'done': 'p', 'device': {'maker': 'Google', 'model': 'sdk_gphone64_x86_64', 'android': '12', 'api': 31, 'build': 'sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys', 'abi': 'x86_64', 'extension': 1, 'ramMb': 3916, 'heapMb': 192}}
+OUTSIDE p: total 75 MB
+{"memory": {"engine": "p", "pid": 7879, "cold": {"total": 46, "java": 2, "native": 15, "graphics": 0, "code": 18, "other": 4, "system": 4, "nativeUsed": 18, "files": 107, "pdfs": 0}, "warm": {"total": 53, "java": 2, "native": 17, "graphics": 0, "code": 22, "other": 5, "system": 4, "nativeUsed": 18, "files": 115, "pdfs": 0}, "usage": {"samples": 251, "average": 82.8, "peak": 96, "nativePeak": 57}, "reading": {"samples": 97, "average": 106.6, "peak": 145, "nativePeak": 105, "missed": 0}, "open": [0, 0, 0]}}
+{"after": [{"seconds": 10, "memory": {"total": 58, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 5, "nativeUsed": 16, "files": 117, "pdfs": 0}}, {"seconds": 30, "memory": {"total": 58, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 5, "nativeUsed": 16, "files": 116, "pdfs": 0}}, {"seconds": 60, "memory": {"total": 58, "java": 2, "native": 19, "graphics": 0, "code": 22, "other": 7, "system": 5, "nativeUsed": 16, "files": 117, "pdfs": 0}}]}
+{"series": "cycles", "engine": "p", "values": [[54, 19, 0], [55, 19, 0], [55, 17, 0], [56, 18, 0], [56, 18, 0], [56, 18, 0], [55, 17, 0], [56, 17, 0], [56, 17, 0], [57, 18, 0], [57, 18, 0], [56, 16, 0], [57, 17, 0], [57, 17, 0], [57, 17, 0], [57, 18, 0], [56, 15, 0], [57, 16, 0], [57, 16, 0], [57, 17, 0]]}
+{"series": "thumbnails", "engine": "p", "values": [[61, 16, 0], [61, 16, 0], [61, 16, 0], [61, 15, 0], [61, 15, 0], [61, 15, 0], [61, 15, 0], [61, 15, 0], [61, 15, 0], [61, 14, 0], [61, 14, 0], [61, 14, 0], [61, 14, 0], [61, 14, 0], [61, 14, 0], [61, 14, 0], [61, 13, 0], [61, 13, 0], [61, 13, 0], [61, 13, 0]]}
+{"thumbnails": {"usage": {"samples": 41, "average": 61, "peak": 61, "nativePeak": 21}, "made": 220, "alive": 0}}
+{"stability": {"engine": "p", "shown": {"annotations": "1 pages", "arabe": "2 pages", "audit-annotations": "1 pages", "audit-formulaire": "1 pages", "audit-formulaire-reconstruire": "1 pages", "court": "5 pages", "faux": "INVALID", "formulaire": "1 pages", "geante": "1 pages", "langues": "5 pages", "long": "1000 pages", "mixte": "6 pages", "pages-abimees": "5 pages", "pdfium-annotations-1": "1 pages", "pdfium-annotations-2": "1 pages", "pdfium-plan": "1 pages", "pdfium-polices": "1 pages", "protege": "PASSWORD", "scan": "100 pages", "scans-varies": "4 pages", "transparence": "1 pages", "tronque": "INVALID", "verrou-proprietaire": "5 pages", "vide": "INVALID"}, "rapid": {"times": 60, "answers": true}, "end": {"total": 74, "java": 2, "native": 32, "graphics": 0, "code": 23, "other": 8, "system": 6, "nativeUsed": 8, "files": 117, "pdfs": 0}, "open": [0, 0, 0]}}
+{"sweep": "annotations", "engine": "p", "pages": 1, "failures": [], "ms": 3, "slowest": 2.6}
+{"sweep": "arabe", "engine": "p", "pages": 2, "failures": [], "ms": 7, "slowest": 4.8}
+{"sweep": "audit-annotations", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 2.2}
+{"sweep": "audit-formulaire", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 2}
+{"sweep": "audit-formulaire-reconstruire", "engine": "p", "pages": 1, "failures": [], "ms": 4, "slowest": 3.5}
+{"sweep": "court", "engine": "p", "pages": 5, "failures": [], "ms": 9, "slowest": 3.4}
+{"sweep": "faux", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 1, "slowest": 0}
+{"sweep": "formulaire", "engine": "p", "pages": 1, "failures": [], "ms": 7, "slowest": 6.7}
+{"sweep": "geante", "engine": "p", "pages": 1, "failures": [], "ms": 7, "slowest": 6.4}
+{"sweep": "langues", "engine": "p", "pages": 5, "failures": [], "ms": 34, "slowest": 9.3}
+{"sweep": "long", "engine": "p", "pages": 1000, "failures": [], "ms": 1423, "slowest": 8.3}
+{"sweep": "mixte", "engine": "p", "pages": 6, "failures": [], "ms": 14, "slowest": 3.4}
+{"sweep": "pages-abimees", "engine": "p", "pages": 5, "failures": [], "ms": 1, "slowest": 0.3}
+{"sweep": "pdfium-annotations-1", "engine": "p", "pages": 1, "failures": [], "ms": 2, "slowest": 2}
+{"sweep": "pdfium-annotations-2", "engine": "p", "pages": 1, "failures": [], "ms": 1, "slowest": 1.3}
+{"sweep": "pdfium-plan", "engine": "p", "pages": 1, "failures": [], "ms": 124, "slowest": 123.6}
+{"sweep": "pdfium-polices", "engine": "p", "pages": 1, "failures": [], "ms": 24, "slowest": 22.5}
+{"sweep": "protege", "engine": "p", "pages": 0, "failures": ["PASSWORD"], "ms": 0, "slowest": 0}
+{"sweep": "scan", "engine": "p", "pages": 100, "failures": [], "ms": 1941, "slowest": 35.1}
+{"sweep": "scans-varies", "engine": "p", "pages": 4, "failures": [], "ms": 104, "slowest": 43.5}
+{"sweep": "transparence", "engine": "p", "pages": 1, "failures": [], "ms": 4, "slowest": 3.6}
+{"sweep": "tronque", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 0, "slowest": 0}
+{"sweep": "verrou-proprietaire", "engine": "p", "pages": 5, "failures": [], "ms": 12, "slowest": 3.4}
+{"sweep": "vide", "engine": "p", "pages": 0, "failures": ["INVALID"], "ms": 0, "slowest": 0}
+{"done": "p", "device": {"maker": "Google", "model": "sdk_gphone64_x86_64", "android": "12", "api": 31, "build": "sdk_gphone64_x86_64-userdebug 12 SE1A.220826.008 10564458 dev-keys", "abi": "x86_64", "extension": 1, "ramMb": 3916, "heapMb": 192}}
+PASS p: no crash of the lab | none
+PASS p: close button | True
+PASS p: process has ended | True
+FAIL results can be shared | False

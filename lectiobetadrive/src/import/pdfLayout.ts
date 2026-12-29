@@ -136,15 +136,10 @@ function bodySize(pages: PdfPage[]): { size: number; font: string } {
 }
 
 function isRtl(fragments: Fragment[]): boolean {
-  let rtl = 0;
-  let total = 0;
-  for (const { text } of fragments) {
-    for (const letter of text) {
-      if (rtlLetter.test(letter)) rtl += 1;
-      if (/\p{L}/u.test(letter)) total += 1;
-    }
-  }
-  return rtl > total / 2;
+  const text = fragments.map((fragment) => fragment.text).join('');
+  if (!rtlLetter.test(text)) return false;
+  const count = (letters: RegExp) => text.match(letters)?.length ?? 0;
+  return count(new RegExp(rtlLetter, 'g')) > count(/\p{L}/gu) / 2;
 }
 
 /** A large first letter that opens a chapter sits lower than its line. */
@@ -576,7 +571,8 @@ function joinLines(lines: Line[], words: Set<string>): { text: string; breaks: [
     const next = line.text;
     if (!next) continue;
     let join = text ? ' ' : '';
-    const broken = /([\p{L}\p{M}]+)[-\u2010\u00AD\u00AC]$/u.exec(text);
+    // Only the end of the text matters: a paragraph can be long.
+    const broken = /[-\u2010\u00AD\u00AC]/.test(text.slice(-1)) ? /([\p{L}\p{M}]+).$/u.exec(text.slice(-80)) : null;
     const start = /^[\p{Ll}\p{M}]+/u.exec(next)?.[0];
     if (broken && start) {
       const whole = `${broken[1]}${start}`.toLowerCase();

@@ -88,8 +88,11 @@ const setPhrases: Partial<Record<TextLanguage, string[]>> = {
 
 /** Number of words of the set phrase that begins the list, or 0. */
 export function setPhraseLength(following: readonly string[], language: TextLanguage): number {
+  const first = `${bareWord(following[0] ?? '')} `;
+  const possible = setPhrases[language]?.filter((known) => known.startsWith(first));
+  if (!possible?.length) return 0;
   const text = `${following.map(bareWord).join(' ')} `;
-  const phrase = setPhrases[language]?.find((known) => text.startsWith(`${known} `));
+  const phrase = possible.find((known) => text.startsWith(`${known} `));
   return phrase ? phrase.split(' ').length : 0;
 }
 
@@ -102,13 +105,22 @@ const elision = /^(?:l|d|j|n|s|m|t|c|qu|jusqu|lorsqu|puisqu|quoiqu|quelqu)['’]
 /** Arabic vowel signs are optional in writing, so they must not hide a word. */
 const vowelSigns = /[\u064B-\u0652]/g;
 
+/** A novel has 130,000 words but only a few thousand different ones: each is worked out once. */
+const bareWords = new Map<string, string>();
+
 /** Lower-case letters and inner apostrophes only: "« L'œil, »" gives "l'œil". */
 export function bareWord(word: string): string {
-  return word
-    .toLowerCase()
-    .replace(/^[^\p{L}\p{N}]+/u, '')
-    .replace(/[^\p{L}\p{N}\p{M}]+$/u, '')
-    .replace(vowelSigns, '');
+  let bare = bareWords.get(word);
+  if (bare === undefined) {
+    bare = word
+      .toLowerCase()
+      .replace(/^[^\p{L}\p{N}]+/u, '')
+      .replace(/[^\p{L}\p{N}\p{M}]+$/u, '')
+      .replace(vowelSigns, '');
+    if (bareWords.size >= 50_000) bareWords.clear();
+    bareWords.set(word, bare);
+  }
+  return bare;
 }
 
 export function isEnclitic(word: string): boolean {

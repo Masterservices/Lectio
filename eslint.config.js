@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['prototypes/**', 'dist/**', '.expo/**', 'android/**', 'ios/**', 'expo-env.d.ts'] },
+  { ignores: ['prototypes/**', 'lectiobetadrive/**', 'dist/**', '.expo/**', 'android/**', 'ios/**', 'expo-env.d.ts'] },
   {
     files: ['scripts/**/*.js', '*.config.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },

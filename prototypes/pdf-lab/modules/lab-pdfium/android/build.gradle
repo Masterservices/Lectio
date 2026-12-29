@@ -1,0 +1,36 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'lab.pdfium'
+version = '0.1.0'
+
+android {
+  namespace "lab.pdfium"
+  if (rootProject.ext.has('ndkVersion')) {
+    ndkVersion rootProject.ext.ndkVersion
+  }
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    ndk {
+      abiFilters 'arm64-v8a', 'x86_64'
+    }
+    externalNativeBuild {
+      cmake {
+        arguments '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path 'src/main/cpp/CMakeLists.txt'
+    }
+  }
+}
+
+dependencies {
+  // Read only: engine C is called exactly as it is.
+  implementation project(':lab-probe')
+}

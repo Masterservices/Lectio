@@ -42,7 +42,8 @@ def lines() -> list[dict]:
 
 def start(query: str | None = None) -> None:
     if query is None:
-        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+        # The lab now opens on the PDFium comparison: this link leads to the earlier tests.
+        adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://anciens' {APP}")
     else:
         adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://auto?{query}' {APP}")
 
@@ -150,7 +151,7 @@ def measure(step: str) -> dict:
 
 def by_hand(out: pathlib.Path) -> None:
     """What the tester does, without the long measurements."""
-    adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
+    start()
     check('first launch asks to close', wait_for("^Fermer l’application$"))
     check('left', tap("^Fermer l’application$"))
     time.sleep(3)
@@ -228,6 +229,59 @@ def audit(out: pathlib.Path) -> None:
     adb('shell', 'am', 'force-stop', APP)
 
 
+def compare(link: str) -> None:
+    adb('shell', f"am start -W -a android.intent.action.VIEW -d 'pdflab://comparer?{link}' {APP}")
+
+
+def leave_comparison(step: str) -> None:
+    before = pid()
+    check(f'{step}: close button', tap('^Fermer le labo$'))
+    time.sleep(15)
+    check(f'{step}: process has ended', not pid() or pid() != before)
+
+
+def pdfium(steps: list[str], out: pathlib.Path) -> None:
+    """Engines A and C and direct PDFium, one step per process."""
+    compare('')
+    check('documents prepared', wait_line('prepared', 60))
+    leave_comparison('preparation')
+    for number, step in enumerate(steps):
+        adb('logcat', '-c')
+        screen()
+        compare(step)
+        done = wait_line('done', 900)
+        check(f'{step}: finished', done)
+        outside = adb('shell', 'dumpsys', 'meminfo', APP)
+        total = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', outside)
+        print(f"OUTSIDE {step}: total {int(next(filter(None, total.groups()))) // 1024 if total else '?'} MB", flush=True)
+        found = lines()
+        for line in found:
+            print(json.dumps(line, ensure_ascii=False), flush=True)
+        (out / f'{step}-{number + 1}.json').write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding='utf-8')
+        crash = adb('logcat', '-d', '-b', 'crash', '-t', '200')
+        check(f'{step}: no crash of the lab', 'none' if APP not in crash else '')
+        if step == 'dessin':
+            folder = f'/sdcard/Android/data/{APP}/files'
+            for name in adb('shell', 'ls', f'{folder}/audit').split():
+                data = adb('exec-out', 'cat', f'{folder}/audit/{name}', binary=True)
+                (out / name).write_bytes(data)
+                print('IMAGE', name, base64.b64encode(data).decode(), flush=True)
+            adb('pull', f'{folder}/pdfium', str(out / 'pdfium'))
+        if done:
+            leave_comparison(step)
+        adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    check('results can be shared', tap('^Partager la comparaison$', 40) and wait_for('comparaison A, C, P'))
+    adb('shell', 'input', 'keyevent', 'BACK')
+    if steps == ['dessin', 'temps']:
+        adb('shell', 'am', 'force-stop', APP)
+        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+        check('PDFium by hand', tap('^Formulaire$', 40) and wait_for('Formulaire. 1 pages'))
+        check('closed by hand', tap('^Fermer$') and tap('^Ouvrir les tests précédents$', 40))
+        check('earlier tests still there', wait_for('Labo PDF Lectio 0.2'))
+    adb('shell', 'am', 'force-stop', APP)
+
+
 def main() -> None:
     group = sys.argv[1]
     out = pathlib.Path(sys.argv[2])
@@ -237,7 +291,9 @@ def main() -> None:
     # A smaller screen would make every engine look lighter than on a phone.
     assert '1080x2340' in size, 'The emulator does not have the expected screen'
     results = {}
-    if group == 'audit':
+    if group.startswith('pdfium-'):
+        pdfium(group.split('-')[1:], out)
+    elif group == 'audit':
         audit(out)
     elif group == 'miniatures':
         by_hand(out)

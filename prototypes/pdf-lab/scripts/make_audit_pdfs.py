@@ -236,4 +236,5 @@ def case(document: str, kind: str, column: str, row: int, index: int, content: d
     }
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,542 @@
+[
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "soulignement",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Underline",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "soulignement",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Underline",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.1021,
+   0.5882,
+   0.1449
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "barre",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/StrikeOut",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "barre",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/StrikeOut",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.19,
+   0.5882,
+   0.2328
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ondule",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Squiggly",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ondule",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Squiggly",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.2779,
+   0.5882,
+   0.3207
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ligne",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Line",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ligne",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Line",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.3658,
+   0.5882,
+   0.4086
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ellipse",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Circle",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ellipse",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Circle",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.4537,
+   0.5882,
+   0.4964
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "polygone",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Polygon",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "polygone",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Polygon",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.5416,
+   0.5882,
+   0.5843
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ligne-brisee",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/PolyLine",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.6295,
+   0.4067,
+   0.6722
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "ligne-brisee",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/PolyLine",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.6295,
+   0.5882,
+   0.6722
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "insertion",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Caret",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.7173,
+   0.4067,
+   0.7601
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "insertion",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Caret",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.7173,
+   0.5882,
+   0.7601
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "fichier-joint",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/FileAttachment",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.8052,
+   0.4067,
+   0.848
+  ]
+ },
+ {
+  "document": "pdfium-annotations-1",
+  "kind": "fichier-joint",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/FileAttachment",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.8052,
+   0.5882,
+   0.848
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "lien",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Link",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.1021,
+   0.4067,
+   0.1449
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "lien",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Link",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.1021,
+   0.5882,
+   0.1449
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "filigrane",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Watermark",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.19,
+   0.4067,
+   0.2328
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "filigrane",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Watermark",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.19,
+   0.5882,
+   0.2328
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "caviardage",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Redact",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.2779,
+   0.4067,
+   0.3207
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "caviardage",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Redact",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.2779,
+   0.5882,
+   0.3207
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "son",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Sound",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.3658,
+   0.4067,
+   0.4086
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "son",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Sound",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.3658,
+   0.5882,
+   0.4086
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "fenetre",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Popup",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.4537,
+   0.4067,
+   0.4964
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "fenetre",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Popup",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.4537,
+   0.5882,
+   0.4964
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "ecran",
+  "column": "Apparence enregistrée",
+  "file": {
+   "type": "/Screen",
+   "value": "",
+   "state": "",
+   "appearance": "enregistrée",
+   "flags": 4
+  },
+  "box": [
+   0.2521,
+   0.5416,
+   0.4067,
+   0.5843
+  ]
+ },
+ {
+  "document": "pdfium-annotations-2",
+  "kind": "ecran",
+  "column": "Sans apparence",
+  "file": {
+   "type": "/Screen",
+   "value": "",
+   "state": "",
+   "appearance": "absente",
+   "flags": 4
+  },
+  "box": [
+   0.4336,
+   0.5416,
+   0.5882,
+   0.5843
+  ]
+ }
+]

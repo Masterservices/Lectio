@@ -50,6 +50,7 @@ jobs:
         run: |
           npm ci
           npm run typecheck
+          modules/lab-pdfium/get_pdfium.sh
           npx expo prebuild --platform android --no-install
           cd android
           ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
@@ -57,7 +58,7 @@ jobs:
       - name: Describe the file
         run: |
           sha256sum lectio-pdf-lab.apk
-          unzip -v lectio-pdf-lab.apk | grep -E 'arm64-v8a|classes|files$' | sort -k3 -n
+          unzip -v lectio-pdf-lab.apk | grep -E 'arm64-v8a|classes|pdfium|files$' | sort -k3 -n
           "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/aapt2" dump badging lectio-pdf-lab.apk | grep -E 'package|permission|sdk|targetSdk'
       - uses: actions/upload-artifact@v4
         with:
@@ -77,6 +78,18 @@ jobs:
         include:
           - { api: 35, group: miniatures }
           - { api: 35, group: audit }
+          - { api: 31, group: pdfium-dessin-temps }
+          - { api: 31, group: pdfium-a-a }
+          - { api: 31, group: pdfium-c-c }
+          - { api: 31, group: pdfium-p-p }
+          - { api: 34, group: pdfium-dessin-temps }
+          - { api: 34, group: pdfium-a-a }
+          - { api: 34, group: pdfium-c-c }
+          - { api: 34, group: pdfium-p-p }
+          - { api: 35, group: pdfium-dessin-temps }
+          - { api: 35, group: pdfium-a-a }
+          - { api: 35, group: pdfium-c-c }
+          - { api: 35, group: pdfium-p-p }
     name: ${{ matrix.group }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4

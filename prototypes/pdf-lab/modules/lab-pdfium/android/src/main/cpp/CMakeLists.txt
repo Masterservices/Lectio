@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.22)
+project(lab_pdfium C)
+
+# Downloaded and checked by get_pdfium.sh. Gradle adds this file to the application by itself.
+set(PDFIUM ${CMAKE_SOURCE_DIR}/../../../pdfium)
+add_library(pdfium SHARED IMPORTED)
+set_target_properties(pdfium PROPERTIES
+  IMPORTED_LOCATION ${PDFIUM}/${ANDROID_ABI}/libpdfium.so
+  INTERFACE_INCLUDE_DIRECTORIES ${PDFIUM}/include)
+
+add_library(labpdfium SHARED core.c jni.c)
+target_compile_options(labpdfium PRIVATE -Wall -Werror -fvisibility=hidden)
+target_link_libraries(labpdfium pdfium jnigraphics)

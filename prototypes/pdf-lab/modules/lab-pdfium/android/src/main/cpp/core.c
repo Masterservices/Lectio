@@ -8,6 +8,8 @@
 
 LabCounters lab_counters;
 
+double lab_start_ms = 0;
+
 static double now(void) {
   struct timespec time;
   clock_gettime(CLOCK_MONOTONIC, &time);
@@ -40,6 +42,7 @@ LabDocument* lab_open_timed(const char* path, const char* password, unsigned lon
   }
   double started = now();
   ms[0] = started - start;
+  if (!lab_start_ms) lab_start_ms = ms[0];
   ms[1] = ms[2] = 0;
   *error = FPDF_ERR_SUCCESS;
   FPDF_DOCUMENT document = FPDF_LoadDocument(path, password);

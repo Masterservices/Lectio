@@ -17,6 +17,7 @@ export const ways = ['lecture A', 'lecture C', 'lecture P', 'miniature C', 'mini
 type Way = (typeof ways)[number];
 
 export interface Details {
+  start: number[];
   settings: { document: string; rows: Setting[] }[];
   explained: { document: string; page: number; c: Explanation; p: Explanation }[];
   cases: { document: string; kind: string; column: string; seen: Partial<Record<Way, string>> }[];
@@ -29,7 +30,8 @@ const settingDocuments = ['formulaire', 'annotations', 'audit-formulaire', 'lang
 
 export async function testDetails(stage: Stage): Promise<Details> {
   await probe.keepScreenOn(true);
-  const details: Details = { settings: [], explained: [], cases: [], hidden: [], phases: [], sheets: [] };
+  const start = await final.start(stage.documents.court!);
+  const details: Details = { start, settings: [], explained: [], cases: [], hidden: [], phases: [], sheets: [] };
   for (const document of settingDocuments) {
     stage.status(`Réglages des miniatures : ${document}`);
     details.settings.push({ document, rows: await final.settings(stage.documents[document]!, 0, 480) });
@@ -109,6 +111,8 @@ export interface LifeCycle {
   start: State;
   /** The same work repeated: a leak would grow at every pass. */
   passes: { name: string; state: State }[][];
+  /** Thumbnails only, nothing on screen: 440 more images each time. */
+  loops: State[];
   /** Pages the reader never showed within 4 s, and documents whose answer was not the expected one. */
   missed: string[];
   end: State;
@@ -178,9 +182,8 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
       }
       await close();
     }],
-    ['80 miniatures', async () => {
+    ['220 miniatures', async () => {
       if (engine === 'a') return; // This package cannot draw without its view.
-      const sources = ['langues', 'formulaire', 'annotations', 'scans-varies'].map((name) => stage.documents[name]!);
       for (let turn = 0; turn < 20; turn++) await pdfium.thumbnailCycle(engine, sources, 320);
     }],
     ['30 fermetures immédiates', async () => {
@@ -204,6 +207,7 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
     }],
   ];
   const direct = engine === 'p';
+  const sources = ['langues', 'formulaire', 'annotations', 'scans-varies'].map((name) => stage.documents[name]!);
   stage.status('Repos avant le test');
   await wait(5000);
   const start = await final.state(direct);
@@ -218,9 +222,15 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
     }
     result.push(states);
   }
+  const loops: State[] = [];
+  for (let loop = 1; loop <= 6 && engine !== 'a'; loop++) {
+    stage.status(`Miniatures sans affichage, ${loop} sur 6`);
+    for (let turn = 0; turn < 40; turn++) await pdfium.thumbnailCycle(engine, sources, 320);
+    loops.push(await final.state(direct));
+  }
   stage.status('Repos de 60 secondes, tout est fermé');
   await wait(60000);
   const end = await final.state(direct);
   await probe.keepScreenOn(false);
-  return { engine, start, passes: result, missed, end };
+  return { engine, start, passes: result, loops, missed, end };
 }

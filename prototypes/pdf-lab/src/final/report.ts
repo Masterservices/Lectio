@@ -16,7 +16,7 @@ const middle = (rows: number[][]) => (rows[0] ?? []).map((_, index) => tenth(med
 const held = ({ made, alive, open }: State) =>
   open ? `, images ${alive} gardées sur ${made}, documents ${open[0]}, champs ${open[1]}, pages ${open[2]}` : '';
 const line = (state: State) =>
-  `native ${state.nativeKb} Ko, Java ${state.javaKb} Ko, total ${state.total} Mo, PDF ouverts ${state.files}${held(state)}`;
+  `native ${state.usedKb} Ko (compteur Android ${state.nativeKb}), Java ${state.javaKb} Ko, total ${state.total} Mo, PDF ouverts ${state.files}${held(state)}`;
 
 /** Short text the tester can send. It holds no document of theirs. */
 export function finalText({ details, cycles, interrupted }: Journal): string {
@@ -46,6 +46,7 @@ export function finalText({ details, cycles, interrupted }: Journal): string {
     }
     lines.push('', '== Temps par étape en ms, 1080 points', 'C : ouvrir + lire la page 1 ; PDFium : démarrer + ouvrir + préparer les champs');
     lines.push('page, C : lire + dessiner + libérer ; page, PDFium : lire + dessiner + champs + libérer');
+    lines.push(`premier usage de PDFium : ${tenth(details.start[0]!)}, dont démarrage ${tenth(details.start[1]!)}`);
     for (const { document, engine, rounds, first } of details.phases) {
       const each = rounds[0]!.pages.map((_, index) => middle(rounds.map(({ pages }) => pages[index]!))).join(' | ');
       lines.push(
@@ -53,11 +54,12 @@ export function finalText({ details, cycles, interrupted }: Journal): string {
       );
     }
   }
-  for (const { engine, start, passes, missed, end } of Object.values(cycles)) {
+  for (const { engine, start, passes, loops, missed, end } of Object.values(cycles)) {
     lines.push('', `== Cycle de vie, ${readers[engine]}`, `départ : ${line(start)}`);
     passes.forEach((states, index) =>
       states.forEach(({ name, state }) => lines.push(`passage ${index + 1}, ${name} : ${line(state)}`)),
     );
+    loops.forEach((state, index) => lines.push(`sans affichage, ${(index + 1) * 440} miniatures : ${line(state)}`));
     lines.push(`après 60 s : ${line(end)}`, `anomalies : ${missed.length ? missed.join(' ; ') : 'aucune'}`);
   }
   for (const { id, exit } of interrupted) lines.push('', `étape interrompue : ${id}, ${JSON.stringify(exit)}`);

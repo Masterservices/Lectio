@@ -39,6 +39,8 @@ extern LabCounters lab_counters;
 /* NULL on failure, with a FPDF_ERR_ value in error. */
 LabDocument* lab_open(const char* path, const char* password, unsigned long* error);
 void lab_close(LabDocument* opened);
+/* Time taken to start the library, once per process, in ms. */
+extern double lab_start_ms;
 /* As lab_open. Time in ms: starting the library, opening the file, preparing the fields. */
 LabDocument* lab_open_timed(const char* path, const char* password, unsigned long* error, double ms[3]);
 int lab_page_count(LabDocument* opened);

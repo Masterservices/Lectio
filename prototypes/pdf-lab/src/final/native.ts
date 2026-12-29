@@ -27,6 +27,10 @@ export interface Explanation {
 
 export interface State {
   total: number;
+  /** Native memory in use once the free part has been given back. This is the one to trust. */
+  usedKb: number;
+  purged: boolean;
+  /** Android's own counter, unreliable on Android 12. */
   nativeKb: number;
   javaKb: number;
   files: number;
@@ -42,6 +46,8 @@ interface LabFinal {
   settings(path: string, index: number, width: number): Promise<Setting[]>;
   phases(engine: Headless, path: string, pages: number[], width: number): Promise<Phases>;
   firstPage(engine: Headless, path: string, width: number): Promise<number>;
+  /** First use in this process: everything, then the start of the library alone. */
+  start(path: string): Promise<number[]>;
   hiddenValues(path: string, index: number): Promise<string[]>;
   explain(path: string, reference: string): Promise<Explanation>;
   state(direct: boolean): Promise<State>;

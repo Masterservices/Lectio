@@ -24,6 +24,8 @@ class LabFinalModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext)
   private val store by lazy { context.getSharedPreferences("lab-final", Context.MODE_PRIVATE) }
 
+  private external fun nativePurge(): Boolean
+
   override fun definition() = ModuleDefinition {
     Name("LabFinal")
 
@@ -88,6 +90,19 @@ class LabFinalModule : Module() {
       }
     }
 
+    /** The first use of PDFium in this process: loading the library, then starting it. */
+    AsyncFunction("start") Coroutine { path: String ->
+      withContext(Pdfium.dispatcher) {
+        coded {
+          val start = System.nanoTime()
+          Pdfium.info(path)
+          val total = (System.nanoTime() - start) / 1e6
+          Pdfium.close()
+          listOf(total, Pdfium.nativeStartMs())
+        }
+      }
+    }
+
     AsyncFunction("hiddenValues") Coroutine { path: String, index: Int ->
       withContext(Pdfium.dispatcher) {
         try { Pdfium.hiddenValues(path, index) } finally { Pdfium.close() }
@@ -99,7 +114,7 @@ class LabFinalModule : Module() {
       withContext(Dispatchers.IO) { coded { explain(path, reference) } }
     }
 
-    /** After a collection: exact native memory in KB, and all that is still held. */
+    /** After a collection: native memory really used in KB, and all that is still held. */
     AsyncFunction("state") Coroutine { direct: Boolean ->
       withContext(Dispatchers.IO) {
         repeat(3) {
@@ -107,6 +122,8 @@ class LabFinalModule : Module() {
           System.runFinalization()
           Thread.sleep(150)
         }
+        System.loadLibrary("labmemory")
+        val purged = nativePurge()
         val info = Debug.MemoryInfo()
         Debug.getMemoryInfo(info)
         val runtime = Runtime.getRuntime()
@@ -114,7 +131,9 @@ class LabFinalModule : Module() {
           try { Os.readlink("/proc/self/fd/$it").endsWith(".pdf") } catch (_: Exception) { false }
         }
         val state = hashMapOf<String, Any>(
-          "total" to info.totalPss / 1024, "nativeKb" to (Debug.getNativeHeapAllocatedSize() / 1024).toInt(),
+          "total" to info.totalPss / 1024, "purged" to purged, "usedKb" to info.nativePss,
+          // Known to be wrong on Android 12: it can go down to 0.
+          "nativeKb" to (Debug.getNativeHeapAllocatedSize() / 1024).toInt(),
           "javaKb" to ((runtime.totalMemory() - runtime.freeMemory()) / 1024).toInt(), "files" to files
         )
         // Asking PDFium would load it in the process of another engine.

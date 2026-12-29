@@ -88,6 +88,7 @@ export function Final({ onComparison, onEarlier }: { onComparison: () => void; o
       if (step === 'details') {
         const details = await testDetails(stage);
         next = { ...before, details };
+        log({ start: details.start });
         details.settings.forEach((value) => log({ setting: value }));
         details.explained.forEach((value) => log({ explained: value }));
         details.cases.forEach((value) => log({ case: value }));

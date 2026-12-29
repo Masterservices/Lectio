@@ -11,3 +11,7 @@ set_target_properties(pdfium PROPERTIES
 add_library(labpdfium SHARED core.c jni.c)
 target_compile_options(labpdfium PRIVATE -Wall -Werror -fvisibility=hidden)
 target_link_libraries(labpdfium pdfium jnigraphics)
+
+add_library(labmemory SHARED memory.c)
+target_compile_options(labmemory PRIVATE -Wall -Werror)
+target_link_libraries(labmemory dl)

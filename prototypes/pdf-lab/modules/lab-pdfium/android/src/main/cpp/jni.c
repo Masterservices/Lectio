@@ -101,3 +101,5 @@ CALL(jobjectArray, nativeFields)(JNIEnv* env, jobject self, jlong handle, jstrin
   free(fields);
   return result;
 }
+
+CALL(jdouble, nativeStartMs)(JNIEnv* env, jobject self) { return lab_start_ms; }

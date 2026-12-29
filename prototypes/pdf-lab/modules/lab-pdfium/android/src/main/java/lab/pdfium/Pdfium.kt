@@ -136,6 +136,8 @@ object Pdfium {
     }.distinct()
   }
 
+  /** Time taken by the first start of PDFium in this process, in ms. */
+  external fun nativeStartMs(): Double
   private external fun nativeOpenTimed(path: String, times: DoubleArray): Long
   private external fun nativeRenderTimed(handle: Long, index: Int, bitmap: Bitmap, mode: Int, times: DoubleArray): Boolean
   private external fun nativeFields(handle: Long, path: String, index: Int): Array<ByteArray>

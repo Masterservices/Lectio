@@ -22,6 +22,8 @@ export const fr = {
 
   // Home
   replayPhrase: 'Rejouer la phrase',
+  heroImport: 'Importer un livre',
+  heroTry: 'Essayer',
   firstVisit:
     'Importez un livre : Lectio le fait avancer devant vos yeux, mot à mot, phrase par phrase ou page après page.',
   morning: 'Bonjour',

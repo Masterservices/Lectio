@@ -1,29 +1,38 @@
-.hero-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 480px;
-  padding: calc(84px + var(--top)) 20px 0;
-  text-align: center;
-}
-
-/* The first visit: a sentence read above the sun. */
+/* The first visit: a sentence read above the sun, then what to do. */
 .promise {
+  position: relative;
   width: 100%;
   max-width: 900px;
 }
 
+/* As high as the whole sentence: the buttons below never move. */
 .phrase {
-  position: relative;
   display: grid;
   justify-items: center;
-  align-content: start;
-  min-height: 190px;
+  align-content: center;
+  min-height: 2.24em;
   font-size: clamp(56px, 15vw, 104px);
 }
 
 .phrase .hand-word {
-  margin-top: 0.12em;
+  margin-block: -0.24em;
+}
+
+.promise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.promise-actions .button {
+  padding-inline: 20px;
+}
+
+.promise-actions .button:not(.primary) {
+  background: var(--glass);
+  color: var(--sky-ink);
 }
 
 .phrase-whole {
@@ -39,16 +48,27 @@
   line-height: 1.35;
 }
 
+/* Between the two monuments. */
 .phrase-again {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin-top: 6px;
   padding: 4px 14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
   border-radius: var(--pill);
   color: var(--sky-ink-2);
   font: 500 15px/1.4 var(--ui);
+}
+
+/* Low on an evening sky, the colours are too bright for a bare text. */
+[data-sky='dusk'] .phrase-again {
+  background: var(--glass);
+  color: #fff;
 }
 
 .welcome {
@@ -80,7 +100,7 @@
   align-items: stretch;
   gap: 18px;
   width: min(470px, 100%);
-  margin: -66px auto 0;
+  margin: calc(var(--scene) * -0.045) auto 0;
   padding: 16px;
   border-radius: 26px;
   background: linear-gradient(140deg, #6a3df8, #4015c8);
@@ -295,15 +315,20 @@
 }
 
 @media (min-width: 720px) {
+  .phrase {
+    min-height: 142px;
+  }
   .phrase-whole {
     max-width: 24ch;
   }
-  .resume {
-    margin-top: -78px;
+  .promise-actions {
+    gap: 12px;
+    margin-top: 20px;
   }
-  .hero-content {
-    min-height: 590px;
-    padding-top: 104px;
+  .promise-actions .button {
+    min-height: 52px;
+    padding-inline: 26px;
+    font-size: 17px;
   }
   .import-actions {
     display: flex;
@@ -324,6 +349,15 @@
   }
   .ways ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The two monuments come closer in a low window. */
+@media (max-width: 719px) and (max-height: 640px) {
+  .phrase-again {
+    gap: 6px;
+    padding-inline: 4px;
+    font-size: 14px;
   }
 }
 

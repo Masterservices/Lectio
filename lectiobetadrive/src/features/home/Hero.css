@@ -1,4 +1,10 @@
+/* Width of the drawing. It keeps its size: narrow screens show the middle of it. */
+:root {
+  --scene: max(100vw, 1360px);
+}
+
 .hero {
+  --glass: rgba(255, 255, 255, 0.72);
   --sky-1: #cdbdf9;
   --sky-2: #e6dbff;
   --sky-3: #fdeef3;
@@ -31,6 +37,7 @@
 }
 
 .hero[data-sky='dusk'] {
+  --glass: rgba(23, 17, 58, 0.36);
   --sky-1: #3a2596;
   --sky-2: #8b50cb;
   --sky-3: #ffae80;
@@ -46,6 +53,7 @@
 }
 
 .hero[data-sky='night'] {
+  --glass: rgba(255, 255, 255, 0.15);
   --sky-1: #0c0a1f;
   --sky-2: #1a1448;
   --sky-3: #3f2a86;
@@ -64,25 +72,56 @@
   --sea-2: #231b56;
 }
 
-/* The scene keeps its size: narrow screens show the middle of it. */
 .hero-scene {
   position: absolute;
-  bottom: -58px;
+  bottom: calc(var(--scene) * -0.043);
   left: 50%;
-  width: max(100%, 1360px);
+  width: var(--scene);
   height: auto;
   transform: translateX(-50%);
 }
 
-@media (min-width: 720px) {
-  .hero-scene {
-    bottom: -84px;
-    width: max(100%, 1840px);
+/* The monuments begin where the text ends, whatever the size of the window. */
+.hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(84px + var(--top)) 20px calc(var(--scene) * 0.188);
+  text-align: center;
+}
+
+@media (max-height: 640px) {
+  :root {
+    --scene: max(100vw, 1180px);
   }
 }
 
-.hero-content {
-  position: relative;
+@media (min-width: 720px) {
+  :root {
+    --scene: max(100vw, 1840px);
+  }
+  .hero-content {
+    padding-top: 104px;
+  }
+}
+
+@media (min-width: 720px) and (max-height: 720px) {
+  :root {
+    --scene: max(100vw, 1500px);
+  }
+  .hero-content {
+    padding-top: 90px;
+  }
+}
+
+@media (max-height: 480px) {
+  :root {
+    --scene: max(100vw, 1100px);
+  }
+  .hero-content {
+    padding-top: calc(72px + var(--top));
+  }
 }
 
 .stars {

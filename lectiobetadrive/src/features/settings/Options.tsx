@@ -114,8 +114,8 @@ export function Options() {
           <section className="card about">
             <Logo />
             <p>{t('aboutDetail')}</p>
-            {/* Embedded, the host draws its own "Share" button here. */}
-            {embedded ? createElement('claude-share') : <p className="muted">{t('install')}</p>}
+            {/* Embedded, the host draws its own "Share" and "Comment" buttons here. */}
+            {embedded ? ['claude-share', 'claude-comment'].map((tag) => createElement(tag, { key: tag })) : <p className="muted">{t('install')}</p>}
           </section>
         </div>
       </div>

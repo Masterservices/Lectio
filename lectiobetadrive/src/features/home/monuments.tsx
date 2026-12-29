@@ -255,11 +255,11 @@ function Berlin() {
   );
 }
 
-/** Half-width of each drawing, to place them side by side without overlap. */
-export const monuments: Record<Locale, { half: number; draw: () => ReactNode }> = {
-  fr: { half: 84, draw: EiffelTower },
-  en: { half: 110, draw: BigBen },
-  ar: { half: 136, draw: Mosque },
-  ru: { half: 114, draw: SaintBasil },
-  de: { half: 116, draw: Berlin },
+/** How far each drawing goes from its axis, towards the sun and away from it. */
+export const monuments: Record<Locale, { near: number; far: number; draw: () => ReactNode }> = {
+  fr: { near: 84, far: 84, draw: EiffelTower },
+  en: { near: 34, far: 190, draw: BigBen },
+  ar: { near: 136, far: 136, draw: Mosque },
+  ru: { near: 114, far: 114, draw: SaintBasil },
+  de: { near: 116, far: 116, draw: Berlin },
 };

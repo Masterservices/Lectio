@@ -45,6 +45,7 @@
   width: min(1200px, 100%);
   margin-inline: auto;
   padding: calc(10px + var(--top)) 20px 10px;
+  color: var(--ink);
 }
 
 /* On the home page, the sky begins behind the header. */

@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { prefs, usePref } from '@/app/prefs';
 import { loadContent } from '@/content';
@@ -9,9 +9,9 @@ import { HandWord } from '@/ui/HandWord';
 
 /**
  * The promise of Lectio, read the way Lectio reads: one step at a time, with the sun as the point
- * where the eye rests. Then the whole sentence stays.
+ * where the eye rests. Then the whole sentence stays. The buttons below never move.
  */
-export function Phrase() {
+export function Phrase({ children }: { children: ReactNode }) {
   const { t, locale } = useI18n();
   const handwriting = usePref('handwriting');
   const [steps, setSteps] = useState<string[] | null>(null);
@@ -39,16 +39,20 @@ export function Phrase() {
     return () => window.clearTimeout(timer);
   }, [steps, step]);
 
-  if (!steps) return <div className="phrase" />;
-  const word = steps[step];
-  const whole = step >= steps.length;
+  const word = steps?.[step];
+  const whole = steps !== null && step >= steps.length;
   return (
-    <div className="phrase">
-      <h1 className={whole ? 'phrase-whole' : 'visually-hidden'}>
-        {/* A step is never cut: no line ends with a lonely small word. */}
-        {steps.map((text) => text.replace(/ /g, '\u00A0')).join(' ')}
-      </h1>
-      {word !== undefined && <HandWord text={word} handwriting={handwriting === 'off' ? 'light' : handwriting} aligned />}
+    <div className="promise">
+      <div className="phrase">
+        {steps && (
+          <h1 className={whole ? 'phrase-whole' : 'visually-hidden'}>
+            {/* A step is never cut: no line ends with a lonely small word. */}
+            {steps.map((text) => text.replace(/ /g, '\u00A0')).join(' ')}
+          </h1>
+        )}
+        {word !== undefined && <HandWord text={word} handwriting={handwriting === 'off' ? 'light' : handwriting} aligned />}
+      </div>
+      {children}
       {whole && (
         <button type="button" className="phrase-again" onClick={() => setStep(-1)}>
           <RotateCcw size={17} aria-hidden="true" /> {t('replayPhrase')}

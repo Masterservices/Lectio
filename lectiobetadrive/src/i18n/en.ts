@@ -24,6 +24,8 @@ export const messages: Messages = {
 
   // Home
   replayPhrase: 'Replay the phrase',
+  heroImport: 'Import a book',
+  heroTry: 'Try it',
   firstVisit:
     'Import a book: Lectio moves it along before your eyes, word by word, sentence by sentence or page after page.',
   morning: 'Good morning',

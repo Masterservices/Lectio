@@ -41,9 +41,16 @@ export function Home() {
             <p>{t(minutes >= goal ? 'goalReached' : minutes >= 1 ? 'goalProgress' : 'resumeWhere', { n: Math.floor(minutes), goal })}</p>
           </div>
         ) : (
-          <div className="promise">
-            <Phrase />
-          </div>
+          <Phrase>
+            <div className="promise-actions">
+              <button type="button" className="button primary" onClick={chooseFile}>
+                <FileUp size={20} /> {t('heroImport')}
+              </button>
+              <button type="button" className="button" onClick={() => void openDemo()}>
+                {t('heroTry')}
+              </button>
+            </div>
+          </Phrase>
         )}
       </Hero>
 

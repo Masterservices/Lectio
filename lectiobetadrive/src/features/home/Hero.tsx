@@ -20,21 +20,18 @@ const HORIZON = 420;
 
 /** The five monuments around the sun. The one of the chosen language stands closest to it. */
 function skyline(locale: Locale) {
-  const order = (['fr', 'en', 'ar', 'ru', 'de'] as Locale[]).filter((code) => code !== locale);
-  const right: Locale[] = [order[0]!, order[2]!];
-  const left: Locale[] = [locale, order[1]!, order[3]!];
-  const placed: { code: Locale; x: number }[] = [];
-  let x = 96;
-  for (const code of right) {
-    placed.push({ code, x: x + monuments[code].half });
-    x += monuments[code].half * 2 + 60;
-  }
-  x = -76;
-  for (const code of left) {
-    placed.push({ code, x: x - monuments[code].half });
-    x -= monuments[code].half * 2 + 60;
-  }
-  return placed;
+  const others = (['fr', 'en', 'ar', 'ru', 'de'] as Locale[]).filter((code) => code !== locale);
+  const row = (codes: Locale[], side: 1 | -1) => {
+    let edge = 80;
+    return codes.map((code) => {
+      const { near, far } = monuments[code];
+      const axis = Math.max(edge + near, 170);
+      edge = axis + far + 60;
+      // On the left, a lopsided monument is turned around, so that it never hides the sun.
+      return { code, x: axis * side, turned: side < 0 && near !== far };
+    });
+  };
+  return [...row([others[0]!, others[2]!], 1), ...row([locale, others[1]!, others[3]!], -1)];
 }
 
 const wave = (y: number, height: number, length: number, phase: number) => {
@@ -90,10 +87,10 @@ export function Hero({ sky, locale, sun, children }: Props) {
             <rect y={HORIZON} width={WIDTH} height="150" fill={`url(#${id}fade)`} />
           </mask>
           <g id={`${id}city`}>
-            {city.map(({ code, x }) => {
+            {city.map(({ code, x, turned }) => {
               const Monument = monuments[code].draw;
               return (
-                <g key={code} transform={`translate(${WIDTH / 2 + x} ${HORIZON})`}>
+                <g key={code} transform={`translate(${WIDTH / 2 + x} ${HORIZON})${turned ? ' scale(-1 1)' : ''}`}>
                   <Monument />
                 </g>
               );

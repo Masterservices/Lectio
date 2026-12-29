@@ -5,6 +5,7 @@ import { go, navigation, type Screen } from '@/app/navigation';
 import { prefs } from '@/app/prefs';
 import { useStore } from '@/app/store';
 import { useMode } from '@/app/theme';
+import { skyAt } from '@/features/home/Hero';
 import { Home } from '@/features/home/Home';
 import { Importer } from '@/features/importer/Importer';
 import { Library } from '@/features/library/Library';
@@ -84,8 +85,10 @@ function Tabs({ screen, className }: { screen: Screen; className: string }) {
 function Header({ screen }: { screen: Screen }) {
   const { t, locale } = useI18n();
   const dark = useMode() === 'dark';
+  // In the evening and at night, the sky behind the header is dark whatever the theme.
+  const darkSky = screen === 'home' && ['dusk', 'night'].includes(skyAt(new Date().getHours()));
   return (
-    <header className="header">
+    <header className="header" data-mode={darkSky ? 'dark' : undefined}>
       <a
         href="#home"
         aria-label="Lectio"

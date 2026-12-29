@@ -119,14 +119,16 @@
   margin-top: 12px;
 }
 
-.about claude-share {
+.about claude-share:not([hidden]),
+.about claude-comment:not([hidden]) {
   --claude-color: var(--primary-ink);
   --claude-background: var(--tint);
   --claude-radius: var(--pill);
   --claude-height: 44px;
   --claude-font-family: var(--ui);
   display: inline-block;
-  margin-top: 14px;
+  margin-block-start: 14px;
+  margin-inline-end: 10px;
 }
 
 .research p {

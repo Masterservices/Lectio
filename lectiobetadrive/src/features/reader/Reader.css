@@ -714,11 +714,17 @@ mark {
   }
 }
 
+/* Too low for a label above the words. */
+@media (max-height: 660px) and (max-width: 1099px) {
+  .stage-chip {
+    display: none;
+  }
+}
+
 /* A phone on its side: the header takes over from the bar at the bottom. */
 @media (max-height: 560px) and (max-width: 1099px) {
   .context,
   .reader-tabs,
-  .stage-chip,
   .step-float,
   .around {
     display: none;

@@ -540,8 +540,14 @@ svg {
 }
 
 .toasts.high {
-  top: 124px;
+  top: calc(56px + var(--top));
   bottom: auto;
+}
+
+@media (max-height: 600px) {
+  .toasts.high {
+    top: calc(6px + var(--top));
+  }
 }
 
 .toast {

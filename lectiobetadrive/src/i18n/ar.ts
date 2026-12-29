@@ -24,6 +24,8 @@ export const messages: Messages = {
 
   // Home
   replayPhrase: 'إعادة عرض العبارة',
+  heroImport: 'استيراد كتاب',
+  heroTry: 'تجربة',
   firstVisit: 'استورد كتابًا، وسيمرّره Lectio أمام عينيك كلمةً كلمة، أو جملةً جملة، أو صفحةً صفحة.',
   morning: 'صباح الخير',
   afternoon: 'مساء الخير',

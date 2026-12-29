@@ -22,21 +22,15 @@ export function toast(text: string, action?: Message['action']) {
 
 export function Toasts() {
   const list = useStore(messages, (state) => state.list);
-  // The reader keeps its controls at the bottom: the messages go above the text.
+  // The reader keeps its controls at the bottom: there, a message covers the mode tabs, never the text.
   const reading = useScreen() === 'read';
   return (
     <div className={reading ? 'toasts high' : 'toasts'} role="status" aria-live="polite">
       {list.map(({ id, text, action }) => (
-        <div key={id} className="toast">
+        <div key={id} className="toast" onClick={() => dismiss(id)}>
           <span>{text}</span>
           {action && (
-            <button
-              type="button"
-              onClick={() => {
-                action.run();
-                dismiss(id);
-              }}
-            >
+            <button type="button" onClick={action.run}>
               {action.label}
             </button>
           )}

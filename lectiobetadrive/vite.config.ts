@@ -1,0 +1,28 @@
+import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+import { offline } from './build/offline.ts';
+import { pdfjsFiles } from './build/pdfjsFiles.ts';
+
+// Phones that no longer receive browser updates are part of the audience.
+const target = ['chrome91', 'safari15', 'firefox91'];
+
+export default defineConfig({
+  // Relative addresses: the built folder works at any address.
+  base: './',
+  plugins: [react(), pdfjsFiles(), offline()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  build: {
+    target,
+    cssTarget: target,
+    chunkSizeWarningLimit: 1200,
+    rolldownOptions: {
+      output: {
+        // Some servers do not know the .mjs extension.
+        assetFileNames: (file) =>
+          file.names[0]?.endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
+});

@@ -1,0 +1,298 @@
+/* The word stage ---------------------------------------------------------- */
+
+.word-stage {
+  position: relative;
+  width: 100%;
+  font-size: var(--word-size, 64px);
+  color: var(--ink);
+}
+
+.word-stage .pin {
+  top: 1.52em;
+}
+
+.pin {
+  position: absolute;
+  width: 0.24em;
+  height: 0.24em;
+  margin-inline-start: -0.12em;
+  min-width: 11px;
+  min-height: 11px;
+  border-radius: 50%;
+  background: var(--eye);
+}
+
+.pin::after {
+  content: '';
+  position: absolute;
+  top: 60%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 260%;
+  background: linear-gradient(var(--eye), rgba(251, 143, 20, 0));
+}
+
+.title-card {
+  max-width: 24ch;
+  margin-inline: auto;
+  padding-inline: 20px;
+  font: 600 0.6em/1.3 var(--serif);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.title-card.long {
+  max-width: 30ch;
+  font-size: 0.42em;
+}
+
+/* The river ----------------------------------------------------------------- */
+
+.river {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-size: var(--river-size, 40px);
+  color: var(--ink);
+}
+
+/* The phrases come out of the distance and go back to it. */
+.river {
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+}
+
+.river-row {
+  position: absolute;
+  top: calc(50% - 0.95em);
+  left: 0;
+  width: 100%;
+  transform: translate(var(--bend), calc(var(--row) * 1.42em)) scale(var(--size));
+  transition: transform 0.24s cubic-bezier(0.25, 0.7, 0.3, 1), opacity 0.24s;
+}
+
+.river-row.heading {
+  font-weight: 650;
+}
+
+.river .pin {
+  top: calc(50% + 0.56em);
+}
+
+/* The page ------------------------------------------------------------------- */
+
+.page-scroller {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--paper-ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--off) transparent;
+}
+
+.page-scroller:focus {
+  outline: none;
+}
+
+.flow {
+  position: relative;
+  max-width: calc(var(--text-size) * 33);
+  min-height: 100%;
+  margin-inline: auto;
+  padding: 12px 24px 40vh;
+  font: 400 var(--text-size) / var(--line-height) var(--serif);
+  font-optical-sizing: auto;
+  hyphens: manual;
+}
+
+.flow[lang='ar'] {
+  font-size: calc(var(--text-size) * 1.1);
+}
+
+.flow > :not(.marks) {
+  position: relative;
+}
+
+.flow p {
+  margin-block: 0 calc(var(--line-height) * 0.55);
+}
+
+.flow h2,
+.flow h3 {
+  margin-block: calc(var(--line-height) * 1.1) calc(var(--line-height) * 0.6);
+  font-size: calc(var(--text-size) * 1.5);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.flow h3 {
+  font-size: calc(var(--text-size) * 1.2);
+}
+
+.flow h3.level-3 {
+  font-size: calc(var(--text-size) * 1.06);
+}
+
+.flow b {
+  font-weight: 700;
+}
+
+.block-item {
+  padding-inline-start: 1.3em;
+}
+
+.flow .block-item::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--line-height) / 2 - 3px);
+  inset-inline-start: 0.25em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.block-quote {
+  padding-inline-start: 1.1em;
+  border-inline-start: 3px solid var(--paper-mark);
+}
+
+.block-verse {
+  padding-inline-start: 1.6em;
+  white-space: pre-line;
+}
+
+.block-formula {
+  text-align: center;
+  white-space: pre-line;
+}
+
+.block-furniture {
+  font-family: var(--ui);
+  font-size: 0.78em;
+  opacity: 0.72;
+}
+
+.block-table,
+.flow pre {
+  margin-block: 0 var(--line-height);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.block-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 calc(var(--text-size) * 0.8) / 1.45 var(--ui);
+}
+
+.block-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.block-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.flow pre {
+  padding: 14px 16px;
+  font: 400 calc(var(--text-size) * 0.76) / 1.55 ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+.flow figure {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 0 var(--line-height);
+  padding: 12px 16px;
+  border: 1px dashed var(--control);
+  border-radius: 14px;
+  font: 400 calc(var(--text-size) * 0.82) / 1.45 var(--ui);
+}
+
+/* Every other line runs the other way: the colour that ends a line starts the next one. */
+.flow.gradient .block-text,
+.flow.gradient .block-item,
+.flow.gradient .block-quote {
+  background-image: var(--gradient);
+  background-size: 100% calc(var(--line-height) * 2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9px;
+  background: var(--paper-mark);
+}
+
+/* On a page the point rests on the edge of the highlight, clear of the next line. */
+.marks .pin.small {
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  margin: -5px 0 0 -4.5px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.marks .pin.small::after {
+  display: none;
+}
+
+.glide {
+  position: absolute;
+  top: 0;
+  left: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--eye);
+}
+
+.glide::after {
+  content: '';
+  position: absolute;
+  top: 3.5px;
+  right: 5px;
+  width: 46px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, var(--eye), rgba(251, 143, 20, 0));
+}
+
+[dir='rtl'] .glide::after {
+  right: auto;
+  left: 6px;
+  background: linear-gradient(to right, var(--eye), rgba(251, 143, 20, 0));
+}
+
+/* What is outside the window is only veiled: it can still be made out. */
+.veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4000px;
+  background: var(--paper);
+  opacity: 0.74;
+  transition: transform 0.22s ease-out;
+}

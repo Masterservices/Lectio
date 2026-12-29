@@ -1,0 +1,48 @@
+.hand-word {
+  position: relative;
+  width: 100%;
+  height: 1.7em;
+  font-family: var(--hand);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.hand-word > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  transform-origin: 0 58%;
+}
+
+.hand-word i {
+  display: inline-block;
+}
+
+.hand-word .start {
+  font-weight: 750;
+}
+
+/* The two axes of the typeface: how much the letters bounce, and how freely they are drawn. */
+.hand-light {
+  font-variation-settings: 'BNCE' 6, 'INFM' 20;
+}
+
+.hand-medium {
+  font-variation-settings: 'BNCE' 18, 'INFM' 60;
+}
+
+.hand-strong {
+  font-variation-settings: 'BNCE' 40, 'INFM' 100;
+}
+
+.hand-off {
+  font-family: var(--serif);
+  font-style: normal;
+}
+
+/* Joined Arabic letters look slanted by themselves. */
+.hand-word > span[dir='rtl'] {
+  font-style: normal;
+}

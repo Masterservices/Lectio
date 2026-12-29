@@ -1,0 +1,122 @@
+/*
+ * Colours follow the mockups: violet for actions, lavender surfaces. Orange has a single meaning,
+ * the point where the eye rests (the pivot, the sun, the daily goal). It is never used elsewhere.
+ */
+:root {
+  color-scheme: light;
+  --ground: #f6f2fd;
+  --surface: #ffffff;
+  --panel: #fcfaff;
+  --card: #f6f1fd;
+  --line: #e4dcf3;
+  --control: #877fa6;
+  --off: #c5bfd9;
+
+  --ink: #17113a;
+  --ink-2: #453e6b;
+  --ink-3: #655d88;
+
+  --primary: #4c1fe0;
+  --primary-2: #6236f6;
+  --primary-ink: #4416cc;
+  --on-primary: #ffffff;
+  --tint: #ebdffc;
+  --tint-2: #f3ecfe;
+  --mark: #d9c8fc;
+
+  --eye: #fb8f14;
+  --good: #117f46;
+  --good-fill: #31b765;
+  --good-tint: #e4f5ea;
+  --bad: #b3261e;
+  --bad-tint: #fdecea;
+  --focus: #7a55ff;
+
+  --gradient-a: #17113a;
+  --gradient-b: #7a34e8;
+
+  --paper: #ffffff;
+  --paper-ink: #1d1838;
+  --paper-mark: #d9c8fc;
+
+  --shadow-1: 0 1px 2px rgba(35, 18, 90, 0.05), 0 6px 22px rgba(62, 30, 160, 0.07);
+  --shadow-2: 0 2px 6px rgba(35, 18, 90, 0.08), 0 18px 50px rgba(48, 20, 140, 0.18);
+  --shadow-primary: 0 8px 22px rgba(76, 31, 224, 0.34);
+
+  --ui: 'Rubik Variable', system-ui, sans-serif;
+  --serif: 'Literata Variable', 'Noto Naskh Arabic Variable', Georgia, serif;
+  --hand: 'Shantell Sans Variable', 'Playpen Sans Arabic Variable', cursive;
+
+  --r-1: 10px;
+  --r-2: 16px;
+  --r-3: 24px;
+  --pill: 999px;
+
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-top, 0px);
+}
+
+[data-mode='dark'] {
+  color-scheme: dark;
+  --ground: #0d0b1b;
+  --surface: #171430;
+  --panel: #13102a;
+  --card: #1e1a3b;
+  --line: #2e2953;
+  --control: #847cad;
+  --off: #453f6b;
+
+  --ink: #f3f0ff;
+  --ink-2: #cbc4ea;
+  --ink-3: #a49cca;
+
+  --primary: #6a41ff;
+  --primary-2: #7f5bff;
+  --primary-ink: #b8a5ff;
+  --tint: #2f2566;
+  --tint-2: #221c4b;
+  --mark: #4d34bd;
+
+  --eye: #ff9d33;
+  --good: #63d896;
+  --good-fill: #3fc475;
+  --good-tint: #14312a;
+  --bad: #ff9d94;
+  --bad-tint: #3a1a24;
+  --focus: #a48bff;
+
+  --gradient-a: #ece8ff;
+  --gradient-b: #a78bff;
+
+  --paper: #131027;
+  --paper-ink: #ddd8f0;
+  --paper-mark: #4d34bd;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 60px rgba(0, 0, 0, 0.5);
+  --shadow-primary: 0 8px 26px rgba(106, 65, 255, 0.4);
+}
+
+[data-paper='white'] {
+  --paper: #ffffff;
+  --paper-ink: #1d1838;
+  --paper-mark: #d9c8fc;
+  --gradient-a: #17113a;
+  --gradient-b: #7a34e8;
+}
+
+[data-paper='sepia'] {
+  --paper: #f6eedf;
+  --paper-ink: #3a2f20;
+  --paper-mark: #dccaf0;
+  --gradient-a: #3a2f20;
+  --gradient-b: #6b3fd0;
+}
+
+[data-paper='night'] {
+  --paper: #100d20;
+  --paper-ink: #d3cde6;
+  --paper-mark: #46309f;
+  --gradient-a: #e2dcf7;
+  --gradient-b: #a78bff;
+}

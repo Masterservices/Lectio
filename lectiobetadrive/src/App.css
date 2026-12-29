@@ -1,0 +1,178 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-name {
+  white-space: nowrap;
+  font: 700 25px/1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.logo-edition {
+  margin-top: 7px;
+  font: italic 500 15px/1 var(--hand);
+  white-space: nowrap;
+}
+
+.header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(1200px, 100%);
+  margin-inline: auto;
+  padding: calc(10px + var(--top)) 20px 10px;
+}
+
+/* On the home page, the sky begins behind the header. */
+.on-home .header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.top-tabs {
+  display: none;
+}
+
+.languages {
+  display: none;
+  padding: 4px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.languages button {
+  min-width: 38px;
+  min-height: 34px;
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.languages button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.language-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 11px 4px 15px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+}
+
+[dir='rtl'] .language-select {
+  padding: 4px 15px 4px 11px;
+}
+
+/* The native list of the phone, under the short code. */
+.language-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.language-select:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.header-tools .icon-button {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.bottom-tabs {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  padding: 6px 8px calc(6px + var(--bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bottom-tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 2px 4px;
+  border-radius: 14px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bottom-tabs a[aria-current] {
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .header {
+    padding-block: 16px;
+  }
+  .top-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .top-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 6px 15px;
+    border-radius: var(--pill);
+    font-weight: 500;
+  }
+  .top-tabs svg {
+    display: none;
+  }
+  .top-tabs a[aria-current] {
+    background: var(--tint);
+    color: var(--primary-ink);
+    font-weight: 600;
+  }
+  .languages {
+    display: flex;
+  }
+  .language-select,
+  .bottom-tabs {
+    display: none;
+  }
+  .page {
+    padding-bottom: 56px;
+  }
+}
+
+@media (hover: hover) {
+  .top-tabs a:not([aria-current]):hover {
+    background: var(--tint-2);
+    color: var(--ink);
+  }
+}

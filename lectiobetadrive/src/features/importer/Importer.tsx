@@ -130,7 +130,7 @@ function PasteSheet() {
     >
       <textarea
         className="field paste-field"
-        dir="auto"
+        dir={text ? 'auto' : undefined}
         data-focus
         value={text}
         placeholder={t('pasteHint')}

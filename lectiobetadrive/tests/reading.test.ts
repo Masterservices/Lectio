@@ -164,6 +164,33 @@ describe('comprehension check', () => {
     }
   });
 
+  test('a noun is hidden among nouns', () => {
+    const model = modelOf([
+      'Elle monta sans faire de bruit pendant toute la soirée. Il tendit la lampe vers le grenier sombre et sa poussière. ' +
+        'Elle savait que la maison cachait une malle sous la lucarne. Il disait que le marin aimait la lumière du phare. ' +
+        'On entendait le moteur du bateau et le murmure de la marée près du rivage.',
+    ]);
+    const verbs = ['tendit', 'savait', 'disait', 'monta', 'entendait'];
+    for (let seed = 1; seed < 30; seed += 1) {
+      for (const { answer, before, choices } of makeQuiz(model, 0, model.words.length, 4, seeded(seed))) {
+        if (!/ (la|le|une|du|de|sa) $/.test(before)) continue;
+        expect(choices.filter((choice) => verbs.includes(choice)), answer).toEqual([]);
+      }
+    }
+  });
+
+  test.each(['de', 'ar'] as const)('never offers two forms of one word, in %s', async (language) => {
+    const { model } = await demo(language);
+    const small = /^[وف]?[بكل]?(?:ال)?(?=.{3})/u;
+    for (let seed = 1; seed < 25; seed += 1) {
+      for (const { choices } of makeQuiz(model, 0, 400, 4, seeded(seed))) {
+        const roots = choices.map((choice) => choice.toLowerCase().replace(small, ''));
+        expect(new Set(roots).size, choices.join(' ')).toBe(4);
+        expect(choices.includes('ändert') && choices.includes('verändert')).toBe(false);
+      }
+    }
+  });
+
   test('stays silent when too little was read', async () => {
     const { model } = await demo();
     expect(makeQuiz(model, 0, 20, 4, seeded())).toEqual([]);

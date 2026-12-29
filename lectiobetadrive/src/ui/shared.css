@@ -31,6 +31,15 @@
   outline: none;
 }
 
+/* Lectio has its own button to clear the field. */
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-field .icon-button {
+  margin-inline-end: -12px;
+}
+
 .search-field input::placeholder {
   color: var(--ink-3);
   opacity: 1;

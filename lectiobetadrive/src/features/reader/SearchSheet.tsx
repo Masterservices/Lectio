@@ -1,9 +1,9 @@
-import { Search } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 
 import type { ReadingEngine } from '@/core/engine';
 import { pageOf } from '@/core/tokenize';
 import { useI18n } from '@/i18n';
+import { SearchField } from '@/ui/SearchField';
 import { Sheet } from '@/ui/Sheet';
 
 import { searchBook } from './search';
@@ -17,18 +17,7 @@ export function SearchSheet({ engine, onClose }: { engine: ReadingEngine; onClos
   const hits = useMemo(() => searchBook(engine.model, asked, LIMIT), [engine, asked]);
   return (
     <Sheet title={t('search')} onClose={onClose} className="tall">
-      <label className="search-field">
-        <Search size={20} aria-hidden="true" />
-        <input
-          type="search"
-          data-focus
-          value={query}
-          placeholder={t('searchBook')}
-          aria-label={t('searchBook')}
-          enterKeyHint="search"
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
+      <SearchField value={query} label={t('searchBook')} onChange={setQuery} focus />
       <p className="muted search-count" role="status">
         {asked.trim().length < 2
           ? ''

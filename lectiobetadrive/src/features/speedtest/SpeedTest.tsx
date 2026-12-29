@@ -82,7 +82,8 @@ export function SpeedTest() {
             className="button primary"
             onClick={() => {
               window.scrollTo(0, 0);
-              setStep({ name: 'questions', wpm: (words * 60000) / Math.max(performance.now() - step.since, 1) });
+              const wpm = (words * 60000) / Math.max(performance.now() - step.since, 1);
+              setStep(wpm > IMPOSSIBLE ? { name: 'result', wpm, score: 0 } : { name: 'questions', wpm });
             }}
           >
             {t('testFinished')}
@@ -94,7 +95,7 @@ export function SpeedTest() {
           questions={content.questions}
           onDone={(correct) => {
             const score = correct / content.questions.length;
-            if (step.wpm <= IMPOSSIBLE) prefs.set({ speedTest: { at: Date.now(), wpm: Math.round(step.wpm), score } });
+            prefs.set({ speedTest: { at: Date.now(), wpm: Math.round(step.wpm), score } });
             setStep({ name: 'result', wpm: step.wpm, score });
           }}
         />
@@ -159,7 +160,7 @@ function Result({ wpm, score, onRetry }: { wpm: number; score: number; onRetry: 
           <p className="muted">{t('testResult')}</p>
           <p className="test-speed serif numbers">{t('wpm', { n: Math.round(wpm) })}</p>
         </div>
-        <Ring share={score} size={124}>
+        <Ring share={score} size={142}>
           <strong className="numbers">{percent(score)}</strong>
           <small>{t('comprehension')}</small>
         </Ring>

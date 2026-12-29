@@ -2,7 +2,9 @@
  * Colours follow the mockups: violet for actions, lavender surfaces. Orange has a single meaning,
  * the point where the eye rests (the pivot, the sun, the daily goal). It is never used elsewhere.
  */
-:root {
+/* Declared for the light mode too: a white page keeps its colours inside a dark application. */
+:root,
+[data-mode='light'] {
   color-scheme: light;
   --ground: #f6f2fd;
   --surface: #ffffff;

@@ -1,11 +1,12 @@
-import { ArrowDownWideNarrow, FileUp, Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowDownWideNarrow, FileUp } from 'lucide-react';
+import { useMemo } from 'react';
 
 import { useLibrary, type BookMeta } from '@/app/library';
 import { createStore, useStore } from '@/app/store';
 import { chooseFile, openDemo } from '@/features/importer/importer';
 import { useI18n, type MessageKey } from '@/i18n';
 import { ProgressWave } from '@/ui/ProgressWave';
+import { SearchField } from '@/ui/SearchField';
 
 import { fold } from '../reader/search';
 import { BookCard } from './BookCard';
@@ -30,7 +31,6 @@ export function Library() {
   const books = useLibrary((state) => state.books);
   const lasting = useLibrary((state) => state.lasting);
   const { shelf, order, query } = useStore(view, (state) => state);
-  const [focused, setFocused] = useState(false);
 
   const shown = useMemo(() => {
     const wanted = fold(query.trim()).text;
@@ -71,23 +71,7 @@ export function Library() {
         </button>
       </div>
       {!lasting && <p className="notice">{t('notKept')}</p>}
-      <div className={`search-field ${focused ? 'focused' : ''}`}>
-        <Search size={20} aria-hidden="true" />
-        <input
-          type="search"
-          value={query}
-          placeholder={t('searchBooks')}
-          aria-label={t('searchBooks')}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onChange={(event) => view.set({ query: event.target.value })}
-        />
-        {query && (
-          <button type="button" className="icon-button" aria-label={t('clearSearch')} onClick={() => view.set({ query: '' })}>
-            <X size={20} />
-          </button>
-        )}
-      </div>
+      <SearchField value={query} label={t('searchBooks')} onChange={(text) => view.set({ query: text })} />
       <div className="shelves" role="group" aria-label={t('shelves')}>
         {shelves.map(({ value, label, keep }) => {
           const count = books.filter(keep).length;

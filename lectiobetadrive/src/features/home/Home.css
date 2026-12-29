@@ -327,6 +327,15 @@
   }
 }
 
+@media (max-width: 340px) {
+  .resume {
+    gap: 14px;
+  }
+  .resume .cover {
+    width: 80px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .import-here {
     display: block;

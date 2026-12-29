@@ -24,7 +24,7 @@ Not all cables run at the same speed. A bare axon transmits at about one metre p
 As you read this sentence, the image of each word leaves your eyes, reaches the back of your head, then joins the language regions. The whole trip takes a fraction of a second.
 ## 2.2 Brain plasticity
 Your brain is not carved in stone. Everything you learn changes the strength of certain connections: those used often grow stronger, the others fade. This is called plasticity.
-In London, taxi drivers had to memorise thousands of streets. When researchers studied their brains, they found that part of the hippocampus, a region involved in finding one's way, was larger than in other people.
+In London, taxi drivers had to memorise thousands of streets. When researchers studied their brains, they found that part of the hippocampus, a region involved in finding one’s way, was larger than in other people.
 This flexibility does not vanish with age. It slows down, but an adult can still learn a language, an instrument or a new way of reading.
 ## 2.3 Memory and learning
 Rereading gives the feeling of knowing. Testing yourself is what really makes you learn. This gap has been studied at length and is called the testing effect.
@@ -35,7 +35,7 @@ Finally, sleep sorts things out. During the night, the brain replays part of wha
 Artificial neural networks are loosely inspired by the brain. They link simple computing units and adjust the strength of their connections from examples.
 The resemblance soon ends. A brain learns from few examples and runs on about twenty watts, the power of a small light bulb. Large computer models need far more examples and far more energy.
 ## 3.2 Modern medicine
-Understanding the circuits of the brain already helps to heal. In Parkinson's disease, fine electrodes placed deep inside can reduce tremors.
+Understanding the circuits of the brain already helps to heal. In Parkinson’s disease, fine electrodes placed deep inside can reduce tremors.
 A cochlear implant turns sounds into electrical signals and sends them straight to the auditory nerve. Deaf people can thus perceive speech.
 Other devices, still experimental, translate brain activity into the movements of a robotic arm or into words on a screen. This time, the reading goes the other way.`,
   },

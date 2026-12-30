@@ -1,7 +1,7 @@
 name: PDF isolated engine test
 
-# Laboratory only. Builds a package for emulators, tries incidents on it, then deletes it. It is never delivered:
-# its processor type does not exist on phones.
+# Laboratory only. Builds a package for emulators, tries incidents on it. It is never delivered:
+# its processor type does not exist on phones. It is deleted by hand, once the results are checked and saved.
 on:
   push:
     paths:
@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  actions: write # To delete the package at the end, and to read the lab 0.3.2.
+  actions: read # To read the lab 0.3.2.
 
 concurrency:
   group: pdf-safe-test-${{ github.ref }}
@@ -51,7 +51,7 @@ jobs:
         with:
           name: temporary-emulator-package
           path: prototypes/pdf-lab/emulator-only.apk
-          retention-days: 1
+          retention-days: 7
 
   test:
     needs: package
@@ -92,8 +92,9 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           script: |
+            mkdir -p results
             adb install emulator-only.apk
-            if [ "${{ matrix.part }}" = reference ]; then python3 prototypes/pdf-lab/scripts/lab_check.py isole-isolement-cycle results; else python3 prototypes/pdf-safe-test/safe_check.py ${{ matrix.part }} heavy results; fi
+            bash prototypes/pdf-safe-test/run.sh ${{ matrix.part }}
       - name: Pictures, small enough to be read in the journal
         if: always() && matrix.part != 'reference'
         run: |
@@ -111,17 +112,5 @@ jobs:
         with:
           name: ${{ matrix.part }}-api${{ matrix.api }}
           path: results
-          retention-days: 30
+          retention-days: 90
 
-  delete:
-    needs: test
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Delete the temporary package
-        run: |
-          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${{ github.run_id }}/artifacts?per_page=100" --jq '.artifacts[]|select(.name=="temporary-emulator-package").id'); do
-            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" && echo "deleted $id"
-          done
-        env:
-          GH_TOKEN: ${{ github.token }}

@@ -111,6 +111,9 @@ D-025. Later changes to the design remain possible with the owner's agreement.
   first one; six remain. The user's decision is awaited.
 - **After the [isolated process trial](reports/L2_PDFIUM_ISOLATED_PROCESS_REPORT.md) (D-039):** the separate
   process and the fonts work in the lab on emulators. The Huawei run of 0.3.2 and the user's decision are awaited.
+- **After the [comparison of P and S](reports/L2_PDFIUM_P_VS_S_ANALYSIS_REPORT.md):** the Huawei run of 0.3.2 passed, but
+  the isolated engine has two known defects, not corrected. The most serious leaves blank pages when Android ends the
+  isolated process while nobody asks for a page. Not to be integrated as it is.
 - **Cause:** on Android 12 and 14, this engine does not draw form fields or annotations. This
   also affects reading with A and C. The [audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md)
   confirms the cause and lists four options.

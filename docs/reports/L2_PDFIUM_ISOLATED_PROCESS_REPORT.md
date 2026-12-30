@@ -1,5 +1,9 @@
 # PDFium dans un processus séparé (labo 0.3.2)
 
+> **Ajout du 30 décembre 2026.** Le test sur le Huawei a réussi, sans anomalie. Une
+> [analyse complémentaire](L2_PDFIUM_P_VS_S_ANALYSIS_REPORT.md) a ensuite trouvé **deux défauts de S** que les tests
+> ci-dessous ne voyaient pas : lisez-la avant toute décision. Le reste de ce rapport est inchangé.
+
 ## 1. Conclusion
 
 **L'essai est réussi sur ordinateur et sur émulateurs.** Les trois points demandés fonctionnent. Il manque votre Huawei.

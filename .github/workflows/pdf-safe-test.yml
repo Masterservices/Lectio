@@ -1,0 +1,127 @@
+name: PDF isolated engine test
+
+# Laboratory only. Builds a package for emulators, tries incidents on it, then deletes it. It is never delivered:
+# its processor type does not exist on phones.
+on:
+  push:
+    paths:
+      - 'prototypes/pdf-safe-test/**'
+      - '.github/workflows/pdf-safe-test.yml'
+
+permissions:
+  contents: read
+  actions: write # To delete the package at the end, and to read the lab 0.3.2.
+
+concurrency:
+  group: pdf-safe-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: prototypes/pdf-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: prototypes/pdf-lab/package-lock.json
+      - name: Build for emulators only
+        run: |
+          npm ci
+          npm run typecheck
+          modules/lab-pdfium/get_pdfium.sh
+          npx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk ../emulator-only.apk
+          unzip -l ../emulator-only.apk | grep -E 'lib/.*(safe|pdfium)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temporary-emulator-package
+          path: prototypes/pdf-lab/emulator-only.apk
+          retention-days: 1
+
+  test:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+        part: [before, rest, drawing, opening, repeated, frozen, memory, reference]
+    name: ${{ matrix.part }}, API ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          if [ "${{ matrix.part }}" = before ]; then
+            gh run download 52670183706 -R "$GITHUB_REPOSITORY" -n lectio-pdf-lab-apk
+            echo 'a5e99b35b93fe8702632ef20127f6083d49806a769a1826f591944bba5a5b744  lectio-pdf-lab.apk' | sha256sum -c -
+            mv lectio-pdf-lab.apk emulator-only.apk
+          else
+            gh run download ${{ github.run_id }} -R "$GITHUB_REPOSITORY" -n temporary-emulator-package
+          fi
+          pip install --quiet numpy pillow
+          python3 prototypes/pdf-safe-test/make_heavy_pdfs.py heavy
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: true
+          script: |
+            adb install emulator-only.apk
+            if [ "${{ matrix.part }}" = reference ]; then python3 prototypes/pdf-lab/scripts/lab_check.py isole-isolement-cycle results; else python3 prototypes/pdf-safe-test/safe_check.py ${{ matrix.part }} heavy results; fi
+      - name: Pictures, small enough to be read in the journal
+        if: always() && matrix.part != 'reference'
+        run: |
+          python3 - <<'P'
+          import base64, io, pathlib
+          from PIL import Image
+          for path in sorted(pathlib.Path('results').glob('*.png')):
+              data = io.BytesIO()
+              image = Image.open(path).convert('RGB')
+              image.resize((360, 360 * image.height // image.width)).save(data, 'JPEG', quality=70)
+              print('PICTURE', path.stem, base64.b64encode(data.getvalue()).decode())
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.part }}-api${{ matrix.api }}
+          path: results
+          retention-days: 30
+
+  delete:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the temporary package
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${{ github.run_id }}/artifacts?per_page=100" --jq '.artifacts[]|select(.name=="temporary-emulator-package").id'); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" && echo "deleted $id"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}

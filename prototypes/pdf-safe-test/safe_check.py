@@ -271,9 +271,9 @@ def repeated() -> None:
             time.sleep(2)
         shoot('morts-successives-apres-toucher')
         check('touching the message shows the page', ink() > 10 and quiet(state()), f'ink {ink()}, {state()}')
-    quiet = service()
+    settled = service()
     time.sleep(8)
-    check('nothing keeps restarting afterwards', service() == quiet, f'{quiet} -> {service()}')
+    check('nothing keeps restarting afterwards', service() == settled, f'{settled} -> {service()}')
     for _ in range(4):
         swipe()
         time.sleep(1.5)

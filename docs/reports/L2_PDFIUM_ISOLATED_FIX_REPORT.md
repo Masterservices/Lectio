@@ -32,7 +32,7 @@ Travail fait uniquement dans le laboratoire. P, C, A, le cœur PDFium commun, le
 | Mort pendant une lecture immobile | 4 échecs sur 6 | 8 sur 8 | 8 sur 8 |
 | Mort pendant le dessin | page blanche jusqu'à ce qu'on y revienne | 6 sur 6 | 6 sur 6 |
 | Mort pendant l'ouverture | non testé | 4 sur 5, puis 5 sur 5 (partie 5) | 5 sur 5, puis 5 sur 5 |
-| 14 à 33 morts rapprochées | non testé ainsi | page ou message clair | page ou message clair |
+| 9 à 33 morts rapprochées | non testé ainsi | page ou message clair | page ou message clair |
 | Morts répétées au repos | non testé | 3 redémarrages, puis attente | 3 redémarrages, puis attente |
 
 *Chiffres de la dernière série.*
@@ -67,16 +67,16 @@ La fin du processus a été vérifiée à chaque fois : son numéro disparaît, 
 
 | Document (mémoire maximale du processus, toutes séries) | Avant | Après |
 |---|---|---|
-| Contenu très compressé, fichier de 0,9 Mo | 1 886 Mo, page blanche muette | 348 Mo, message clair |
+| Contenu très compressé, fichier de 0,9 Mo | 1 886 Mo, page blanche muette | 349 Mo, message clair |
 | 3 millions de petits traits | 1 192 Mo, puis TIMEOUT | 419 Mo, message clair |
-| 12 pages lentes | 239 Mo | 240 Mo, affiché |
-| Image avec masque, 12 000 × 12 000 | non mesuré | 275 Mo, affiché |
-| Image JPEG 2000, 9 000 × 9 000 | non mesuré | 198 Mo, affiché |
-| Image 20 000 × 20 000 | non mesuré | 142 Mo, affiché |
-| Page de 5 mètres de côté | non mesuré | 98 Mo, affiché |
+| 12 pages lentes | 239 Mo | 241 Mo, affiché |
+| Image avec masque, 12 000 × 12 000 | non mesuré | 276 Mo, affiché |
+| Image JPEG 2000, 9 000 × 9 000 | non mesuré | 199 Mo, affiché |
+| Image 20 000 × 20 000 | non mesuré | 143 Mo, affiché |
+| Page de 5 mètres de côté | non mesuré | 99 Mo, affiché |
 | Page très haute | non mesuré | 125 Mo, affiché |
-| 300 groupes transparents imbriqués | non mesuré | 98 Mo, affiché |
-| Fichier de 400 Mo, 400 pages | non mesuré | 108 Mo, affiché |
+| 300 groupes transparents imbriqués | non mesuré | 99 Mo, affiché |
+| Fichier de 400 Mo, 400 pages | non mesuré | 110 Mo, affiché |
 
 Le même excès répété 4 fois de suite ne s'accumule pas.
 

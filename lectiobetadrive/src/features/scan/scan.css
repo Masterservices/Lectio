@@ -122,6 +122,17 @@
   }
 }
 
+.scan-again {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-block: 18px;
+}
+
+.scan-again > .button {
+  justify-self: center;
+}
+
 .details-scan {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

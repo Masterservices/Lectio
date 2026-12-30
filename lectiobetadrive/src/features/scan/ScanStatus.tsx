@@ -48,17 +48,14 @@ export function ScanStatus({ book }: { book: BookMeta }) {
     );
   }
   const trouble = !active && scan.stopped ? troubles[scan.stopped] : undefined;
+  const opening = active && download !== null;
+  const queued = !active && !scan.stopped;
   return (
     <div className="scan-status">
-      <WaveProgress value={active && download !== null ? download : done / Math.max(total, 1)} />
-      <p className="muted numbers" role={trouble ? 'alert' : 'status'}>
-        {trouble
-          ? t(trouble)
-          : active && download !== null
-            ? t(download > 0 ? 'scanLoading' : 'scanPreparing')
-            : !active && !scan.stopped
-              ? t('scanQueued')
-              : t('scanPages', { done, total })}
+      <WaveProgress value={opening ? download : done / Math.max(total, 1)} label={t('scanTitle')} />
+      {/* The pages are not said aloud one after the other: the wave gives them to those who ask. */}
+      <p className="muted numbers" role={trouble ? 'alert' : opening || queued ? 'status' : undefined}>
+        {trouble ? t(trouble) : opening ? t(download > 0 ? 'scanLoading' : 'scanPreparing') : queued ? t('scanQueued') : t('scanPages', { done, total })}
         {active && download === null && left !== null && left > SHORT && <span className="scan-left">{t('scanTime', { time: i18n.minutes(left) })}</span>}
       </p>
       {active ? (
@@ -82,13 +79,20 @@ const troubles: Partial<Record<string, MessageKey>> = {
 };
 
 /** Reads the pages again, once the reader has said in which language. */
-export function AnotherLanguage({ book }: { book: BookMeta }) {
+export function AnotherLanguage({ book, onStart }: { book: BookMeta; onStart?: () => void }) {
   const { t } = useI18n();
   const [language, setLanguage] = useState<ScanLanguage>(book.scan!.language);
   return (
     <>
       <LanguageChoice value={language} onChange={setLanguage} />
-      <button type="button" className="button primary" onClick={() => void changeLanguage(book.id, language)}>
+      <button
+        type="button"
+        className="button primary"
+        onClick={() => {
+          void changeLanguage(book.id, language);
+          onStart?.();
+        }}
+      >
         {t('scanStart')}
       </button>
     </>

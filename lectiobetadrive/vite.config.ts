@@ -20,6 +20,8 @@ export default defineConfig({
     target,
     cssTarget: target,
     chunkSizeWarningLimit: 1200,
+    // The licences of everything that is put online with the application.
+    license: { fileName: 'licenses.txt' },
     rolldownOptions: {
       output: {
         // Some servers do not know the .mjs extension.

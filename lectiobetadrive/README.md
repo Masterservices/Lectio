@@ -14,7 +14,7 @@ npm run dev
 ```
 
 `npm run build` writes static files to `dist/`. They work at any address and, over https, without a
-network after the first visit.
+network after the first visit. `licenses.txt` holds the licences of the packages they contain.
 
 ## Public address
 
@@ -29,13 +29,14 @@ browser of the person who reads them.
 
 The build supports Chrome 91, Safari 15 and Firefox 91 or later, since phones without recent updates
 are part of the audience. PDF.js asks for much more recent browsers: `src/import/olderBrowsers.ts`
-adds what the others lack. After an update of PDF.js, import a PDF in an old Chromium again (last
-done with versions 91 and 99).
+adds what the others lack. After an update of PDF.js or of the recognition engine, import a PDF and
+a scan in an old Chromium again (last done with versions 91 and 99).
 
 ## What it does
 
 - **Import**: PDF, EPUB, FB2, Word (`.docx`), LibreOffice (`.odt`), HTML, Markdown, plain text and
   pasted text, up to 250 MB. A report lists what was left out of the reading, such as page headers.
+- **Scanned PDFs**: Lectio offers to recognise their text, on the device. See below.
 - **Five modes**: Classic (whole page with a moving dot), RSVP (one word at a time, aligned on its
   pivot letter), Groups (the page, one phrase at a time), Wave (phrases flowing through the center)
   and Finger (sliding a finger under a line highlights the words, and the text moves up every three
@@ -47,6 +48,28 @@ done with versions 91 and 99).
 - **Finding the way**: contents, search, bookmarks, original PDF page, timeline of the book.
 - **Checking comprehension**: questions built from the passage just read, and a speed test.
 - **Library and progress**: shelves, daily goal, history, backup and restore.
+
+## Scanned PDFs
+
+A scanned page is a picture, without any text to read. Lectio offers to recognise it (OCR) with
+[Tesseract](https://github.com/tesseract-ocr/tesseract), as compiled for the browser by
+[`tesseract.js-core`](https://github.com/naptha/tesseract.js-core). Everything happens in the
+browser. The program and the letters of a language, 2 to 4 MB, come from the address of the
+application the first time they are needed, and are then kept for offline use.
+
+- It is optional: Lectio asks first, and proposes the language.
+- The book opens as soon as its first pages are recognised. The next ones join it at each pause,
+  never while the words are moving, and the place in the book is kept.
+- Every recognised page is saved at once. The work goes on where it was at the next visit.
+- The same recognition is offered for PDFs whose letters have no names, for the scanned pages of an
+  ordinary PDF, and for any PDF from its details, with a way back to the text of the file.
+- The original page is one tap away while reading: some words are always wrong.
+
+On scans made for the tests, leaning and unevenly lit, fewer than 1 word in 100 of the running text
+was wrong in French, English, Russian and German, and about 4 in 100 in Arabic, mostly by a vowel
+sign or a dot. Real books can be worse. Small numbers alone on a line are often missed. A small page
+took about 1 second on a computer and a dense A4 page about 6; phones need more, and none has been
+measured yet.
 
 ## Rules the code keeps
 
@@ -62,8 +85,8 @@ done with versions 91 and 99).
 
 ## Limits
 
-- Scanned PDFs contain no text and need OCR first. Some Arabic PDFs do not say which letters they
-  contain; Lectio refuses them instead of showing wrong words.
+- The text of scans goes on being recognised only while Lectio is open. Handwriting is not
+  recognised, and pictures of pages (JPEG, PNG) cannot be imported yet.
 - Kindle files (`.mobi`, `.azw`) and files protected against copying cannot be read.
 - Illustrations are counted in the report but not shown.
 - Translations have not been reviewed by native speakers.
@@ -74,6 +97,7 @@ done with versions 91 and 99).
 | --- | --- |
 | `src/core/` | Reading engine, without any screen: words, phrases, pivot, timing, questions |
 | `src/import/` | One reader per file format |
+| `src/scan/` | Text recognition: engine, preparation of the pages, lines and titles |
 | `src/features/` | Screens |
 | `src/app/`, `src/storage/` | Settings, navigation, library, what is kept in the browser |
 | `src/i18n/`, `src/content/` | Texts of the interface, sample and speed-test texts |

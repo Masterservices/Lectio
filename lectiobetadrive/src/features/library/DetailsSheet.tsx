@@ -96,7 +96,9 @@ export function DetailsSheet({ book, onClose }: { book: BookMeta; onClose: () =>
       {book.hasFile && scan && !unfinished(book) && !scan.stopped && (
         <>
           {again ? (
-            <AnotherLanguage book={book} />
+            <div className="scan-again">
+              <AnotherLanguage book={book} onStart={() => setAgain(false)} />
+            </div>
           ) : (
             <button type="button" className="link" onClick={() => setAgain(true)}>
               <ScanText size={18} aria-hidden="true" /> {t('scanAgain')}

@@ -70,7 +70,7 @@ export function Importer() {
           <p className="truncate" dir="auto">
             {state.name}
           </p>
-          <WaveProgress value={state.progress} />
+          <WaveProgress value={state.progress} label={t('importing')} />
           <p className="muted" role="status">
             {t(state.progress === 0 ? 'stepOpening' : state.progress < 1 ? 'stepPages' : 'stepShaping')}
           </p>

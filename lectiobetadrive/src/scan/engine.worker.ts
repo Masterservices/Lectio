@@ -38,10 +38,14 @@ async function start({ simd, program, language, letters }: EngineFiles): Promise
 function pixelsOf(image: PageImage): ImageData {
   if ('data' in image) return image;
   const { width, height } = image;
-  const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })!;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
   context.drawImage(image, 0, 0);
   image.close();
-  return context.getImageData(0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height);
+  // Gives its memory back at once: a book has hundreds of pages.
+  canvas.width = 0;
+  return pixels;
 }
 
 function readPage(image: PageImage): Answer {

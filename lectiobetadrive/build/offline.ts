@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
 /** Fetched when needed, since they would double the first visit: PDF.js files, letters of other languages, text recognition. */
-const onDemand = /^pdfjs\/|\.(?:map|gz)$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|math|symbols|extra|cyrillic-ext)-/;
+const onDemand = /^pdfjs\/|^licenses\.|\.(?:map|gz)$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|math|symbols|extra|cyrillic-ext)-/;
 
 /**
  * Writes a service worker that keeps the application on the device, so that books open without a
@@ -31,14 +31,17 @@ const files = ${JSON.stringify(files)};
 
 self.addEventListener('install', (event) => {
   const page = new Request('./', { cache: 'no-cache' });
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll([page, ...files])));
+  // Phones keep pages open for weeks: without a network, the new version must not wait until they close.
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll([page, ...files])).then(() => self.skipWaiting()));
 });
 
+// The files of the version before stay: one of its pages can still be open.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(names.filter((name) => name.startsWith('lectio-') && name !== cacheName).map((name) => caches.delete(name))),
-    ),
+    caches.keys().then((names) => {
+      const others = names.filter((name) => name.startsWith('lectio-') && name !== cacheName);
+      return Promise.all(others.slice(0, -1).map((name) => caches.delete(name)));
+    }),
   );
 });
 
@@ -60,7 +63,7 @@ async function openPage(url) {
   } finally {
     clearTimeout(late);
   }
-  return (await caches.match('./')) ?? Response.error();
+  return (await (await caches.open(cacheName)).match('./')) ?? Response.error();
 }
 
 // Names change with the content: a saved file is always the right one, whichever version saved it.

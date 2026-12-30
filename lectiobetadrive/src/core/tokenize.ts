@@ -255,14 +255,16 @@ export function relocate(from: TextModel, word: number, to: TextModel): number {
   const share = Math.min(Math.max((word - old.first) / old.length, 0), 1);
   const expected = Math.min(now.first + Math.round(share * now.length), total - 1);
   let best = expected;
-  let score = 0;
+  // One small word in common, or two, is only chance.
+  const chance = 2;
+  let score = chance;
   // A word cut in two by the end of a page can belong to either page.
   for (let at = Math.max(now.first - NEIGHBOURS, 0); at < Math.min(now.first + now.length + NEIGHBOURS, total); at += 1) {
     let same = 0;
     for (let k = -NEIGHBOURS; k <= NEIGHBOURS; k += 1) {
       if (word + k >= 0 && at + k >= 0 && from.words[word + k] !== undefined && from.words[word + k] === to.words[at + k]) same += k === 0 ? 2 : 1;
     }
-    if (same > score || (same === score && same > 0 && Math.abs(at - expected) < Math.abs(best - expected))) [best, score] = [at, same];
+    if (same > score || (same === score && same > chance && Math.abs(at - expected) < Math.abs(best - expected))) [best, score] = [at, same];
   }
   return best;
 }

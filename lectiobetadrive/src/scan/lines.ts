@@ -95,7 +95,9 @@ export function readLines(results: Results, inkIn: (box: Box) => number): PageTe
       height = row_height - ascenders + descenders;
     }
     const text = results.GetUTF8Text(WORD).trim();
-    if (text && !stroke.test(text)) words.push({ text, sure: results.Confidence(WORD), box: results.getBoundingBox(WORD) });
+    const sure = results.Confidence(WORD);
+    // A sign alone is a dash or « : » when the engine is sure of it, a speck of dust when it is not.
+    if (text && !stroke.test(text) && (sure >= NOISE || lettersIn(text) > 0)) words.push({ text, sure, box: results.getBoundingBox(WORD) });
   } while (results.Next(WORD));
   close();
   return { lines, ...together(seen) };

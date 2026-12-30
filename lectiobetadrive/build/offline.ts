@@ -6,7 +6,7 @@ const onDemand = /^pdfjs\/|\.map$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|ma
 
 /**
  * Writes a service worker that keeps the application on the device, so that books open without a
- * network. A new version is installed in the background and used from the next visit.
+ * network. When there is one, the page itself comes from it: a reload is enough to get a new version.
  */
 export function offline(): Plugin {
   return {
@@ -14,18 +14,24 @@ export function offline(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const files = Object.keys(bundle)
-        .filter((name) => !onDemand.test(name))
+        .filter((name) => name !== 'index.html' && !onDemand.test(name))
         .concat('icon.svg', 'manifest.webmanifest')
         .sort();
-      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);
+      const page = bundle['index.html'];
+      const version = createHash('sha256')
+        .update(files.join('\n'))
+        .update(page?.type === 'asset' ? page.source : '')
+        .digest('hex')
+        .slice(0, 12);
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
         source: `const cacheName = 'lectio-${version}';
-const files = ${JSON.stringify(['./', ...files.filter((name) => name !== 'index.html')])};
+const files = ${JSON.stringify(files)};
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(files)));
+  const page = new Request('./', { cache: 'no-cache' });
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll([page, ...files])));
 });
 
 self.addEventListener('activate', (event) => {
@@ -39,16 +45,32 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(
-    caches.open(cacheName).then(async (cache) => {
-      const saved = await cache.match(request.mode === 'navigate' ? './' : request);
-      if (saved) return saved;
-      const response = await fetch(request);
-      if (response.ok) await cache.put(request, response.clone());
-      return response;
-    }),
-  );
+  event.respondWith(request.mode === 'navigate' ? openPage(request.url) : openFile(request));
 });
+
+// A network that takes too long counts as no network.
+async function openPage(url) {
+  const control = new AbortController();
+  const late = setTimeout(() => control.abort(), 4000);
+  try {
+    const response = await fetch(url, { cache: 'no-cache', signal: control.signal });
+    if (response.ok) return response;
+  } catch {
+    // The saved page opens instead.
+  } finally {
+    clearTimeout(late);
+  }
+  return (await caches.match('./')) ?? Response.error();
+}
+
+// Names change with the content: a saved file is always the right one, whichever version saved it.
+async function openFile(request) {
+  const saved = await caches.match(request);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok) await (await caches.open(cacheName)).put(request, response.clone());
+  return response;
+}
 `,
       });
     },

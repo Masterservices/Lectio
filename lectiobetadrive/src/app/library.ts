@@ -4,7 +4,7 @@ import { buildModel, positionOf, type TextModel } from '@/core/tokenize';
 import type { BookContent, Direction, Position, TextLanguage } from '@/core/types';
 import { densityProfile } from '@/core/wave';
 import type { BookFormat, ImportReport, ParsedBook } from '@/import/types';
-import { clearAll, isLasting, read, readAll, remove, write } from '@/storage/database';
+import { askToKeep, clearAll, isLasting, read, readAll, remove, write } from '@/storage/database';
 
 import { createStore, useStore } from './store';
 
@@ -171,6 +171,7 @@ export async function addBook(
     parsed.cover ? write('covers', id, parsed.cover) : true,
     keepFile ? write('files', id, bytes) : true,
   ]);
+  if (parsed.format !== 'demo') void askToKeep();
   open = { meta: book, content, model };
   library.set(({ books, lasting }) => ({ books: [book, ...books], lasting: lasting && saved.every(Boolean) }));
   return { book, known: false };

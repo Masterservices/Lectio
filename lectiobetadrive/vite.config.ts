@@ -12,6 +12,8 @@ export default defineConfig({
   // Relative addresses: the built folder works at any address.
   base: './',
   plugins: [react(), pdfjsFiles(), offline()],
+  // PDF.js starts its worker as a module.
+  worker: { format: 'es' },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     target,

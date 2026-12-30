@@ -51,6 +51,16 @@ export async function isLasting(): Promise<boolean> {
   return (await open()) !== null;
 }
 
+/** Asks the browser not to clear the books by itself when the device runs short of space. */
+export async function askToKeep(): Promise<void> {
+  if (!('storage' in navigator) || !('persist' in navigator.storage)) return;
+  try {
+    await navigator.storage.persist();
+  } catch {
+    // Refused: the books stay as long as the browser can keep them.
+  }
+}
+
 export async function read<T>(name: StoreName, key: string): Promise<T | undefined> {
   const kept = memory.get(name)!.get(key);
   if (kept !== undefined) return kept as T;

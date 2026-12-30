@@ -1,7 +1,9 @@
+import './olderBrowsers';
+
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 import { layoutPdf, type Fragment, type OutlineEntry, type PdfPage } from './pdfLayout';
+import workerUrl from './pdfWorker?worker&url';
 import { ImportError, nextFrame, type ImportContext, type ParsedBook } from './types';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;

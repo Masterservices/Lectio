@@ -100,14 +100,11 @@
   margin: 2px auto 0;
 }
 
+/* Each tab is as wide as its name asks, and the room left is shared: a long name never touches the edge. */
 .mode-tabs > button {
+  flex: 1 1 auto;
+  padding-inline: 0;
   font-size: 13px;
-}
-
-@media (max-width: 345px) {
-  .mode-tabs > button {
-    font-size: 12px;
-  }
 }
 
 .stage {

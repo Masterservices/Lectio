@@ -3,7 +3,8 @@
 ## 1. Conclusion
 
 **Recommandation : intégration conditionnelle.** PDFium direct (162.0.8230) est le meilleur des trois moteurs pour la
-lecture. Sept conditions restent à remplir avant de l'intégrer : elles sont dans la section 10.
+lecture. Sur les sept conditions posées (section 10), **la première est remplie** : l'audit 0.3.1 a réussi sur votre Huawei.
+Les six autres restent ouvertes.
 
 **Rien n'a été intégré.** Aucun fichier de A, de C ou de la production n'a changé, et aucune branche n'a été fusionnée.
 
@@ -26,11 +27,23 @@ Les trois sources ne sont jamais mélangées dans un même tableau.
 | --- | --- |
 | **Ordinateur** | 1 136 PDF comparés, mémoire exacte, recherche des causes |
 | **Émulateurs** Android 11 (32 bits), 12, 14 et 15 | Affichage, temps et mémoire de A, C et PDFium |
-| **Huawei MAO-LX9N, Android 12** | Votre passage 0.3.0, **référence physique** |
+| **Huawei MAO-LX9N, Android 12** | Vos passages 0.3.0 et 0.3.1, **référence physique** |
 
-**Le texte brut du Huawei 0.3.0 ne m'est pas parvenu.** Je n'ai que votre résumé : PDFium normal montre les formulaires et
-les annotations, PDFium « réglé comme Android 12 » est proche de C et en perd une partie, et l'ouverture prend 0,4 à 1,8 ms.
-L'audit 0.3.1 n'a pas encore été lancé sur le téléphone.
+Le texte brut 0.3.1 est complet : [`huawei-0.3.1.txt`](audit-final-pdfium/donnees-brutes/huawei-0.3.1.txt). Celui du passage
+0.3.0 ne m'est pas parvenu ; je n'en ai que votre résumé, dont l'ouverture en 0,4 à 1,8 ms.
+
+### Ce que dit le Huawei
+
+| Question | Résultat 0.3.1 sur le téléphone |
+| --- | --- |
+| Les quatre étapes vont-elles au bout ? | Oui, **aucune anomalie** |
+| Champs et annotations | Les 30 cas réels donnent **le même résultat** que l'émulateur Android 12 |
+| Fidélité | Les 21 pages comparées donnent **exactement les mêmes chiffres** |
+| Premier affichage | PDFium plus rapide que C sur les six documents (section 6) |
+| Mémoire | PDFium proche de C, tous deux loin sous A (section 7) |
+
+Les remarques « semble non cochée » et « invisible » du texte ne sont pas des échecs. Ce sont les pièges placés exprès dans les
+documents, et le détecteur les a tous retrouvés.
 
 ## 2. Comparatif de A, C et PDFium
 
@@ -41,9 +54,10 @@ L'audit 0.3.1 n'a pas encore été lancé sur le téléphone.
 | Annotations, toutes versions | Absentes | Absentes | **Affichées** |
 | Même résultat sur tous les Android | Non | Non | **Oui** |
 | Polices absentes du PDF, russe et arabe | Texte perdu | Texte perdu | Texte perdu, **remède possible** |
-| Du fichier fermé à la page 1 dessinée, Android 12 | Non mesurable séparément | 23 à 638 ms | **11 à 164 ms** |
+| Du fichier fermé à la page 1 dessinée, Huawei | Non mesurable séparément | 37 à 691 ms | **22 à 496 ms** |
+| Mémoire la plus haute de l'audit, Huawei | 295 Mo | 161 Mo | **153 Mo** |
 | Mémoire en lecture de scans (0.3.0) | La plus haute | Basse | Basse, si le document est rouvert toutes les 8 pages |
-| Documents ou pages restés ouverts | 0 PDF ouvert | 0 PDF ouvert | 0 document, 0 page, 0 image |
+| Documents ou pages ouverts à la fin | 0 PDF, mais fermeture tardive | 0 PDF | 0 document, 0 page, 0 image |
 | Poids ajouté, arm64 | Négligeable | Négligeable | 6,7 Mo installés |
 | Corrections de sécurité | Par le téléphone | Par le téléphone | **Par nous** |
 | Un PDF piège peut bloquer | Non testé | Non testé | **Oui, prouvé sur ordinateur** |
@@ -60,7 +74,8 @@ imiter Android 12. Il retire deux choses :
 | L'option `FPDF_ANNOT` de `FPDF_RenderPageBitmap` | Les annotations |
 | L'appel `FPDF_FFLDraw` | Les champs de formulaire |
 
-J'ai essayé les quatre combinaisons. Écart avec le rendu complet, en % de pixels, identique sur Android 11, 12, 14 et 15 :
+J'ai essayé les quatre combinaisons. Écart avec le rendu complet, en % de pixels, identique sur Android 11, 12, 14 et 15,
+et sur le Huawei :
 
 | Document | Comme Android 12 | `FPDF_ANNOT` seul | `FPDF_FFLDraw` seul | Les deux |
 | --- | --- | --- | --- | --- |
@@ -84,7 +99,7 @@ J'ai essayé les quatre combinaisons. Écart avec le rendu complet, en % de pixe
 | Où sert-il ? | Seulement dans le test de dessin. Jamais dans le lecteur ni dans les vraies miniatures du labo |
 | Risque de compatibilité du rendu normal ? | Aucun échec sur Android 11, 12, 14 et 15 |
 | Risque pour la mémoire ou la stabilité ? | Aucun observé : plus de 4 700 images créées par test, 0 retenue |
-| Coût en temps ? | Quelques millisecondes au plus par miniature |
+| Coût en temps ? | **1 ms** par miniature sur le Huawei : 2,3 au lieu de 1,2 pour le formulaire |
 
 Je n'ai pas supprimé ce réglage : il reste utile comme témoin dans le labo. Il ne doit pas exister dans Lectio.
 
@@ -307,10 +322,26 @@ Rappel des émulateurs 0.3.0, Android 12, en ms. Un écart de moins de 50 ms n'e
 | Saut à la page 500 | 112 | 144 | 149 |
 | Première page visible, scan | 275 | 188 | 182 |
 
-### Référence physique
+### Sur le Huawei
 
-Huawei, 0.3.0 : ouverture de PDFium en **0,4 à 1,8 ms**. C'est cohérent avec un travail reporté, mais **le détail des étapes n'a
-pas encore été mesuré sur le téléphone**. L'étape 1 du labo 0.3.1 le fera.
+En ms, page de 1 080 pixels de large.
+
+| Document | PDFium : ouverture | PDFium : lecture de la page 1 | PDFium : dessin, avec les champs | Total PDFium | Total C |
+| --- | --- | --- | --- | --- | --- |
+| Texte court | 0,3 | 2,2 | 16,9 | **22,4** | 50,8 |
+| 1 000 pages | 1,5 | 2,2 | 17,0 | **23,1** | 52,6 |
+| Scan | 0,3 | 0,6 | 115,3 | **120,5** | 163,4 |
+| Cinq langues | 0,3 | 6,3 | 14,1 | **23,3** | 54,6 |
+| Formulaire | 1,1 | 3,2 | 15,2 | **22,0** | 37,1 |
+| Plan complexe | 0,3 | **103,5** | 358,6 | **496** | 690,6 |
+
+« Total » va du fichier fermé à la page 1 dessinée, puis refermée. Il est mesuré à part : ce n'est pas la somme exacte des colonnes.
+
+- **Votre mesure 0.3.0 est confirmée** : 0,3 à 1,5 ms pour ouvrir.
+- **Le travail reporté est maintenant connu** : 0,6 à 6 ms, et 104 ms pour le plan.
+- Le tout premier usage de PDFium prend 2,1 ms, une seule fois.
+- C perd environ 25 ms à chaque ouverture, avant de lire la première page.
+- Pour le plan, PDFium reste devant, mais une demi-seconde se remarque.
 
 ## 7. Cycle de vie et mémoire
 
@@ -322,7 +353,7 @@ pour C et PDFium. A n'a pas de miniatures : il saute ces deux tests.
 
 ### Ce qui reste ouvert
 
-| À la fin | A | C | PDFium |
+| À la fin, émulateurs | A | C | PDFium |
 | --- | --- | --- | --- |
 | Fichiers PDF ouverts | 0 | 0 | 0 |
 | Documents, champs, pages | Non accessible | Non accessible | **0, 0, 0** |
@@ -330,7 +361,40 @@ pour C et PDFium. A n'a pas de miniatures : il saute ces deux tests.
 | Pages non affichées | 0 | 0 | 0 |
 | Plantages | 0 | 0 | 0 |
 
-### La mémoire monte-t-elle ?
+### Sur le Huawei
+
+Mémoire totale de l'application, en Mo.
+
+| | A | C | PDFium |
+| --- | --- | --- | --- |
+| Au départ | 96 | 97 | 95 |
+| Relevé le plus haut | **295** | 161 | 153 |
+| Après 60 s de repos | 101 | 108 | 110 |
+| PDF encore ouverts juste après une fermeture | **1 à 3** | 0 | 0 |
+| PDF ouverts à la fin | 0 | 0 | 0 |
+
+**Pourquoi la mémoire de PDFium monte et descend.** Juste après une fermeture, 0 à 7 images de page attendent encore d'être
+effacées par Android. Chacune pèse environ 6,7 Mo, ce qui explique presque toute la variation.
+
+| Images en attente | Mémoire native de PDFium, tous passages |
+| --- | --- |
+| 0 | 25 à 28 Mo |
+| 2 | 40 à 42 Mo |
+| 4 | 50 à 54 Mo |
+| 7 | 72 à 73 Mo |
+
+**Ce n'est pas une fuite :**
+
+- Le nombre d'images en attente ne grandit pas d'un passage à l'autre, et revient plusieurs fois à 0.
+- À la fin, **0 image sur 4 686** est gardée. Documents, champs et pages ouverts : 0 à chaque relevé.
+- Sans affichage, 2 200 miniatures de plus ajoutent 0,2 Mo. C montre les mêmes montées et descentes.
+
+**Amélioration à prévoir lors d'une intégration :** effacer chaque image dès la fermeture, sans attendre Android. Le relevé
+le plus haut devrait baisser. Ce n'est pas encore essayé.
+
+**A ferme ses PDF en retard.** Il rend tout après le repos, donc ce n'est pas une fuite non plus. Mais son pic est presque deux fois plus haut.
+
+### La mémoire monte-t-elle, sur émulateurs ?
 
 Oui, de façon semblable avec les trois moteurs. Mémoire totale de l'application en Mo, au départ puis à la fin :
 
@@ -407,7 +471,7 @@ Objectif proposé : sept jours pour une faille grave.
 
 | Architecture | Taille | Ce qui est vérifié |
 | --- | --- | --- |
-| arm64-v8a | 6,7 Mo | Votre Huawei (0.3.0) |
+| arm64-v8a | 6,7 Mo | Votre Huawei (0.3.0 et 0.3.1) |
 | x86_64 | 7,1 Mo | Émulateurs Android 12, 14 et 15, dont pages mémoire de 16 Ko |
 | x86, 32 bits | 6,5 Mo | Émulateur Android 11 : tous les contrôles réussis |
 | **armeabi-v7a, 32 bits** | 4,5 Mo | Compilation Android réussie. Un moteur ARM 32 bits **pour Linux** donne 65 images identiques. **Aucun téléphone testé** |
@@ -427,7 +491,7 @@ Android 11.
 - Formulaires XFA non affichés ; calculs et scripts jamais exécutés.
 - Impression simulée par une image, sans imprimante.
 - PDF du corpus testés sur ordinateur, pas sur Android. Aucun document personnel essayé.
-- Audit 0.3.1 non lancé sur le Huawei, et texte brut 0.3.0 non reçu.
+- Audit 0.3.1 passé une seule fois, sur un seul téléphone. Texte brut 0.3.0 non reçu.
 
 ## 10. Recommandation finale
 
@@ -439,7 +503,7 @@ Android 11.
 
 | Condition | À remplir |
 | --- | --- |
-| 1. Huawei : audit 0.3.1 sans plantage ni page manquante | Avant l'intégration |
+| 1. Huawei : audit 0.3.1 sans plantage ni page manquante | **Remplie le 30 décembre 2026** |
 | 2. PDFium dans un **processus séparé**, avec un délai maximal | Avant toute publication |
 | 3. Polices fournies à PDFium, vérifiées sur Android ; avertissement si du texte reste illisible | Avant toute publication |
 | 4. Avertissement quand un champ contient une valeur invisible | Avant toute publication |
@@ -469,14 +533,7 @@ Si vous refusez ces conditions, C reste le repli, avec ses champs et annotations
 
 ## 12. Test sur le Huawei
 
-Environ 30 minutes, quatre étapes.
-
-1. Installer le labo 0.3.1 et l'ouvrir. Si **Fermer le labo** apparaît, le toucher, attendre 15 secondes et rouvrir.
-2. Lancer l'étape 1. Ne pas toucher l'écran.
-3. À la fin, fermer le labo, attendre 15 secondes, rouvrir, puis lancer l'étape suivante. Faire ainsi les quatre.
-4. Toucher **Partager l'audit final** et m'envoyer **le texte complet**.
-
-L'ancienne comparaison 0.3.0 reste accessible dans le labo. Si vous avez encore son texte, envoyez-le aussi.
+**Fait** avec le labo 0.3.1. Les quatre étapes sont complètes, et aucun nouveau test n'est nécessaire avec cette version.
 
 ## 13. Vérifications
 

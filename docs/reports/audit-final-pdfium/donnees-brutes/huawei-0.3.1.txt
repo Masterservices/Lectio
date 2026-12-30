@@ -1,0 +1,203 @@
+Labo PDF Lectio 0.3.1, audit final A, C, P (PDFium direct 8230)
+HUAWEI MAO-LX9N, Android 12 (API 31), arm64-v8a, 7646 Mo, extension Android 1
+MAO-L29N 14.2.0.168(C10E2R3P1)
+
+== Réglages, 480 points : temps en ms / % différent de C / % différent du réglage complet
+formulaire : complet 2.3 / 5.78 / 0 ; impression 2.2 / 5.78 / 0 ; comme Android 12 1.2 / 0.85 / 4.93 ; annotations 1.3 / 0.85 / 4.93 ; champs 2.2 / 5.78 / 0
+annotations : complet 2.9 / 7.38 / 0 ; impression 2.6 / 7.38 / 0 ; comme Android 12 1.9 / 3.2 / 5 ; annotations 2.7 / 7.38 / 0 ; champs 1.9 / 3.2 / 5
+audit-formulaire : complet 2.8 / 8.05 / 0 ; impression 3.3 / 8.05 / 0 ; comme Android 12 2 / 1.23 / 6.82 ; annotations 2 / 1.23 / 6.82 ; champs 2.8 / 8.05 / 0
+langues : complet 7.8 / 8.28 / 0 ; impression 7.9 / 8.28 / 0 ; comme Android 12 7.8 / 8.28 / 0 ; annotations 7.9 / 8.28 / 0 ; champs 7.8 / 8.28 / 0
+arabe : complet 9.6 / 3.59 / 0 ; impression 9.2 / 3.59 / 0 ; comme Android 12 9.3 / 3.59 / 0 ; annotations 9.8 / 3.59 / 0 ; champs 9.5 / 3.59 / 0
+transparence : complet 9.9 / 12.16 / 0 ; impression 9.9 / 12.16 / 0 ; comme Android 12 9.9 / 12.16 / 0 ; annotations 9.9 / 12.16 / 0 ; champs 10 / 12.16 / 0
+pdfium-plan : complet 321.5 / 0.18 / 0 ; impression 323.4 / 0.18 / 0 ; comme Android 12 321.6 / 0.18 / 0 ; annotations 322.3 / 0.18 / 0 ; champs 321 / 0.18 / 0
+pdfium-polices : complet 2.9 / 3 / 0 ; impression 2.8 / 3 / 0 ; comme Android 12 2.6 / 3 / 0 ; annotations 3 / 3 / 0 ; champs 2.9 / 3 / 0
+scan : complet 78.5 / 0 / 0 ; impression 78.7 / 0 / 0 ; comme Android 12 78.8 / 0 / 0 ; annotations 78.8 / 0 / 0 ; champs 78.8 / 0 / 0
+
+== Nature des écarts avec MuPDF, 1080 points : % écart / % lissage / zones (% de la page)
+langues, page 1 : C 2.461 / 2.294 / 0 (0) ; P 2.393 / 2.368 / 0 (0)
+langues, page 2 : C 2.401 / 2.244 / 0 (0) ; P 2.302 / 2.282 / 0 (0)
+langues, page 3 : C 1.807 / 1.726 / 0 (0) ; P 1.593 / 1.582 / 0 (0)
+langues, page 4 : C 2.576 / 2.399 / 0 (0) ; P 2.575 / 2.556 / 0 (0)
+langues, page 5 : C 2.779 / 2.598 / 0 (0) ; P 3.056 / 3.031 / 0 (0)
+arabe, page 1 : C 0.975 / 0.921 / 0 (0) ; P 0.917 / 0.908 / 0 (0)
+arabe, page 2 : C 0.835 / 0.694 / 7 (0.105) ; P 0.69 / 0.65 / 2 (0.026)
+formulaire, page 1 : C 4.505 / 0.164 / 8 (4.337) ; P 0.299 / 0.295 / 0 (0)
+annotations, page 1 : C 5.079 / 0.714 / 26 (4.308) ; P 1.264 / 1.012 / 10 (0.113)
+transparence, page 1 : C 2.794 / 2.573 / 6 (0.046) ; P 2.805 / 2.586 / 6 (0.046)
+scans-varies, page 1 : C 0.005 / 0.004 / 0 (0) ; P 0.005 / 0.004 / 0 (0)
+scans-varies, page 2 : C 0.255 / 0.232 / 0 (0) ; P 0.255 / 0.232 / 0 (0)
+scans-varies, page 3 : C 0.035 / 0.028 / 0 (0) ; P 0.035 / 0.028 / 0 (0)
+scans-varies, page 4 : C 0.005 / 0.004 / 0 (0) ; P 0.005 / 0.004 / 0 (0)
+audit-formulaire, page 1 : C 7.005 / 0.468 / 73 (6.532) ; P 2.451 / 0.78 / 55 (1.543)
+audit-formulaire-reconstruire, page 1 : C 3.112 / 0.467 / 99 (2.641) ; P 2.784 / 0.848 / 50 (1.563)
+audit-annotations, page 1 : C 10.574 / 0.355 / 28 (10.215) ; P 1.245 / 0.766 / 17 (0.47)
+pdfium-annotations-1, page 1 : C 7.227 / 0.179 / 19 (7.047) ; P 1.28 / 0.472 / 21 (0.79)
+pdfium-annotations-2, page 1 : C 3.083 / 0.142 / 7 (2.94) ; P 1.176 / 0.254 / 5 (0.921)
+pdfium-plan, page 1 : C 7.794 / 6.134 / 6 (0.015) ; P 7.794 / 6.134 / 6 (0.015)
+pdfium-polices, page 1 : C 1.08 / 0.764 / 24 (0.069) ; P 1.076 / 0.756 / 22 (0.066)
+
+== Cas réels : lecture A / lecture C / lecture P / miniature C / miniature P / impression C / impression P
+formulaire | Texte, apparence périmée | vaut 42, montre 10 : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Texte, apparence vide | vaut VALEUR 42 : rien / rien / rien / rien / rien / rien / rien
+formulaire | Texte long, plusieurs lignes | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Texte arabe | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Texte russe | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Texte allemand | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Mot de passe | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Cases de caractères | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Champ marqué caché | vaut VALEUR 42 : rien / rien / rien / rien / rien / rien / rien
+formulaire | Impression seulement | vaut VALEUR 42 : rien / rien / rien / rien / rien / rien / rien
+formulaire | Case : oui, état absent | avec apparence : rien / rien / cadre vide / rien / cadre vide / rien / cadre vide
+formulaire | Case : non, état oui | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+formulaire | Case : oui, état inconnu | avec apparence : rien / rien / cadre vide / rien / cadre vide / rien / cadre vide
+formulaire | Radio : oui, état non | avec apparence : rien / rien / rien / rien / rien / rien / rien
+formulaire | Menu, code et libellé | vaut c1 : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Menu, valeur hors liste | vaut LIBRE : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Liste, deux choix | UN et TROIS : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Champ sans police | vaut VALEUR 42 : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+formulaire | Signature | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+formulaire | Signature | sans apparence : rien / rien / rien / rien / rien / rien / rien
+annotations | Surlignage multiplié | apparence avec transparence : rien / rien / apparence / rien / apparence / rien / apparence
+annotations | Surlignage, opacité 40 % | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+annotations | Tampon, impression seulement | avec apparence : rien / rien / rien / rien / rien / rien / apparence
+annotations | Tampon, invisible si inconnu | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+annotations | Type inconnu | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+annotations | Calque masqué | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+annotations | Texte ajouté français | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+annotations | Texte ajouté arabe | sans apparence : rien / rien / cadre vide / rien / cadre vide / rien / cadre vide
+annotations | Tampon tourné | avec apparence : rien / rien / apparence / rien / apparence / rien / apparence
+annotations | Note repliée | sans apparence : rien / rien / reconstruit / rien / reconstruit / rien / reconstruit
+
+== Valeurs présentes que la page ne montre pas
+formulaire : aucune
+audit-formulaire : texte-2 : « VALEUR 42 » invisible ; case-1 : « Oui » semble non cochée ; case-2 : « Oui » semble non cochée ; case-contradictoire-0 : « Oui » semble non cochée ; case-contradictoire-1 : « Oui » semble non cochée ; case-contradictoire-2 : « Oui » semble non cochée ; radio-1 : « Oui » semble non cochée ; radio-2 : « Oui » semble non cochée ; deroulante-2 : « VALEUR 42 » invisible ; liste-2 : « VALEUR 42 » invisible
+audit-formulaire-reconstruire : case-1 : « Oui » semble non cochée ; case-2 : « Oui » semble non cochée ; case-contradictoire-0 : « Oui » semble non cochée ; case-contradictoire-1 : « Oui » semble non cochée ; case-contradictoire-2 : « Oui » semble non cochée ; radio-1 : « Oui » semble non cochée ; radio-2 : « Oui » semble non cochée
+final-formulaire : cas-2 : « VALEUR 42 » invisible ; cas-9 : « VALEUR 42 » marquée cachée ; cas-10 : « VALEUR 42 » marquée cachée ; cas-11 : « Oui » semble non cochée ; cas-13 : « Oui » semble non cochée ; cas-14 : « Oui » semble non cochée
+
+== Temps par étape en ms, 1080 points
+C : ouvrir + lire la page 1 ; PDFium : démarrer + ouvrir + préparer les champs
+page, C : lire + dessiner + libérer ; page, PDFium : lire + dessiner + champs + libérer
+premier usage de PDFium : 2.08, dont démarrage 0.23
+court, C : ouverture 24.88 + 3.07 ; pages 2.42 + 14.45 + 0.09 | 2.77 + 14.1 + 0.07 ; fermeture 0.3 ; de rien à la page 1 dessinée puis fermée 50.8
+court, P : ouverture 0 + 0.24 + 0.01 ; pages 2.23 + 16.85 + 0.01 + 0.06 | 0.55 + 14.74 + 0.01 + 0.05 ; fermeture 0.17 ; de rien à la page 1 dessinée puis fermée 22.4
+long, C : ouverture 25.91 + 2.93 ; pages 2.32 + 14.52 + 0.08 | 14.23 + 14.16 + 0.08 ; fermeture 3.52 ; de rien à la page 1 dessinée puis fermée 52.6
+long, P : ouverture 0 + 1.48 + 0.01 ; pages 2.18 + 16.95 + 0.01 + 0.06 | 0.56 + 14.25 + 0.01 + 0.05 ; fermeture 2.47 ; de rien à la page 1 dessinée puis fermée 23.1
+scan, C : ouverture 24.84 + 0.48 ; pages 0.04 + 131.06 + 0.04 | 1.56 + 131.53 + 0.03 ; fermeture 0.49 ; de rien à la page 1 dessinée puis fermée 163.4
+scan, P : ouverture 0 + 0.33 + 0.01 ; pages 0.57 + 115.29 + 0.01 + 0.02 | 0.55 + 113.85 + 0.01 + 0.02 ; fermeture 0.3 ; de rien à la page 1 dessinée puis fermée 120.5
+langues, C : ouverture 25.68 + 7.47 ; pages 5.48 + 10.59 + 0.35 | 5.89 + 10.23 + 0.33 ; fermeture 0.53 ; de rien à la page 1 dessinée puis fermée 54.6
+langues, P : ouverture 0 + 0.27 + 0.01 ; pages 6.26 + 14.12 + 0.01 + 0.41 | 3.62 + 12.24 + 0.01 + 0.38 ; fermeture 0.46 ; de rien à la page 1 dessinée puis fermée 23.3
+formulaire, C : ouverture 26.11 + 2.76 ; pages 2.06 + 2.1 + 0.04 ; fermeture 0.27 ; de rien à la page 1 dessinée puis fermée 37.1
+formulaire, P : ouverture 0 + 0.38 + 0.73 ; pages 3.2 + 7.67 + 7.49 + 0.07 ; fermeture 0.42 ; de rien à la page 1 dessinée puis fermée 22
+pdfium-plan, C : ouverture 26.65 + 147.87 ; pages 117.19 + 368.06 + 25.09 ; fermeture 0.59 ; de rien à la page 1 dessinée puis fermée 690.6
+pdfium-plan, P : ouverture 0 + 0.32 + 0.01 ; pages 103.53 + 358.55 + 0.01 + 25.44 ; fermeture 0.45 ; de rien à la page 1 dessinée puis fermée 496
+
+== Cycle de vie, PDFium direct
+départ : native 21813 Ko (compteur Android 31422), Java 3525 Ko, total 95 Mo, PDF ouverts 0, images 0 gardées sur 0, documents 0, champs 0, pages 0
+passage 1, 20 ouvertures et fermetures : native 49760 Ko (compteur Android 61539), Java 3810 Ko, total 128 Mo, PDF ouverts 0, images 4 gardées sur 40, documents 0, champs 0, pages 0
+passage 1, tous les documents à la suite : native 56892 Ko (compteur Android 68747), Java 3577 Ko, total 136 Mo, PDF ouverts 0, images 5 gardées sur 73, documents 0, champs 0, pages 0
+passage 1, 1 000 pages : native 50944 Ko (compteur Android 60998), Java 3836 Ko, total 131 Mo, PDF ouverts 0, images 4 gardées sur 153, documents 0, champs 0, pages 0
+passage 1, 100 scans : native 25456 Ko (compteur Android 32786), Java 3187 Ko, total 105 Mo, PDF ouverts 0, images 0 gardées sur 253, documents 0, champs 0, pages 0
+passage 1, 220 miniatures : native 25508 Ko (compteur Android 32733), Java 3256 Ko, total 106 Mo, PDF ouverts 0, images 0 gardées sur 473, documents 0, champs 0, pages 0
+passage 1, 30 fermetures immédiates : native 59576 Ko (compteur Android 70157), Java 3627 Ko, total 139 Mo, PDF ouverts 0, images 5 gardées sur 489, documents 0, champs 0, pages 0
+passage 1, navigation après réouverture : native 64332 Ko (compteur Android 75591), Java 3929 Ko, total 144 Mo, PDF ouverts 0, images 6 gardées sur 511, documents 0, champs 0, pages 0
+passage 2, 20 ouvertures et fermetures : native 52848 Ko (compteur Android 63336), Java 3757 Ko, total 133 Mo, PDF ouverts 0, images 4 gardées sur 551, documents 0, champs 0, pages 0
+passage 2, tous les documents à la suite : native 71988 Ko (compteur Android 84182), Java 3678 Ko, total 152 Mo, PDF ouverts 0, images 7 gardées sur 584, documents 0, champs 0, pages 0
+passage 2, 1 000 pages : native 39944 Ko (compteur Android 48185), Java 3458 Ko, total 120 Mo, PDF ouverts 0, images 2 gardées sur 664, documents 0, champs 0, pages 0
+passage 2, 100 scans : native 26052 Ko (compteur Android 32043), Java 3215 Ko, total 107 Mo, PDF ouverts 0, images 0 gardées sur 764, documents 0, champs 0, pages 0
+passage 2, 220 miniatures : native 26020 Ko (compteur Android 31987), Java 3283 Ko, total 107 Mo, PDF ouverts 0, images 0 gardées sur 984, documents 0, champs 0, pages 0
+passage 2, 30 fermetures immédiates : native 53332 Ko (compteur Android 62256), Java 3644 Ko, total 134 Mo, PDF ouverts 0, images 4 gardées sur 1001, documents 0, champs 0, pages 0
+passage 2, navigation après réouverture : native 66488 Ko (compteur Android 77172), Java 3985 Ko, total 147 Mo, PDF ouverts 0, images 6 gardées sur 1023, documents 0, champs 0, pages 0
+passage 3, 20 ouvertures et fermetures : native 39560 Ko (compteur Android 47241), Java 3618 Ko, total 120 Mo, PDF ouverts 0, images 2 gardées sur 1063, documents 0, champs 0, pages 0
+passage 3, tous les documents à la suite : native 72992 Ko (compteur Android 84872), Java 3700 Ko, total 153 Mo, PDF ouverts 0, images 7 gardées sur 1096, documents 0, champs 0, pages 0
+passage 3, 1 000 pages : native 40692 Ko (compteur Android 48481), Java 3434 Ko, total 121 Mo, PDF ouverts 0, images 2 gardées sur 1176, documents 0, champs 0, pages 0
+passage 3, 100 scans : native 46180 Ko (compteur Android 54055), Java 3793 Ko, total 127 Mo, PDF ouverts 0, images 3 gardées sur 1276, documents 0, champs 0, pages 0
+passage 3, 220 miniatures : native 26644 Ko (compteur Android 32285), Java 3303 Ko, total 108 Mo, PDF ouverts 0, images 0 gardées sur 1496, documents 0, champs 0, pages 0
+passage 3, 30 fermetures immédiates : native 47328 Ko (compteur Android 55245), Java 3490 Ko, total 128 Mo, PDF ouverts 0, images 3 gardées sur 1511, documents 0, champs 0, pages 0
+passage 3, navigation après réouverture : native 54232 Ko (compteur Android 63155), Java 3747 Ko, total 135 Mo, PDF ouverts 0, images 4 gardées sur 1533, documents 0, champs 0, pages 0
+passage 4, 20 ouvertures et fermetures : native 53132 Ko (compteur Android 62106), Java 3842 Ko, total 134 Mo, PDF ouverts 0, images 4 gardées sur 1573, documents 0, champs 0, pages 0
+passage 4, tous les documents à la suite : native 60624 Ko (compteur Android 70932), Java 3595 Ko, total 141 Mo, PDF ouverts 0, images 5 gardées sur 1606, documents 0, champs 0, pages 0
+passage 4, 1 000 pages : native 28128 Ko (compteur Android 34392), Java 3232 Ko, total 109 Mo, PDF ouverts 0, images 0 gardées sur 1686, documents 0, champs 0, pages 0
+passage 4, 100 scans : native 53004 Ko (compteur Android 61931), Java 4053 Ko, total 135 Mo, PDF ouverts 0, images 4 gardées sur 1786, documents 0, champs 0, pages 0
+passage 4, 220 miniatures : native 27024 Ko (compteur Android 32958), Java 3315 Ko, total 108 Mo, PDF ouverts 0, images 0 gardées sur 2006, documents 0, champs 0, pages 0
+passage 4, 30 fermetures immédiates : native 67440 Ko (compteur Android 77706), Java 3709 Ko, total 148 Mo, PDF ouverts 0, images 6 gardées sur 2024, documents 0, champs 0, pages 0
+passage 4, navigation après réouverture : native 41880 Ko (compteur Android 49525), Java 3455 Ko, total 123 Mo, PDF ouverts 0, images 2 gardées sur 2046, documents 0, champs 0, pages 0
+sans affichage, 440 miniatures : native 28920 Ko (compteur Android 35102), Java 3402 Ko, total 110 Mo, PDF ouverts 0, images 0 gardées sur 2486, documents 0, champs 0, pages 0
+sans affichage, 880 miniatures : native 28880 Ko (compteur Android 35049), Java 3410 Ko, total 110 Mo, PDF ouverts 0, images 0 gardées sur 2926, documents 0, champs 0, pages 0
+sans affichage, 1320 miniatures : native 28884 Ko (compteur Android 35052), Java 3424 Ko, total 110 Mo, PDF ouverts 0, images 0 gardées sur 3366, documents 0, champs 0, pages 0
+sans affichage, 1760 miniatures : native 29128 Ko (compteur Android 35326), Java 3436 Ko, total 111 Mo, PDF ouverts 0, images 0 gardées sur 3806, documents 0, champs 0, pages 0
+sans affichage, 2200 miniatures : native 29140 Ko (compteur Android 35341), Java 3452 Ko, total 111 Mo, PDF ouverts 0, images 0 gardées sur 4246, documents 0, champs 0, pages 0
+sans affichage, 2640 miniatures : native 29132 Ko (compteur Android 35326), Java 3462 Ko, total 111 Mo, PDF ouverts 0, images 0 gardées sur 4686, documents 0, champs 0, pages 0
+après 60 s : native 29140 Ko (compteur Android 35335), Java 3296 Ko, total 110 Mo, PDF ouverts 0, images 0 gardées sur 4686, documents 0, champs 0, pages 0
+anomalies : aucune
+
+== Cycle de vie, C. module Lectio
+départ : native 22141 Ko (compteur Android 31857), Java 4057 Ko, total 97 Mo, PDF ouverts 0
+passage 1, 20 ouvertures et fermetures : native 36193 Ko (compteur Android 46140), Java 3628 Ko, total 116 Mo, PDF ouverts 0
+passage 1, tous les documents à la suite : native 37089 Ko (compteur Android 46760), Java 3407 Ko, total 117 Mo, PDF ouverts 0
+passage 1, 1 000 pages : native 50757 Ko (compteur Android 60613), Java 3825 Ko, total 131 Mo, PDF ouverts 0
+passage 1, 100 scans : native 38157 Ko (compteur Android 46646), Java 3672 Ko, total 119 Mo, PDF ouverts 0
+passage 1, 220 miniatures : native 24997 Ko (compteur Android 32124), Java 3318 Ko, total 105 Mo, PDF ouverts 0
+passage 1, 30 fermetures immédiates : native 65929 Ko (compteur Android 77832), Java 3911 Ko, total 146 Mo, PDF ouverts 0
+passage 1, navigation après réouverture : native 38185 Ko (compteur Android 46600), Java 3420 Ko, total 119 Mo, PDF ouverts 0
+passage 2, 20 ouvertures et fermetures : native 51301 Ko (compteur Android 60712), Java 4034 Ko, total 132 Mo, PDF ouverts 0
+passage 2, tous les documents à la suite : native 39281 Ko (compteur Android 47828), Java 3412 Ko, total 120 Mo, PDF ouverts 0
+passage 2, 1 000 pages : native 27265 Ko (compteur Android 33392), Java 3195 Ko, total 108 Mo, PDF ouverts 0
+passage 2, 100 scans : native 38885 Ko (compteur Android 46264), Java 3608 Ko, total 120 Mo, PDF ouverts 0
+passage 2, 220 miniatures : native 25701 Ko (compteur Android 31674), Java 3341 Ko, total 107 Mo, PDF ouverts 0
+passage 2, 30 fermetures immédiates : native 46909 Ko (compteur Android 55276), Java 3643 Ko, total 128 Mo, PDF ouverts 0
+passage 2, navigation après réouverture : native 66153 Ko (compteur Android 77009), Java 4029 Ko, total 147 Mo, PDF ouverts 0
+passage 3, 20 ouvertures et fermetures : native 39497 Ko (compteur Android 47155), Java 3494 Ko, total 120 Mo, PDF ouverts 0
+passage 3, tous les documents à la suite : native 40529 Ko (compteur Android 48705), Java 3431 Ko, total 121 Mo, PDF ouverts 0
+passage 3, 1 000 pages : native 54329 Ko (compteur Android 62959), Java 3811 Ko, total 135 Mo, PDF ouverts 0
+passage 3, 100 scans : native 39637 Ko (compteur Android 46757), Java 3629 Ko, total 121 Mo, PDF ouverts 0
+passage 3, 220 miniatures : native 26525 Ko (compteur Android 32215), Java 3353 Ko, total 108 Mo, PDF ouverts 0
+passage 3, 30 fermetures immédiates : native 54113 Ko (compteur Android 63174), Java 3802 Ko, total 135 Mo, PDF ouverts 0
+passage 3, navigation après réouverture : native 79661 Ko (compteur Android 92048), Java 4322 Ko, total 161 Mo, PDF ouverts 0
+passage 4, 20 ouvertures et fermetures : native 66085 Ko (compteur Android 76684), Java 4321 Ko, total 147 Mo, PDF ouverts 0
+passage 4, tous les documents à la suite : native 41245 Ko (compteur Android 49411), Java 3436 Ko, total 122 Mo, PDF ouverts 0
+passage 4, 1 000 pages : native 66229 Ko (compteur Android 75032), Java 4136 Ko, total 147 Mo, PDF ouverts 0
+passage 4, 100 scans : native 53165 Ko (compteur Android 61819), Java 4168 Ko, total 135 Mo, PDF ouverts 0
+passage 4, 220 miniatures : native 27117 Ko (compteur Android 32874), Java 3370 Ko, total 109 Mo, PDF ouverts 0
+passage 4, 30 fermetures immédiates : native 48209 Ko (compteur Android 56531), Java 3742 Ko, total 130 Mo, PDF ouverts 0
+passage 4, navigation après réouverture : native 65817 Ko (compteur Android 75309), Java 4025 Ko, total 147 Mo, PDF ouverts 0
+sans affichage, 440 miniatures : native 27037 Ko (compteur Android 32413), Java 3521 Ko, total 109 Mo, PDF ouverts 0
+sans affichage, 880 miniatures : native 27041 Ko (compteur Android 32417), Java 3522 Ko, total 109 Mo, PDF ouverts 0
+sans affichage, 1320 miniatures : native 27037 Ko (compteur Android 32407), Java 3535 Ko, total 109 Mo, PDF ouverts 0
+sans affichage, 1760 miniatures : native 27089 Ko (compteur Android 32464), Java 3545 Ko, total 109 Mo, PDF ouverts 0
+sans affichage, 2200 miniatures : native 27089 Ko (compteur Android 32506), Java 3561 Ko, total 109 Mo, PDF ouverts 0
+sans affichage, 2640 miniatures : native 27129 Ko (compteur Android 32545), Java 3571 Ko, total 109 Mo, PDF ouverts 0
+après 60 s : native 27149 Ko (compteur Android 32584), Java 3294 Ko, total 108 Mo, PDF ouverts 0
+anomalies : aucune
+
+== Cycle de vie, A. pdf-renderer
+départ : native 22075 Ko (compteur Android 31655), Java 3942 Ko, total 96 Mo, PDF ouverts 0
+passage 1, 20 ouvertures et fermetures : native 47946 Ko (compteur Android 58279), Java 3402 Ko, total 124 Mo, PDF ouverts 1
+passage 1, tous les documents à la suite : native 64290 Ko (compteur Android 74778), Java 3503 Ko, total 141 Mo, PDF ouverts 2
+passage 1, 1 000 pages : native 136362 Ko (compteur Android 151431), Java 3512 Ko, total 212 Mo, PDF ouverts 1
+passage 1, 100 scans : native 220934 Ko (compteur Android 238257), Java 3746 Ko, total 295 Mo, PDF ouverts 1
+passage 1, 220 miniatures : native 220962 Ko (compteur Android 238270), Java 3874 Ko, total 295 Mo, PDF ouverts 1
+passage 1, 30 fermetures immédiates : native 54142 Ko (compteur Android 62928), Java 3397 Ko, total 133 Mo, PDF ouverts 2
+passage 1, navigation après réouverture : native 89314 Ko (compteur Android 100529), Java 3532 Ko, total 167 Mo, PDF ouverts 1
+passage 2, 20 ouvertures et fermetures : native 55086 Ko (compteur Android 63994), Java 3420 Ko, total 134 Mo, PDF ouverts 1
+passage 2, tous les documents à la suite : native 65782 Ko (compteur Android 75234), Java 3521 Ko, total 144 Mo, PDF ouverts 2
+passage 2, 1 000 pages : native 147770 Ko (compteur Android 162591), Java 3529 Ko, total 224 Mo, PDF ouverts 1
+passage 2, 100 scans : native 198246 Ko (compteur Android 212261), Java 3689 Ko, total 274 Mo, PDF ouverts 1
+passage 2, 220 miniatures : native 198250 Ko (compteur Android 212230), Java 3817 Ko, total 274 Mo, PDF ouverts 1
+passage 2, 30 fermetures immédiates : native 54706 Ko (compteur Android 63082), Java 3417 Ko, total 134 Mo, PDF ouverts 2
+passage 2, navigation après réouverture : native 89674 Ko (compteur Android 100563), Java 3534 Ko, total 168 Mo, PDF ouverts 1
+passage 3, 20 ouvertures et fermetures : native 55658 Ko (compteur Android 64085), Java 3437 Ko, total 134 Mo, PDF ouverts 1
+passage 3, tous les documents à la suite : native 64906 Ko (compteur Android 74148), Java 3539 Ko, total 144 Mo, PDF ouverts 2
+passage 3, 1 000 pages : native 113390 Ko (compteur Android 126074), Java 3482 Ko, total 191 Mo, PDF ouverts 1
+passage 3, 100 scans : native 187174 Ko (compteur Android 200198), Java 3652 Ko, total 263 Mo, PDF ouverts 1
+passage 3, 220 miniatures : native 187182 Ko (compteur Android 200224), Java 3780 Ko, total 263 Mo, PDF ouverts 1
+passage 3, 30 fermetures immédiates : native 55262 Ko (compteur Android 63319), Java 3438 Ko, total 133 Mo, PDF ouverts 2
+passage 3, navigation après réouverture : native 90062 Ko (compteur Android 100701), Java 3555 Ko, total 168 Mo, PDF ouverts 1
+passage 4, 20 ouvertures et fermetures : native 77790 Ko (compteur Android 87806), Java 3585 Ko, total 156 Mo, PDF ouverts 2
+passage 4, tous les documents à la suite : native 88886 Ko (compteur Android 99438), Java 3603 Ko, total 165 Mo, PDF ouverts 3
+passage 4, 1 000 pages : native 148374 Ko (compteur Android 163073), Java 3579 Ko, total 221 Mo, PDF ouverts 1
+passage 4, 100 scans : native 222146 Ko (compteur Android 237237), Java 3881 Ko, total 293 Mo, PDF ouverts 1
+passage 4, 220 miniatures : native 222150 Ko (compteur Android 237258), Java 4009 Ko, total 294 Mo, PDF ouverts 1
+passage 4, 30 fermetures immédiates : native 55602 Ko (compteur Android 63735), Java 3468 Ko, total 130 Mo, PDF ouverts 2
+passage 4, navigation après réouverture : native 90398 Ko (compteur Android 101141), Java 3586 Ko, total 164 Mo, PDF ouverts 1
+après 60 s : native 26258 Ko (compteur Android 32808), Java 3212 Ko, total 101 Mo, PDF ouverts 0
+anomalies : aucune

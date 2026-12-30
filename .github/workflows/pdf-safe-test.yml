@@ -61,7 +61,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [31, 34]
-        part: [before, rest, drawing, opening, repeated, frozen, memory, reference]
+        part: [before, calm, leaving, rest, drawing, opening, repeated, frozen, memory, reference]
     name: ${{ matrix.part }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4

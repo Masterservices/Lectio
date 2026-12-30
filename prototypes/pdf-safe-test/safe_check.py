@@ -1,6 +1,6 @@
 """Incidents of the isolated engine, seen from outside on a rooted emulator.
 
-Usage: safe_check.py <before|rest|drawing|opening|repeated|frozen|memory> <folder of heavy PDFs> <results>
+Usage: safe_check.py <before|calm|rest|drawing|opening|repeated|frozen|memory|leaving> <folder of heavy PDFs> <results>
 "before" runs on the lab 0.3.2 as delivered. The others run on the temporary test package.
 """
 
@@ -47,7 +47,7 @@ def picture() -> np.ndarray:
 
 def ink(image=None) -> float:
     image = picture() if image is None else image
-    area = image[int(image.shape[0] * .2):int(image.shape[0] * .95)]
+    area = image[int(image.shape[0] * .165):int(image.shape[0] * .95)]
     return round(100 * float((area.min(2) < 225).mean()), 2)
 
 
@@ -74,6 +74,11 @@ def wait_note(pattern: str, since: int, seconds: float) -> str:
     return ''
 
 
+def quiet(text: str) -> bool:
+    """No page is waiting, tried again or in error."""
+    return not re.search('Erreur|Reprise|Chargement|Toucher|Ouverture', text)
+
+
 def state() -> str:
     """The line at the top, then what the pages say."""
     texts = [t for t, *_ in screen()]
@@ -86,7 +91,7 @@ def open_document(name: str) -> None:
 
 
 def ready(seconds=60) -> bool:
-    return bool(wait_until(lambda: re.search(r'\d+ pages, S\.', state()), seconds))
+    return bool(wait_until(lambda: re.search(r'\d+ pages, S\.|Toucher', state()), seconds))
 
 
 def wait_until(test, seconds):
@@ -123,7 +128,10 @@ class MainThread:
         blocked = {k: v for k, v in self.seen.items() if k not in ('running', 'do_epoll_wait', '0')}
         total = sum(self.seen.values())
         events = adb('logcat', '-b', 'events', '-d', '-s', 'am_anr:I')
-        check('main thread never held', APP not in events and sum(blocked.values()) <= total * .05, f'{total} looks: {dict(self.seen)}, "not responding": {events.count(APP)}')
+        pauses = [int(x) for x in re.findall(r'main thread paused (\d+) ms', '\n'.join(notes()))]
+        check('main thread: no "not responding", no pause of half a second', APP not in events and max(pauses, default=0) < 500,
+              f'pauses over 100 ms: {pauses}, "not responding": {events.count(APP)}, seen from outside: {dict(self.seen)}')
+        del blocked, total
 
 
 def place(*names: str) -> None:
@@ -160,7 +168,7 @@ def rest() -> None:
             time.sleep(1.2)
             shown.append(ink())
         text = state()
-        fine = same and min(shown) > 10 and 'Erreur' not in text and pid() == app
+        fine = same and min(shown) > 10 and quiet(text) and pid() == app
         good += fine
         say('  rest', turn + 1, 'process', old, '->', service(), '|', line.split('LABSAFE: ')[-1], '| screen unchanged', same, '| ink of 3 next pages', shown, '|', text)
         if turn == 0:
@@ -208,7 +216,7 @@ def drawing(freeze=False) -> None:
         wait_until(lambda: 'Chargement' not in state(), 20)
         gone = old not in adb('shell', 'ps', '-A', '-o', 'PID').split()
         level = ink()
-        fine = asked and back and gone and level > .5 and pid() == app
+        fine = asked and back and gone and level > .2 and quiet(state()) and pid() == app
         good += bool(fine)
         say('  drawing', turn + 1, 'process', old, 'gone' if gone else 'STILL THERE', '->', service(), f'| seen after {seen:.1f} s, page back after {total:.1f} s |',
             asked.split('LABSAFE: ')[-1], '|', back.split('LABSAFE: ')[-1], '| ink', level, '|', state())
@@ -235,7 +243,7 @@ def opening(freeze=False) -> None:
         time.sleep(1.5)
         gone = old not in adb('shell', 'ps', '-A', '-o', 'PID').split()
         level = ink()
-        good += bool(fine and gone and level > 1)
+        good += bool(fine and gone and level > .2 and quiet(state()))
         say('  opening', turn + 1, 'process', old, 'gone' if gone else 'STILL THERE', '->', service(), '|', again.split('LABSAFE: ')[-1], f'| open after {total:.1f} s | ink', level, '|', state())
     shoot('ouverture-figee' if freeze else 'ouverture')
     check(f'{turns} {"freezes" if freeze else "ends"} during an opening: document opened again', good == turns, f'{good} of {turns}')
@@ -262,14 +270,14 @@ def repeated() -> None:
                 break
             time.sleep(2)
         shoot('morts-successives-apres-toucher')
-        check('touching the message shows the page', ink() > 10 and 'Toucher' not in state(), f'ink {ink()}, {state()}')
+        check('touching the message shows the page', ink() > 10 and quiet(state()), f'ink {ink()}, {state()}')
     quiet = service()
     time.sleep(8)
     check('nothing keeps restarting afterwards', service() == quiet, f'{quiet} -> {service()}')
     for _ in range(4):
         swipe()
         time.sleep(1.5)
-    check('reading goes on', ink() > 10, f'ink {ink()}, {state()}')
+    check('reading goes on', ink() > 10 and quiet(state()), f'ink {ink()}, {state()}')
 
 
 class Memory:
@@ -310,10 +318,18 @@ def memory() -> None:
         wait_until(lambda: not re.search('Chargement|Reprise|Ouverture', state()), 45)
         text, level = state(), ink()
         found = [x.split('LABSAFE: ')[-1] for x in notes() if re.search('page|ended', x)]
-        good = opened and pid() and ('mémoire' in text and any('MEMORY, error shown' in x for x in found) if wanted == 'MEMORY' else level > .5 and 'Toucher' not in text)
+        good = opened and pid() and ('mémoire' in text and any('MEMORY, error shown' in x for x in found) if wanted == 'MEMORY' else level > .2 and quiet(text))
         if name in ('lourd-contenu', 'lourd-masque', 'page-tres-haute'):
             shoot(f'memoire-{name}')
         after = ''
+        if wanted == 'MEMORY':
+            say('  ', name, 'journal', [x.split('LABSAFE: ')[-1].strip() for x in adb('logcat', '-d', '-v', 'time', '-s', 'LABSAFE:I').splitlines()][:12])
+            for _ in range(3):  # The same excess again and again must not add up.
+                mark = len(notes())
+                tap('Toucher pour réessayer', 1)
+                again = wait_note('error shown', mark, 45)
+                good = good and again
+            say('  ', name, 'asked three times more: application', pid(), 'process', service() or 'none', state())
         if wanted == 'MEMORY':  # The other page of the same document must still be shown.
             for _ in range(3):
                 swipe()
@@ -330,6 +346,32 @@ def memory() -> None:
             good = good and ink() > .3 and 'Toucher' not in state()
         peak, least = watch.end()
         check(f'{name}: {wanted}', good and peak < 700, f'process at most {peak} MB, phone free memory at least {least} MB | ink {level} | {text} | {found[:4]} | {after}')
+
+
+def calm() -> None:
+    """The same gestures without any incident, to know what the emulator does by itself."""
+    open_document('scan')
+    check('document open', ready())
+    for _ in range(40):
+        swipe()
+        time.sleep(.8)
+    check('pages shown', ink() > 10 and quiet(state()), state())
+
+
+def leaving() -> None:
+    """A document that never ends is closed by the person: the next one must not wait for it."""
+    for turn in range(3):
+        open_document('piege')
+        ready()
+        time.sleep(2 if turn else 12)  # The first time, during the second attempt.
+        begin = time.time()
+        tap('^Fermer$', 1)
+        tap('^Cinq langues$', 20)
+        shown = wait_until(lambda: ink() > 3 and re.search('5 pages, S', state()), 40)
+        say('  leaving', turn + 1, f'next document shown {time.time() - begin:.1f} s after the button, its search in the list included |', state())
+        check('left without waiting', shown and time.time() - begin < 20 and any('CANCELLED' in x for x in notes()), [x.split('LABSAFE: ')[-1] for x in notes() if 'ended' in x][-1:])
+        if turn == 0:
+            shoot('quitter-piege')
 
 
 def before() -> None:

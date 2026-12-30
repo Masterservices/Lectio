@@ -36,11 +36,12 @@ import { Contents } from './Contents';
 import { Around, ContextCard, StepChoice } from './ContextCard';
 import { createControls, type Controls } from './controls';
 import { useFullscreen, useWakeLock } from './device';
+import { FingerNote } from './FingerNote';
 import { lineGradient } from './gradient';
 import { BreakCard, EndCard, WholeCard } from './HaltCards';
-import { PageStage } from './PageStage';
+import { guides, PageStage } from './PageStage';
 import { QuizSheet } from './QuizSheet';
-import { AdaptiveSettings, ComfortSettings, modes, ModeTabs, PageSettings, Profiles, SpeedSlider } from './ReadingSettings';
+import { AdaptiveSettings, ComfortSettings, FingerSettings, modes, ModeTabs, PageSettings, Profiles, SpeedSlider } from './ReadingSettings';
 import { RiverStage } from './RiverStage';
 import { SearchSheet } from './SearchSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
@@ -129,14 +130,17 @@ function Reading({ open }: { open: OpenBook }) {
   const controls = useMemo(() => createControls(engine), [engine]);
   const [hurry, setHurry] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const { checks, addCheck } = useSession(engine, book);
   const playing = useEngine(engine, (e) => e.playing);
+  // Between two lines the finger leaves the page for a moment.
+  const led = useLinger(useEngine(engine, (e) => e.led), 1800);
+  const { checks, addCheck } = useSession(engine, book, playing || led);
   const halt = useEngine(engine, (e) => e.halt);
   const fullscreen = useFullscreen();
-  const paged = p.mode === 'classic' || p.mode === 'groups';
+  const guide = p.mode === 'rsvp' || p.mode === 'wave' ? null : guides[p.mode];
+  const paged = guide !== null;
 
   useClock(engine);
-  useWakeLock(playing);
+  useWakeLock(playing || led);
   useLayoutEffect(() => engine.configure(engineSettings(p, hurry)), [engine, p, hurry]);
 
   const show = useCallback(
@@ -164,7 +168,7 @@ function Reading({ open }: { open: OpenBook }) {
   );
 
   useShortcuts({ controls, onHurry, show, fullscreen: fullscreen.toggle, mark: () => addBookmark(engine, book), blocked: panel !== null });
-  const quiet = useQuiet(playing && p.focus);
+  const quiet = useQuiet((playing || led) && p.focus);
 
   // The paper decides the colours of the whole reader.
   const theme = useMode();
@@ -178,6 +182,7 @@ function Reading({ open }: { open: OpenBook }) {
   }, [mode, p.paper, model]);
 
   const card = { engine, book, controls, onCheck: () => show('quiz') };
+  const words = { engine, handwriting: p.handwriting, pivot: p.pivot, trail: p.trail, wordStarts: p.wordStarts, spotlight: p.spotlight };
   return (
     <div
       ref={root}
@@ -236,15 +241,18 @@ function Reading({ open }: { open: OpenBook }) {
         <div className="fades">
           <ModeTabs />
         </div>
-        <Stage engine={engine} controls={controls} paged={paged} onHurry={onHurry}>
+        <Stage engine={engine} controls={controls} paged={paged} finger={p.mode === 'finger'} onHurry={onHurry}>
           {!paged && halt === null && <StageChip engine={engine} />}
-          {paged ? (
+          {guide ? (
             <PageStage
               engine={engine}
-              guide={p.mode === 'classic' ? 'point' : 'phrase'}
+              guide={guide}
               textSize={p.textSize}
               spacing={p.spacing}
               pivot={p.pivot}
+              trail={p.trail}
+              rise={guide === 'marker' ? p.fingerRise : p.rise}
+              marker={p.marker}
               wordStarts={p.wordStarts}
               gradient={p.gradient}
               spotlight={p.spotlight}
@@ -254,19 +262,23 @@ function Reading({ open }: { open: OpenBook }) {
             <WholeCard engine={engine} controls={controls} />
           ) : p.mode === 'rsvp' ? (
             <>
-              <WordStage engine={engine} handwriting={p.handwriting} pivot={p.pivot} wordStarts={p.wordStarts} spotlight={p.spotlight} />
+              <WordStage {...words} />
               {!playing && halt === null && <Around engine={engine} />}
             </>
           ) : (
-            <RiverStage engine={engine} handwriting={p.handwriting} pivot={p.pivot} wordStarts={p.wordStarts} spotlight={p.spotlight} />
+            <RiverStage {...words} />
           )}
           {halt === 'break' && <BreakCard {...card} />}
           {halt === 'end' && <EndCard {...card} />}
-          {p.mode !== 'rsvp' && !playing && halt === null && (
-            <div className="step-float" data-still>
-              <StepChoice />
-            </div>
-          )}
+          {guide === 'marker'
+            ? halt === null && <FingerNote engine={engine} />
+            : p.mode !== 'rsvp' &&
+              !playing &&
+              halt === null && (
+                <div className="step-float" data-still>
+                  <StepChoice />
+                </div>
+              )}
           {hurry && <div className="stage-note">{t('hurry')}</div>}
         </Stage>
         <div className="reader-foot">
@@ -279,6 +291,7 @@ function Reading({ open }: { open: OpenBook }) {
       <aside className="reader-side settings fades" aria-label={t('adaptive')}>
         <h2>{t('adaptive')}</h2>
         <AdaptiveSettings />
+        <FingerSettings />
         <button type="button" className="link" onClick={() => show('settings')}>
           <SlidersHorizontal size={18} /> {t('readingSettings')}
         </button>
@@ -309,6 +322,7 @@ function Reading({ open }: { open: OpenBook }) {
       {panel === 'settings' && (
         <Sheet title={t('readingSettings')} onClose={close}>
           <Profiles />
+          <FingerSettings />
           <AdaptiveSettings details />
           <PageSettings />
           <ComfortSettings />
@@ -441,6 +455,18 @@ function StatusBar({ engine, score, onCheck }: { engine: ReadingEngine; score: n
       <p className="muted">{t('leftInBook', { time: minutes(engine.timeBetween(engine.word, engine.total)) })}</p>
     </footer>
   );
+}
+
+/** Stays true for a while once `active` has ended. */
+function useLinger(active: boolean, delay: number): boolean {
+  const [late, setLate] = useState(active);
+  if (active && !late) setLate(true);
+  useEffect(() => {
+    if (active || !late) return;
+    const timer = window.setTimeout(() => setLate(false), delay);
+    return () => window.clearTimeout(timer);
+  }, [active, late, delay]);
+  return active || late;
 }
 
 /** While the text moves, everything else steps back. Moving the mouse brings it back. */

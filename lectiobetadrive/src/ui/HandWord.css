@@ -16,6 +16,16 @@
   transform-origin: 0 58%;
 }
 
+/* Words that are only measured. */
+.hand-word.probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  font-size: var(--size);
+  visibility: hidden;
+}
+
 .hand-word i {
   display: inline-block;
 }

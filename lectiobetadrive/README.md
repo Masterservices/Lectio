@@ -24,9 +24,13 @@ network after the first visit.
 
 - **Import**: PDF, EPUB, FB2, Word (`.docx`), LibreOffice (`.odt`), HTML, Markdown, plain text and
   pasted text, up to 250 MB. A report lists what was left out of the reading, such as page headers.
-- **Four modes**: Classic (whole page with a moving dot), RSVP (one word at a time, aligned on its
-  pivot letter), Groups (the page, one phrase at a time) and Wave (phrases flowing through the
-  center). Changing mode keeps the place.
+- **Five modes**: Classic (whole page with a moving dot), RSVP (one word at a time, aligned on its
+  pivot letter), Groups (the page, one phrase at a time), Wave (phrases flowing through the center)
+  and Finger (sliding a finger under a line highlights the words, and the text moves up every three
+  lines). Changing mode keeps the place.
+- **A guide that keeps the eye still**: the dot only moves sideways, along a wave that follows the
+  length of the words and stays under them for a few lines. The text comes to the eye, never the
+  other way round.
 - **Reading aids**: adaptive timing, spotlight, line gradient, word starts, handwriting, four papers.
 - **Finding the way**: contents, search, bookmarks, original PDF page, timeline of the book.
 - **Checking comprehension**: questions built from the passage just read, and a speed test.
@@ -39,7 +43,9 @@ network after the first visit.
 - Real speed is shown apart from the chosen speed. Comprehension comes only from answers, and is
   never estimated.
 - Tables, code and formulas are shown whole, never word by word.
-- Orange marks where the eye rests and nothing else; no wave moves on the page during reading.
+- Orange marks where the eye rests and the path it has just followed, and nothing else.
+- Nothing jumps during reading: the line being read stays at the same height (within three lines
+  in Finger mode), and words keep the same size.
 - Every text exists in five languages: French, English, Arabic (right to left), Russian and German.
 
 ## Limits

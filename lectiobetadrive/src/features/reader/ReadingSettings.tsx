@@ -1,6 +1,7 @@
 import {
   AArrowDown,
   AArrowUp,
+  AudioWaveform,
   Baseline,
   BookOpen,
   Coffee,
@@ -9,6 +10,7 @@ import {
   Eye,
   Focus,
   Gauge,
+  Hand,
   LayoutGrid,
   Palette,
   PanelTop,
@@ -17,19 +19,32 @@ import {
   Zap,
 } from 'lucide-react';
 
-import { currentProfile, FASTEST, prefs, profiles, SLOWEST, usePrefs, type Handwriting, type Paper, type Prefs, type ProfileName } from '@/app/prefs';
+import {
+  currentProfile,
+  FASTEST,
+  prefs,
+  profiles,
+  SLOWEST,
+  usePrefs,
+  type Handwriting,
+  type Marker,
+  type Paper,
+  type Prefs,
+  type ProfileName,
+} from '@/app/prefs';
 import type { ReadingMode } from '@/core/types';
 import { useI18n, type MessageKey } from '@/i18n';
 import { Segments, Slider, SwitchRow } from '@/ui/controls';
 
 import './settings.css';
 
-export const modeIcons = { classic: BookOpen, rsvp: Eye, groups: LayoutGrid, wave: Waves };
+export const modeIcons = { classic: BookOpen, rsvp: Eye, groups: LayoutGrid, wave: Waves, finger: Hand };
 export const modes: { value: ReadingMode; label: MessageKey; detail: MessageKey }[] = [
   { value: 'classic', label: 'classic', detail: 'classicDetail' },
   { value: 'rsvp', label: 'rsvp', detail: 'rsvpDetail' },
   { value: 'groups', label: 'groupsMode', detail: 'groupsDetail' },
   { value: 'wave', label: 'wave', detail: 'waveDetail' },
+  { value: 'finger', label: 'finger', detail: 'fingerDetail' },
 ];
 
 const set = (patch: Partial<Prefs>) => prefs.set(patch);
@@ -112,6 +127,7 @@ export function AdaptiveSettings({ details = false }: { details?: boolean }) {
     <>
       <SwitchRow icon={<Zap size={21} />} label={t('tempo')} detail={help('tempoDetail')} checked={p.tempo} onChange={(tempo) => set({ tempo })} />
       <SwitchRow icon={<Crosshair size={21} />} label={t('pivot')} detail={help('pivotDetail')} checked={p.pivot} onChange={(pivot) => set({ pivot })} />
+      <SwitchRow icon={<AudioWaveform size={21} />} label={t('trail')} detail={help('trailDetail')} checked={p.trail} onChange={(trail) => set({ trail })} />
       <SwitchRow icon={<Puzzle size={21} />} label={t('phraseGroups')} detail={help('phraseGroupsDetail')} checked={p.groups} onChange={(groups) => set({ groups })} />
       <SwitchRow icon={<PanelTop size={21} />} label={t('spotlight')} detail={help('spotlightDetail')} checked={p.spotlight} onChange={(spotlight) => set({ spotlight })} />
       <SwitchRow icon={<Droplet size={21} />} label={t('gradient')} detail={help('gradientDetail')} checked={p.gradient} onChange={(gradient) => set({ gradient })} />
@@ -144,9 +160,39 @@ export function AdaptiveSettings({ details = false }: { details?: boolean }) {
   );
 }
 
+const markers: { value: Marker; label: MessageKey }[] = [
+  { value: 'yellow', label: 'markerYellow' },
+  { value: 'green', label: 'markerGreen' },
+  { value: 'pink', label: 'markerPink' },
+  { value: 'blue', label: 'markerBlue' },
+];
+
+/** What only reading with a finger uses. */
+export function FingerSettings() {
+  const { t } = useI18n();
+  const { mode, marker } = usePrefs();
+  if (mode !== 'finger') return null;
+  return (
+    <div className="settings-block">
+      <h3 className="settings-title">
+        <Hand size={21} /> {t('marker')}
+      </h3>
+      <div className="papers" role="group" aria-label={t('marker')}>
+        {markers.map(({ value, label }) => (
+          <button key={value} type="button" data-marker={value} aria-pressed={marker === value} onClick={() => set({ marker: value })}>
+            {t(label)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PageSettings() {
   const { t } = useI18n();
   const p = usePrefs();
+  // A finger comes down with the lines; the guide does not have to.
+  const rise = p.mode === 'finger' ? 'fingerRise' : 'rise';
   const size = (step: number) => set({ textSize: Math.min(Math.max(p.textSize + step, 14), 40) });
   return (
     <div className="settings-block">
@@ -165,6 +211,7 @@ export function PageSettings() {
           <AArrowUp size={23} />
         </button>
       </div>
+      <span className="settings-label">{t('spacing')}</span>
       <Segments
         soft
         label={t('spacing')}
@@ -176,6 +223,18 @@ export function PageSettings() {
           { value: 'airy', label: t('spacingAiry') },
         ]}
       />
+      <span className="settings-label">{t('rise')}</span>
+      <Segments
+        soft
+        label={t('rise')}
+        value={String(p[rise]) as '1' | '3'}
+        onChange={(lines) => set({ [rise]: Number(lines) })}
+        options={[
+          { value: '1', label: t('riseOne') },
+          { value: '3', label: t('riseThree') },
+        ]}
+      />
+      <span className="settings-label">{t('paper')}</span>
       <div className="papers" role="group" aria-label={t('paper')}>
         {(['auto', 'white', 'sepia', 'night'] as Paper[]).map((paper) => (
           <button key={paper} type="button" data-sample={paper} aria-pressed={p.paper === paper} onClick={() => set({ paper })}>

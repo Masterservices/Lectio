@@ -8,6 +8,10 @@
   border-top: 1px solid var(--line);
 }
 
+.settings-block + .setting {
+  margin-top: 16px;
+}
+
 .settings-title {
   display: flex;
   align-items: center;
@@ -17,6 +21,10 @@
 
 .settings-help {
   font-size: 13px;
+}
+
+.settings-label {
+  margin-top: 4px;
 }
 
 .speed-slider .muted {
@@ -127,6 +135,11 @@
 .papers [data-sample='night'] {
   background: #100d20;
   color: #d3cde6;
+}
+
+.papers [data-marker] {
+  background: var(--fluo);
+  color: #1d1838;
 }
 
 .papers button[aria-pressed='true'] {

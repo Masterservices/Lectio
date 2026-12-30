@@ -8,7 +8,7 @@ import { ReadingEngine } from '@/core/engine';
 import { buildModel, type TextModel } from '@/core/tokenize';
 import type { ReadingMode } from '@/core/types';
 import { openDemo } from '@/features/importer/importer';
-import { PageStage } from '@/features/reader/PageStage';
+import { guides, PageStage } from '@/features/reader/PageStage';
 import { modeIcons, modes } from '@/features/reader/ReadingSettings';
 import { RiverStage } from '@/features/reader/RiverStage';
 import { calm, useClock } from '@/features/reader/useEngine';
@@ -18,7 +18,7 @@ import { useI18n } from '@/i18n';
 /** Time each example plays before the next one takes over. */
 const TURN = 5200;
 
-/** Four windows on the real reading engine, playing one after the other. */
+/** Windows on the real reading engine, playing one after the other. */
 export function Ways() {
   const { t, locale, direction } = useI18n();
   const [model, setModel] = useState<TextModel | null>(null);
@@ -108,16 +108,19 @@ function Example({ model, mode, playing }: { model: TextModel; mode: ReadingMode
     });
   }, [engine, playing]);
 
-  const shared = { engine, handwriting: 'light', pivot: true, wordStarts: false, spotlight: false } as const;
+  const shared = { engine, handwriting: 'light', pivot: true, trail: true, wordStarts: false, spotlight: false } as const;
   if (mode === 'rsvp') return <WordStage {...shared} />;
   if (mode === 'wave') return <RiverStage {...shared} />;
   return (
     <PageStage
       engine={engine}
-      guide={mode === 'classic' ? 'point' : 'phrase'}
+      guide={guides[mode]}
       textSize={14}
       spacing="normal"
       pivot
+      trail
+      rise={mode === 'finger' ? 3 : 1}
+      marker="yellow"
       wordStarts={false}
       gradient={false}
       spotlight={false}

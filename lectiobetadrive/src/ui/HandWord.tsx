@@ -11,6 +11,12 @@ const amplitudes: Record<Handwriting, number> = { off: 0, light: 0.028, medium: 
 
 const arabic = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
 
+/** Scale that lets a word of this length fit, its pivot at `centre` standing at `target`. */
+export function scaleFor(width: number, length: number, centre: number, target: number): number {
+  const margin = Math.min(width * 0.03, 16);
+  return Math.min(1, (target - margin) / Math.max(centre, 1), (width - target - margin) / Math.max(length - centre, 1));
+}
+
 interface Props {
   text: string;
   handwriting: Handwriting;
@@ -42,8 +48,7 @@ export function HandWord({ text, handwriting, aligned, wordStarts = false, ancho
     if (!width || !length) return;
     const centre = aligned ? pivotCentre(inner, pivot) : length / 2;
     const target = width * (aligned ? (rtl ? 1 - anchor : anchor) : 0.5);
-    const margin = Math.min(width * 0.03, 16);
-    const scale = Math.min(1, (target - margin) / Math.max(centre, 1), (width - target - margin) / Math.max(length - centre, 1));
+    const scale = scaleFor(width, length, centre, target);
     inner.style.transform = `translateX(${(target - centre * scale).toFixed(2)}px) scale(${scale.toFixed(4)})`;
   }, [aligned, anchor, pivot, rtl]);
 

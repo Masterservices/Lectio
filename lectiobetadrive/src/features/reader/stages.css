@@ -3,47 +3,46 @@
 .word-stage {
   position: relative;
   width: 100%;
-  font-size: var(--word-size, 64px);
+  font-size: calc(var(--size) * var(--fit, 1));
   color: var(--ink);
+  --size: var(--word-size, 64px);
+  /* The middle of the wave, where the point rests. */
+  --wave: 1.64em;
 }
 
-.word-stage .pin {
-  top: 1.52em;
+/* The wave comes out of the distance on one side and goes back to it on the other. */
+.rhythm {
+  position: absolute;
+  top: calc(var(--wave) - 14px);
+  left: 0;
+  width: 100%;
+  height: 28px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
 }
 
 .pin {
   position: absolute;
-  width: 0.24em;
-  height: 0.24em;
-  margin-inline-start: -0.12em;
-  min-width: 11px;
-  min-height: 11px;
+  top: calc(var(--wave) - 6.5px);
+  width: 13px;
+  height: 13px;
+  margin-inline-start: -6.5px;
   border-radius: 50%;
   background: var(--eye);
-}
-
-.pin::after {
-  content: '';
-  position: absolute;
-  top: 60%;
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 260%;
-  background: linear-gradient(var(--eye), rgba(251, 143, 20, 0));
 }
 
 .title-card {
   max-width: 24ch;
   margin-inline: auto;
   padding-inline: 20px;
-  font: 600 0.6em/1.3 var(--serif);
+  font: 600 calc(var(--size) * 0.6) / 1.3 var(--serif);
   text-align: center;
   text-wrap: balance;
 }
 
 .title-card.long {
   max-width: 30ch;
-  font-size: 0.42em;
+  font-size: calc(var(--size) * 0.42);
 }
 
 /* The river ----------------------------------------------------------------- */
@@ -53,14 +52,15 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-size: var(--river-size, 40px);
+  font-size: calc(var(--size) * var(--fit, 1));
   color: var(--ink);
+  --size: var(--river-size, 40px);
 }
 
 /* The phrases come out of the distance and go back to it. */
 .river {
-  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
-  mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(transparent 6%, #000 24%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent 6%, #000 24%, #000 78%, transparent);
 }
 
 .river-row {
@@ -68,16 +68,19 @@
   top: calc(50% - 0.95em);
   left: 0;
   width: 100%;
-  transform: translate(var(--bend), calc(var(--row) * 1.42em)) scale(var(--size));
-  transition: transform 0.24s cubic-bezier(0.25, 0.7, 0.3, 1), opacity 0.24s;
+  transform: translate(var(--bend), calc(var(--row) * 1.5em)) scale(var(--zoom));
+  transition: transform 0.3s cubic-bezier(0.37, 0, 0.35, 1), opacity 0.3s;
+}
+
+/* It lies on the letters, and shrinks with them when a phrase is too long. */
+.river-row > .trace {
+  top: 0;
+  left: 0;
+  transform-origin: 0 58%;
 }
 
 .river-row.heading {
   font-weight: 650;
-}
-
-.river .pin {
-  top: calc(50% + 0.56em);
 }
 
 /* The page ------------------------------------------------------------------- */
@@ -87,6 +90,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
+  overflow-anchor: none;
+  isolation: isolate;
   background: var(--paper);
   color: var(--paper-ink);
   scrollbar-width: thin;
@@ -234,55 +239,86 @@
   pointer-events: none;
 }
 
+/* The phrase lit up slides along its line, and appears on the next one. */
 .mark {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: 9px;
   background: var(--paper-mark);
+  transition: transform 0.16s ease-out, width 0.16s ease-out, opacity 0.16s;
 }
 
-/* On a page the point rests on the edge of the highlight, clear of the next line. */
-.marks .pin.small {
-  top: 0;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  min-width: 0;
-  min-height: 0;
-  margin: -5px 0 0 -4.5px;
-  box-shadow: 0 0 0 2px var(--paper);
+.mark.new {
+  animation: appear 0.16s ease-out;
 }
 
-.marks .pin.small::after {
-  display: none;
+.mark.leaving {
+  opacity: 0;
 }
 
-.glide {
+/* The point where the eye rests, and the wave it leaves under the words. */
+.guide-point {
   position: absolute;
-  top: 0;
-  left: -4.5px;
-  width: 9px;
-  height: 9px;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--eye);
+  will-change: transform;
 }
 
-.glide::after {
-  content: '';
+.trace {
   position: absolute;
-  top: 3.5px;
-  right: 5px;
-  width: 46px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(to left, var(--eye), rgba(251, 143, 20, 0));
+  overflow: visible;
+  transition: opacity 0.6s;
 }
 
-[dir='rtl'] .glide::after {
-  right: auto;
-  left: 6px;
-  background: linear-gradient(to right, var(--eye), rgba(251, 143, 20, 0));
+.trace path {
+  fill: none;
+  stroke: var(--eye);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ink {
+  position: absolute;
+  inset: 0;
+}
+
+/* Words read with a finger. On light paper the colour shines around the black letters; on dark
+   paper the letters themselves shine. */
+.ink.fluo {
+  mix-blend-mode: multiply;
+}
+
+[data-mode='dark'] .ink.fluo {
+  mix-blend-mode: color;
+}
+
+.ink > .fluo {
+  position: absolute;
+  border-radius: 6px 9px 7px 8px;
+  background: var(--fluo);
+  box-shadow: 0 0 9px var(--fluo);
+}
+
+[data-marker='yellow'] {
+  --fluo: #fff133;
+}
+
+[data-marker='green'] {
+  --fluo: #8dff5a;
+}
+
+[data-marker='pink'] {
+  --fluo: #ff9ce0;
+}
+
+[data-marker='blue'] {
+  --fluo: #7fe9ff;
 }
 
 /* What is outside the window is only veiled: it can still be made out. */
@@ -294,5 +330,4 @@
   height: 4000px;
   background: var(--paper);
   opacity: 0.74;
-  transition: transform 0.22s ease-out;
 }

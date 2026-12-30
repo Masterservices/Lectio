@@ -6,6 +6,7 @@ import { createStore, useStore } from './store';
 export type Handwriting = 'off' | 'light' | 'medium' | 'strong';
 export type Paper = 'auto' | 'white' | 'sepia' | 'night';
 export type Step = 'sentence' | 'paragraph' | 'section';
+export type Marker = 'yellow' | 'green' | 'pink' | 'blue';
 
 export const SLOWEST = 150;
 export const FASTEST = 700;
@@ -39,6 +40,13 @@ export interface Prefs extends ReadingSettings {
   focus: boolean;
   /** Keep the current sentence under the word. */
   context: boolean;
+  /** The guide rides the wave of the words and leaves it behind. */
+  trail: boolean;
+  /** Lines read before the text moves up, with the guide and with a finger. */
+  rise: 1 | 3;
+  fingerRise: 1 | 3;
+  /** Colour of the words read with a finger. */
+  marker: Marker;
   step: Step;
   goalMinutes: number;
   welcomed: boolean;
@@ -67,6 +75,10 @@ export const defaults: Prefs = {
   breaks: true,
   focus: true,
   context: true,
+  trail: true,
+  rise: 1,
+  fingerRise: 3,
+  marker: 'yellow',
   step: 'sentence',
   goalMinutes: 15,
   welcomed: false,
@@ -81,7 +93,7 @@ const oneOf = (...values: unknown[]) => (value: unknown) => values.includes(valu
 const isBoolean = (value: unknown) => typeof value === 'boolean';
 
 const valid: { [K in keyof Prefs]: (value: unknown) => boolean } = {
-  mode: oneOf('classic', 'rsvp', 'groups', 'wave'),
+  mode: oneOf('classic', 'rsvp', 'groups', 'wave', 'finger'),
   wpm: between(SLOWEST, FASTEST),
   tempo: isBoolean,
   pivot: isBoolean,
@@ -98,6 +110,10 @@ const valid: { [K in keyof Prefs]: (value: unknown) => boolean } = {
   breaks: isBoolean,
   focus: isBoolean,
   context: isBoolean,
+  trail: isBoolean,
+  rise: oneOf(1, 3),
+  fingerRise: oneOf(1, 3),
+  marker: oneOf('yellow', 'green', 'pink', 'blue'),
   step: oneOf('sentence', 'paragraph', 'section'),
   goalMinutes: between(5, 240),
   welcomed: isBoolean,

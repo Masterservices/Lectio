@@ -1,4 +1,4 @@
-import { phraseUnits, wordUnits, type Units } from './groups';
+import { phraseUnits, singleUnits, wordUnits, type Units } from './groups';
 import { settleFactor, wordWeights } from './tempo';
 import { indexAt, pageOf, type TextModel } from './tokenize';
 import type { ReadingMode, TocEntry } from './types';
@@ -46,6 +46,10 @@ export class ReadingEngine {
   cumulative: Float64Array;
   unit = 0;
   playing = false;
+  /** The finger of the reader sets the pace, not the clock. */
+  led = false;
+  /** Times the place moved in another way than by reading. */
+  jumps = 0;
   halt: Halt = null;
 
   /** Words actually shown while playing, and the time it took. */
@@ -161,6 +165,26 @@ export class ReadingEngine {
     }
   }
 
+  /** Where the reading is at this very moment: a word, and the share of it already passed. */
+  place(now: number): number {
+    const { cumulative } = this;
+    const from = this.word;
+    if (!this.playing) return from;
+    const share = Math.min(Math.max((now - this.shownAt) / Math.max(this.due - this.shownAt, 1), 0), 1);
+    const start = cumulative[from]!;
+    const passed = start + (cumulative[this.wordEnd]! - start) * share;
+    let word = from;
+    while (word + 1 < this.wordEnd && cumulative[word + 1]! <= passed) word += 1;
+    return word + Math.min((passed - cumulative[word]!) / (cumulative[word + 1]! - cumulative[word]!), 0.9999);
+  }
+
+  /** The same place, as a weight: equal steps take equal times. */
+  weightAt(place: number): number {
+    const word = Math.min(Math.floor(place), this.total - 1);
+    const start = this.cumulative[word]!;
+    return start + (this.cumulative[word + 1]! - start) * Math.min(place - word, 1);
+  }
+
   /** Time needed for words [from, to) at the chosen speed. */
   timeBetween(from: number, to: number): number {
     const last = this.total;
@@ -177,6 +201,7 @@ export class ReadingEngine {
     if (before.mode !== settings.mode || before.join !== settings.join) {
       this.units = this.makeUnits();
       this.unit = this.units.of[word] ?? 0;
+      this.jumps += 1;
     }
     this.emit();
   }
@@ -187,6 +212,7 @@ export class ReadingEngine {
       this.unit = 0;
       this.runStart = 0;
       this.moved = true;
+      this.jumps += 1;
     } else if (this.halt !== 'break' && this.stopsAt(this.unit)) {
       // The table was on screen during the pause: go on after it.
       if (this.unit + 2 >= this.units.start.length) {
@@ -197,13 +223,10 @@ export class ReadingEngine {
       this.unit += 1;
       this.moved = true;
     }
-    if (this.pausedAt !== null) {
-      const pause = now - this.pausedAt;
-      if (pause < LONGEST_PAUSE) this.pauseMs += pause;
-      else this.sinceBreak = 0;
-      if (pause > LOST_THREAD && !this.moved && this.halt === null) {
-        this.unit = this.units.of[this.model.sentenceStart[this.sentence]!]!;
-      }
+    const pause = this.endPause(now);
+    if (pause > LOST_THREAD && !this.moved && this.halt === null) {
+      this.unit = this.units.of[this.model.sentenceStart[this.sentence]!]!;
+      this.jumps += 1;
     }
     if (this.halt === 'break') this.sinceBreak = 0;
     this.halt = null;
@@ -215,7 +238,55 @@ export class ReadingEngine {
     this.emit();
   }
 
+  /** Counts the pause that ends now, and returns its length. */
+  private endPause(now: number): number {
+    if (this.pausedAt === null) return 0;
+    const pause = now - this.pausedAt;
+    if (pause < LONGEST_PAUSE) this.pauseMs += pause;
+    else this.sinceBreak = 0;
+    return pause;
+  }
+
+  /** The finger lands on the text: from now on it sets the pace. */
+  lead(now: number) {
+    if (this.led || this.total === 0) return;
+    this.pause(now);
+    this.endPause(now);
+    if (this.halt === 'break') this.sinceBreak = 0;
+    this.halt = null;
+    this.pausedAt = null;
+    this.moved = false;
+    this.led = true;
+    this.shownAt = now;
+    this.emit();
+  }
+
+  /** The finger has passed the words before `word`: they are read. */
+  follow(word: number, now: number) {
+    if (!this.led) return;
+    const target = Math.min(Math.max(word, 0), this.total);
+    const from = this.section;
+    this.spend(now);
+    this.shownAt = now;
+    if (target <= this.word) return;
+    this.wordsRead += target - this.word;
+    this.unit = this.units.of[Math.min(target, this.total - 1)]!;
+    if (target === this.total) this.stop('end', now);
+    else if (this.settings.breaks && this.section !== from && this.sinceBreak >= BREAK_AFTER) this.stop('break', now);
+    this.emit();
+  }
+
+  /** The finger leaves the text. */
+  release(now: number) {
+    if (!this.led) return;
+    this.spend(now);
+    this.led = false;
+    this.pausedAt = now;
+    this.emit();
+  }
+
   pause(now: number) {
+    if (this.led) return this.release(now);
     if (!this.playing) return;
     this.spend(now);
     this.playing = false;
@@ -273,6 +344,7 @@ export class ReadingEngine {
 
   private stop(halt: Halt, now: number) {
     this.playing = false;
+    this.led = false;
     this.halt = halt;
     this.pausedAt = now;
     this.moved = false;
@@ -287,12 +359,14 @@ export class ReadingEngine {
   seek(word: number, now: number) {
     const target = Math.min(Math.max(word, 0), this.total - 1);
     const unit = this.units.of[target] ?? 0;
-    if (this.playing) this.spend(now);
+    if (this.playing || this.led) this.spend(now);
+    this.shownAt = now;
     // A jump starts a new run: the comprehension check must cover only what was read.
     if (Math.abs(target - this.word) > 60) this.runStart = this.units.start[unit]!;
     this.unit = unit;
     this.halt = null;
     this.moved = true;
+    this.jumps += 1;
     if (this.playing) this.show(now);
     this.emit();
   }
@@ -333,9 +407,9 @@ export class ReadingEngine {
   }
 
   private makeUnits(): Units {
-    return this.settings.mode === 'rsvp'
-      ? wordUnits(this.model, this.settings.join)
-      : phraseUnits(this.model);
+    const { mode, join } = this.settings;
+    if (mode === 'finger') return singleUnits(this.model);
+    return mode === 'rsvp' ? wordUnits(this.model, join) : phraseUnits(this.model);
   }
 
   private makeCumulative(): Float64Array {

@@ -6,17 +6,14 @@ import type { ReadingEngine } from '@/core/engine';
 import type { Check } from '@/core/stats';
 import { positionOf } from '@/core/tokenize';
 
-import { useEngine } from './useEngine';
-
-/** Keeps the place in the book, and the statistics of this visit. */
-export function useSession(engine: ReadingEngine, book: { id: string; title: string; pages: number }) {
+/** Keeps the place in the book, and the statistics of this visit. `active`: the reader is reading. */
+export function useSession(engine: ReadingEngine, book: { id: string; title: string; pages: number }, active: boolean) {
   const { id, title, pages } = book;
   const [visit] = useState(() => ({
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
     startedAt: Date.now(),
   }));
   const [checks, setChecks] = useState<Check[]>([]);
-  const playing = useEngine(engine, (e) => e.playing);
 
   const save = useCallback(() => {
     const ended = engine.halt === 'end';
@@ -45,10 +42,10 @@ export function useSession(engine: ReadingEngine, book: { id: string; title: str
 
   // At every pause, and every ten seconds in case the browser closes without warning.
   useEffect(() => {
-    if (!playing) return save();
+    if (!active) return save();
     const timer = window.setInterval(save, 10_000);
     return () => window.clearInterval(timer);
-  }, [playing, save]);
+  }, [active, save]);
 
   useEffect(() => {
     const hide = () => {

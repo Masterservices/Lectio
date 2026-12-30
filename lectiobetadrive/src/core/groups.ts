@@ -122,6 +122,11 @@ function joinSingles(model: TextModel, starts: number[], to: number): number[] {
 
 const MERGED_CHARS = 13;
 
+/** Every word by itself: the finger stops where it wants. */
+export function singleUnits(model: TextModel): Units {
+  return toUnits(Array.from(model.words, (_, word) => word), model.words.length);
+}
+
 /**
  * Steps of the one-word mode. With `join`, small words travel with the word they introduce
  * ("de la mer") instead of flickering alone. A heading is always one step: a title card.

@@ -9,7 +9,9 @@ import { useI18n } from '@/i18n';
 import { Segments } from '@/ui/controls';
 
 import { sectionTitle } from './Contents';
-import { useEngine } from './useEngine';
+import { Light } from './Light';
+import { boxesOf } from './textRects';
+import { calm, useEngine } from './useEngine';
 
 /** Words [first, last) of one block, cut around the words being read. */
 function partsAround(model: TextModel, first: number, last: number, from: number, to: number) {
@@ -44,14 +46,23 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
   const step = playing ? 'sentence' : chosen;
   const text = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLElement>(null);
+  const layer = useRef<HTMLSpanElement>(null);
+  const light = useRef<{ of: HTMLElement; passage: string; light: Light } | null>(null);
+  const passage = `${step} ${engine.sentence} ${engine.block}`;
 
   // Long passages scroll by whole lines, to keep the current one in the second line of the card.
   const align = useCallback(() => {
-    const [outer, inner] = [text.current, mark.current];
-    if (!outer || !inner) return;
+    const [outer, inner, under] = [text.current, mark.current, layer.current];
+    if (!outer || !inner || !under) return;
     const line = parseFloat(getComputedStyle(outer).lineHeight) || 28;
-    outer.scrollTop = Math.max(Math.round(inner.offsetTop / line) - 1, 0) * line;
-  }, []);
+    const top = Math.max(Math.round(inner.offsetTop / line) - 1, 0) * line;
+    const near = engine.playing && Math.abs(top - outer.scrollTop) < line * 1.5 && !calm();
+    outer.scrollTo({ top, behavior: near ? 'smooth' : 'auto' });
+    if (light.current?.of !== under) light.current = { of: under, passage, light: new Light(under) };
+    else if (light.current.passage !== passage) light.current.light.putOut();
+    light.current.passage = passage;
+    light.current.light.show(boxesOf(inner, under));
+  }, [engine, passage]);
   useLayoutEffect(align, [align, unit, open, step]);
   // The lines change when the phone turns.
   useEffect(() => {
@@ -108,6 +119,7 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
             </>
           ) : (
             <>
+              <span ref={layer} className="context-light" aria-hidden="true" />
               {before}
               <mark ref={mark}>{now}</mark>
               {after}

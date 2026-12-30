@@ -15,7 +15,7 @@ export function ShortcutsSheet({ onClose }: { onClose: () => void }) {
     [['S'], 'shortcutSearch'],
     [['F'], 'shortcutFull'],
   ];
-  const gestures: MessageKey[] = ['gestureTap', 'gestureHold', 'gestureSwipe', 'gestureDrag', 'gestureWord'];
+  const gestures: MessageKey[] = ['gestureTap', 'gestureHold', 'gestureSwipe', 'gestureDrag', 'gestureWord', 'gestureFinger'];
   return (
     <Sheet title={t('shortcuts')} onClose={onClose}>
       <h3 className="section-title">{t('gestures')}</h3>

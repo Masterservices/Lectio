@@ -5,7 +5,7 @@ import { embedded, saveFile } from '@/app/host';
 import { eraseEverything, makeBackup, restoreBackup, useLibrary } from '@/app/library';
 import { prefs, usePrefs } from '@/app/prefs';
 import { dayKey } from '@/core/stats';
-import { AdaptiveSettings, ComfortSettings, modeIcons, modes, PageSettings, Profiles } from '@/features/reader/ReadingSettings';
+import { AdaptiveSettings, ComfortSettings, FingerSettings, modeIcons, modes, PageSettings, Profiles } from '@/features/reader/ReadingSettings';
 import { setLanguage, useI18n } from '@/i18n';
 import { locales } from '@/i18n/locales';
 import { Segments } from '@/ui/controls';
@@ -106,6 +106,7 @@ export function Options() {
                 );
               })}
             </div>
+            <FingerSettings />
             <AdaptiveSettings details />
             <PageSettings />
             <ComfortSettings />

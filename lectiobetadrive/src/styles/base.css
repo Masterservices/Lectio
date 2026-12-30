@@ -578,7 +578,8 @@ svg {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not a very short one: it would hold back by a frame everything the guide moves. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

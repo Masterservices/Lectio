@@ -104,6 +104,12 @@
   font-size: 13px;
 }
 
+@media (max-width: 345px) {
+  .mode-tabs > button {
+    font-size: 12px;
+  }
+}
+
 .stage {
   position: relative;
   flex: 1;
@@ -124,6 +130,20 @@
   display: block;
   margin-top: 8px;
   touch-action: pan-y;
+}
+
+/* Sideways the finger reads, up and down it scrolls. */
+.stage.finger .page-scroller,
+.stage.finger .flow {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* Phones keep a strip along their edges to go back: the lines start further in. */
+@media (max-width: 719px) {
+  .stage.finger .flow {
+    padding-inline: 36px;
+  }
 }
 
 /* Lines enter and leave the page softly instead of being cut. */
@@ -147,7 +167,7 @@
   background: linear-gradient(transparent, var(--paper));
 }
 
-.reader:not([data-playing]) .stage.paged {
+.reader:not([data-playing]) .stage.paged:not(.finger) {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -163,6 +183,24 @@
 
 .reader[data-quiet] .stage-chip {
   opacity: 0.75;
+}
+
+/* It must not stop the finger, and it goes while the finger reads. */
+.finger-note {
+  position: absolute;
+  z-index: 2;
+  bottom: 10px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-shadow: 0 4px 16px rgba(48, 20, 140, 0.16);
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.reader[data-quiet] .finger-note {
+  opacity: 0;
 }
 
 .stage-note {
@@ -647,6 +685,20 @@
   margin-inline-start: -6px;
   padding-inline: 6px 8px;
   font: 400 17px/1.62 var(--serif);
+  isolation: isolate;
+}
+
+/* The light behind the words slides from one to the next. */
+.context-light {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+}
+
+.context-light > .mark {
+  border-radius: 7px;
+  background: var(--mark);
 }
 
 .context-text strong {
@@ -661,14 +713,6 @@
 mark {
   background: none;
   color: inherit;
-}
-
-.context-text mark {
-  border-radius: 7px;
-  background: var(--mark);
-  box-shadow: 0 0 0 3px var(--mark);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 .reader-tabs {

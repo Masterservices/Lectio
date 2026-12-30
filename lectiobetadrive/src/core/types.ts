@@ -49,4 +49,4 @@ export interface Position {
   offset: number;
 }
 
-export type ReadingMode = 'classic' | 'rsvp' | 'groups' | 'wave';
+export type ReadingMode = 'classic' | 'rsvp' | 'groups' | 'wave' | 'finger';

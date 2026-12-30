@@ -11,9 +11,15 @@ import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import lab.probe.LabException
 
-/** Like PdfiumPageView, with the isolated engine. Its image is erased at once, without waiting for Android. */
+private const val WAIT_MS = 700L
+
+/**
+ * Like PdfiumPageView, with the isolated engine. Its image is erased at once, without waiting for Android.
+ * It never stays blank in silence: it shows its page, or says that it is waiting, trying again, or that it failed.
+ */
 class SafePageView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   val onRenderError by EventDispatcher()
+  val onRecovered by EventDispatcher()
   var source = ""
   var page = 0
   private var bitmap: Bitmap? = null
@@ -21,6 +27,12 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
   private var shown = ""
   private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   private val frame = Rect()
+  private var message = ""
+  private val words = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    color = Color.rgb(74, 69, 86)
+    textAlign = Paint.Align.CENTER
+    textSize = 16 * resources.displayMetrics.scaledDensity
+  }
 
   init {
     setWillNotDraw(false)
@@ -33,24 +45,63 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
     if (wanted == shown) return
     shown = wanted
     erase()
+    ask(1)
+  }
+
+  private fun ask(attempt: Int) {
     val id = ++request
     val (path, index, pixels) = Triple(source, page, width)
+    isClickable = false
+    if (attempt == 1) {
+      say("")
+      postDelayed({ if (id == request && bitmap == null && message.isEmpty()) say("Chargement de la page ${index + 1}…") }, WAIT_MS)
+    }
     SafePdf.run {
       if (id != request) return@run
       try {
         val drawn = SafePdf.render(path, index, pixels)
         // The view may have left the screen meanwhile: post would then keep the image for later.
         if (id != request) drawn.recycle()
-        else handler?.post { if (id == request) show(drawn) else drawn.recycle() } ?: drawn.recycle()
+        else handler?.post { if (id == request) show(drawn, attempt) else drawn.recycle() } ?: drawn.recycle()
       } catch (error: LabException) {
-        handler?.post { onRenderError(mapOf("code" to error.code, "page" to index + 1)) }
+        val again = attempt == 1 && SafePdf.mayRetry(error.code)
+        handler?.post { if (id == request) fail(error.code, again) }
       }
     }
   }
 
-  private fun show(drawn: Bitmap) {
+  /** An interrupted page is asked for once more, after the others. Then only the person decides. */
+  private fun fail(code: String, again: Boolean) {
+    onRenderError(mapOf("code" to code, "page" to page + 1, "again" to again))
+    SafeSession.note("page ${page + 1}: $code, ${if (again) "asked again" else "error shown"}")
+    if (again) {
+      say("Reprise de la page ${page + 1}…")
+      return ask(2)
+    }
+    val why = when (code) {
+      "TIMEOUT" -> "elle demande trop de temps"
+      "MEMORY" -> "elle demande trop de mémoire"
+      "PAGE" -> "elle est illisible"
+      else -> "le lecteur s’est interrompu"
+    }
+    say("Page ${page + 1} non affichée : $why.\nToucher pour réessayer.")
+    setOnClickListener { ask(1) }
+  }
+
+  private fun say(text: String) {
+    message = text
+    contentDescription = text.ifEmpty { null }
+    invalidate()
+  }
+
+  private fun show(drawn: Bitmap, attempt: Int) {
     erase()
     bitmap = drawn
+    say("")
+    if (attempt > 1) {
+      SafeSession.note("page ${page + 1}: recovered")
+      onRecovered(mapOf("page" to page + 1))
+    }
     invalidate()
   }
 
@@ -62,7 +113,10 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
 
   override fun onDraw(canvas: Canvas) {
     super.onDraw(canvas)
-    val image = bitmap ?: return
+    val image = bitmap ?: return message.lines().forEachIndexed { line, text ->
+      // Near the top: a page may be much taller than the screen.
+      canvas.drawText(text, width / 2f, minOf(height / 3f, 6 * words.textSize) + line * 1.5f * words.textSize, words)
+    }
     val scale = minOf(width.toFloat() / image.width, height.toFloat() / image.height)
     frame.set(0, 0, (image.width * scale).toInt(), (image.height * scale).toInt())
     canvas.drawBitmap(image, null, frame, paint)
@@ -81,6 +135,7 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
   override fun onDetachedFromWindow() {
     request++
     erase()
+    message = ""
     shown = ""
     super.onDetachedFromWindow()
   }

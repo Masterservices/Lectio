@@ -43,11 +43,11 @@ class LabSafeModule : Module() {
     AsyncFunction("prepareDocuments") Coroutine { ->
       withContext(Dispatchers.IO) {
         val target = File(context.cacheDir, "safe-documents").apply { mkdirs() }
-        requireNotNull(context.assets.list("safe-documents")).associate { name ->
-          val file = File(target, name)
-          context.assets.open("safe-documents/$name").use { input -> file.writeBytes(input.readBytes()) }
-          name.removeSuffix(".pdf") to file.path
+        for (name in requireNotNull(context.assets.list("safe-documents"))) {
+          context.assets.open("safe-documents/$name").use { input -> File(target, name).writeBytes(input.readBytes()) }
         }
+        // Heavy documents are not in the package: the tests on an emulator place them here.
+        requireNotNull(target.listFiles()).associate { it.name.removeSuffix(".pdf") to it.path }
       }
     }
 
@@ -179,7 +179,7 @@ class LabSafeModule : Module() {
     }
 
     View(SafePageView::class) {
-      Events("onRenderError")
+      Events("onRenderError", "onRecovered")
       Prop("source") { view: SafePageView, value: String -> view.source = value }
       Prop("page") { view: SafePageView, value: Int -> view.page = value }
       OnViewDidUpdateProps { view: SafePageView -> view.load() }

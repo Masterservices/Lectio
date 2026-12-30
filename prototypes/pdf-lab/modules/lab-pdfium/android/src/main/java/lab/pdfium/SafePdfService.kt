@@ -8,10 +8,13 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.RemoteException
 import android.os.SharedMemory
 import android.system.Os
 import android.system.OsConstants
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /**
  * PDFium in a process of its own, which Android isolates: no file, no permission, no data of the
@@ -27,10 +30,13 @@ class SafePdfService : Service() {
     const val STATE = 6
     const val LIMITS = 7
     const val CRASH = 8
-    /** Answered while another thread is busy: this is how a document that never ends is stopped. */
-    const val DIE = 9
+    /** From here to the application. */
+    const val ANSWER = 9
+    private const val SIGN_MS = 200L
     const val DONE = 0
     const val FAILED = -1
+    /** This process holds no document, whatever the application believes. */
+    const val LOST = -2
     /** The same rule as [Pdfium]: PDFium keeps every page read until the document is closed. */
     private const val PAGES_BEFORE_REOPENING = 8
   }
@@ -39,31 +45,71 @@ class SafePdfService : Service() {
   private var handle = 0L
   private var drawn = 0
 
+  private var status: ByteBuffer? = null
+  private val signs = Object()
+  private var busy = false
+
+  /** While something is asked, shows the application that this process is still running. */
+  private val pulse = Thread({
+    while (true) {
+      synchronized(signs) {
+        while (!busy) signs.wait()
+        status?.let { it.putInt(0, it.getInt(0) + 1) }
+      }
+      Thread.sleep(SIGN_MS)
+    }
+  }, "pulse").apply { isDaemon = true }
+
+  private fun busy(value: Boolean) = synchronized(signs) {
+    busy = value
+    signs.notifyAll()
+  }
+
+  /** The application never waits inside a call: it gives a binder to receive the answer. */
   override fun onBind(intent: Intent): IBinder = object : Binder() {
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-      if (code == DIE) Process.killProcess(Process.myPid())
-      if (code !in START..CRASH || reply == null) return super.onTransact(code, data, reply, flags)
+      if (code !in START..CRASH) return super.onTransact(code, data, reply, flags)
+      val asker = data.readStrongBinder() ?: return false
+      val result = Parcel.obtain()
       synchronized(this@SafePdfService) {
+        busy(true)
         try {
-          answer(code, data, reply)
-        } catch (error: Exception) {
-          reply.setDataPosition(0)
-          reply.setDataSize(0)
-          reply.writeInt(FAILED)
-          reply.writeString("${error.javaClass.simpleName}: ${error.message}")
+          answer(code, data, result)
+        } catch (error: Throwable) {
+          if (error is OutOfMemoryError) status?.putInt(4, 1)
+          result.setDataPosition(0)
+          result.setDataSize(0)
+          result.writeInt(FAILED)
+        } finally {
+          busy(false)
         }
+      }
+      try {
+        asker.transact(ANSWER, result, null, IBinder.FLAG_ONEWAY)
+      } catch (_: RemoteException) {
+        // The application is gone. Android ends this process too.
+      } finally {
+        result.recycle()
       }
       return true
     }
   }
 
   private fun answer(code: Int, data: Parcel, reply: Parcel) {
-    check(handle != 0L || code !in RATIO..RENDER) { "Aucun document ouvert" }
+    if (handle == 0L && code in RATIO..RENDER) return reply.writeInt(LOST)
     when (code) {
       START -> {
+        val shared = SharedMemory.CREATOR.createFromParcel(data)
+        val ceiling = data.readLong()
         val start = System.nanoTime()
         SafeCore.nativeStart(assets)
+        val mapped = shared.mapReadWrite().order(ByteOrder.nativeOrder())
+        shared.close()
+        SafeCore.nativeCeiling(mapped, ceiling)
+        status = mapped
+        if (!pulse.isAlive) pulse.start()
         reply.writeInt(DONE)
+        reply.writeInt(Process.myPid())
         reply.writeDouble((System.nanoTime() - start) / 1e6)
       }
       OPEN -> {
@@ -82,7 +128,7 @@ class SafePdfService : Service() {
         val memory = SharedMemory.CREATOR.createFromParcel(data)
         if (drawn++ >= PAGES_BEFORE_REOPENING) {
           SafeCore.nativeClose(handle)
-          check(open() == DONE)
+          if (open() != DONE) return reply.writeInt(LOST)
         }
         val pixels = memory.mapReadWrite()
         val start = System.nanoTime()

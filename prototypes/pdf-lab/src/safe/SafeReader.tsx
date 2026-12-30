@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import type { EngineHandle } from '../engines';
 import { SafePageView, safe } from './native';
@@ -19,6 +19,8 @@ export function SafeReader({ ref, source, onReady, onError }: ReaderProps) {
   const { width } = useWindowDimensions();
   const list = useRef<FlatList<number>>(null);
   const [info, setInfo] = useState<{ pages: number; ratio: number } | null>(null);
+  const [failure, setFailure] = useState('');
+  const [attempt, setAttempt] = useState(1);
   const report = useRef({ onReady, onError });
   useEffect(() => {
     report.current = { onReady, onError };
@@ -31,21 +33,34 @@ export function SafeReader({ ref, source, onReady, onError }: ReaderProps) {
 
   useEffect(() => {
     let active = true;
+    setFailure('');
     safe.info(source).then(
       (value) => {
         if (!active) return;
         setInfo(value);
         report.current.onReady(value.pages);
       },
-      (error) => active && report.current.onError(error.code ?? String(error)),
+      (error) => {
+        if (!active) return;
+        setFailure(error.code ?? String(error));
+        report.current.onError(error.code ?? String(error));
+      },
     );
     return () => {
       active = false;
       void safe.close();
     };
-  }, [source]);
+  }, [source, attempt]);
 
-  if (!info) return <View style={fill} />;
+  if (!info) {
+    return (
+      <Pressable disabled={!failure} onPress={() => setAttempt(attempt + 1)} style={[fill, { padding: 40 }]}>
+        <Text style={{ fontSize: 16, textAlign: 'center', color: '#4A4556' }}>
+          {failure ? `Document non ouvert (${failure}).\nToucher pour réessayer.` : 'Ouverture du document…'}
+        </Text>
+      </Pressable>
+    );
+  }
   const height = Math.round(width * info.ratio);
   return (
     <FlatList
@@ -63,6 +78,7 @@ export function SafeReader({ ref, source, onReady, onError }: ReaderProps) {
           page={item}
           style={{ width, height, marginBottom: gap }}
           onRenderError={(event) => report.current.onError(event.nativeEvent.code)}
+          onRecovered={() => report.current.onReady(info.pages)}
         />
       )}
     />

@@ -34,5 +34,7 @@ export const SafePageView = requireNativeView<{
   source: string;
   page: number;
   style?: StyleProp<ViewStyle>;
-  onRenderError?: (event: NativeSyntheticEvent<{ code: string; page: number }>) => void;
+  /** again: the page is asked for once more by itself. Otherwise the page shows the error. */
+  onRenderError?: (event: NativeSyntheticEvent<{ code: string; page: number; again: boolean }>) => void;
+  onRecovered?: (event: NativeSyntheticEvent<{ page: number }>) => void;
 }>('LabSafe');

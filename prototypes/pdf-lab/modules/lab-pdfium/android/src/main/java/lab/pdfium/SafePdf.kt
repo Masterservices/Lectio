@@ -1,47 +1,46 @@
 package lab.pdfium
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
+import android.app.ActivityManager
 import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
 import android.graphics.Bitmap
-import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
-import android.os.RemoteException
-import android.os.SharedMemory
+import android.os.SystemClock
 import java.io.File
 import java.lang.ref.WeakReference
-import java.nio.ByteBuffer
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.asCoroutineDispatcher
+import lab.pdfium.SafeSession.Companion.note
 import lab.probe.LabException
 import lab.probe.coded
 
 /**
- * The application's side of [SafePdfService]. It never loads PDFium. A document that takes longer
- * than [limitMs], or that ends the other process, gives an error, and the next call starts a new one.
+ * The application's side of [SafePdfService]. It never loads PDFium. A document that takes too long, needs too much
+ * memory, or ends the other process, gives an error; that process is ended from here, and the next call starts another.
  */
 @SuppressLint("NewApi") // SharedMemory needs Android 8.1. The lab only runs on later versions.
 object SafePdf {
   const val LIMIT_MS = 10_000L
+  /** What PDFium may hold at once. The heaviest document of the lab that is not a trap needs 175 MB. */
+  const val CEILING = 256L shl 20
+  /** Codes after which the process is no longer used. */
+  private val INTERRUPTIONS = setOf("STOPPED", "TIMEOUT", "FROZEN", "MEMORY", "START")
+  /** Within a minute: more ends than this, and nothing is tried again unless the person asks. */
+  private const val RETRIES_PER_MINUTE = 8
+  private const val IDLE_RESTARTS_PER_MINUTE = 3
+  private const val MOST_PAGES = 0xFFFFF // The limit of PDFium itself.
+
   @Volatile var limitMs = LIMIT_MS
   lateinit var context: Context
 
   private val executor = Executors.newSingleThreadExecutor { Thread(it, "lab-safe") }
   val dispatcher = executor.asCoroutineDispatcher()
-  private val guard = Executors.newSingleThreadScheduledExecutor { Thread(it, "lab-safe-guard") }
 
-  private var connection: ServiceConnection? = null
-  @Volatile private var service: IBinder? = null
-  private var path = ""
-  private var pages = 0
-  private var memory: SharedMemory? = null
-  private var pixels: ByteBuffer? = null
+  private var session: SafeSession? = null
+  /** What the person is reading. Known here, whatever happens to the other process. */
+  private var reading = ""
+  private val ends = ArrayDeque<Long>()
   /** Native time of the last page, inside the other process. */
   var lastDrawing = 0.0
     private set
@@ -53,127 +52,136 @@ object SafePdf {
 
   /** All the functions below: on [dispatcher] only. Time in ms to get the process, then to start PDFium. */
   fun connect(): List<Double> {
-    if (service?.isBinderAlive == true) return listOf(0.0, 0.0)
-    disconnect()
-    val start = System.nanoTime()
-    val ready = CountDownLatch(1)
-    val link = object : ServiceConnection {
-      override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-        if (connection === this) service = binder
-        ready.countDown()
-      }
-      override fun onServiceDisconnected(name: ComponentName) = Unit
-    }
-    connection = link
-    val asked = context.bindService(Intent(context, SafePdfService::class.java), link, Context.BIND_AUTO_CREATE)
-    if (!asked || !ready.await(15, TimeUnit.SECONDS)) {
-      disconnect()
-      throw LabException("START", "Processus isolé non démarré")
-    }
-    val connected = (System.nanoTime() - start) / 1e6
-    return listOf(connected, call(SafePdfService.START) { it.readDouble() })
+    session?.let { if (it.alive) return listOf(0.0, 0.0) else drop(it, "STOPPED") }
+    val fresh = SafeSession(context) { lost -> executor.execute { recover(lost) } }
+    session = fresh
+    return attempt(fresh) { fresh.start(CEILING) }
   }
 
-  /** The service ends its own process when nothing is bound to it. */
-  fun disconnect() {
-    connection?.let { context.unbindService(it) }
-    connection = null
-    service = null
-    path = ""
+  private fun connected(): SafeSession {
+    connect()
+    return requireNotNull(session)
   }
 
-  private fun stop(binder: IBinder) {
-    val data = Parcel.obtain()
-    try { binder.transact(SafePdfService.DIE, data, null, IBinder.FLAG_ONEWAY) } catch (_: RemoteException) {} finally { data.recycle() }
+  private fun <T> attempt(on: SafeSession, task: () -> T): T = try {
+    task()
+  } catch (error: LabException) {
+    if (error.code in INTERRUPTIONS) drop(on, error.code)
+    throw error
   }
 
-  private fun <T> call(code: Int, write: (Parcel) -> Unit = {}, read: (Parcel) -> T): T {
-    if (code != SafePdfService.START) connect()
-    val binder = service ?: throw LabException("START", "Processus isolé absent")
-    val data = Parcel.obtain()
-    val reply = Parcel.obtain()
-    val late = AtomicBoolean()
-    val alarm = guard.schedule({ late.set(true); stop(binder) }, limitMs, TimeUnit.MILLISECONDS)
+  private fun <T> call(on: SafeSession, code: Int, write: (Parcel) -> Unit = {}, read: (Parcel) -> T): T =
+    attempt(on) { on.call(code, limitMs, write = write, read = read) }
+
+  private fun drop(old: SafeSession, why: String) {
+    if (session !== old) return
+    session = null
+    synchronized(ends) { ends.addLast(SystemClock.elapsedRealtime()) }
+    old.end(why)
+  }
+
+  private fun recentEnds(): Int = synchronized(ends) {
+    while (ends.isNotEmpty() && ends.first() < SystemClock.elapsedRealtime() - 60_000) ends.removeFirst()
+    ends.size
+  }
+
+  /** Whether an interrupted request may be sent once more without the person asking. */
+  fun mayRetry(code: String) = code in INTERRUPTIONS && recentEnds() <= RETRIES_PER_MINUTE
+
+  /** The process ended while nothing was asked of it. The document is opened again, so that the next page is ready. */
+  private fun recover(lost: SafeSession) {
+    if (session !== lost) return // Already seen by the request that was waiting.
+    drop(lost, "STOPPED, at rest")
+    val state = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+    if (reading.isEmpty() || state.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) return
+    if (recentEnds() > IDLE_RESTARTS_PER_MINUTE) return note("too many ends: waiting for the next page")
     try {
-      write(data)
-      binder.transact(code, data, reply, 0)
-      return when (val status = reply.readInt()) {
-        SafePdfService.DONE -> read(reply)
-        SafePdfService.FAILED -> throw LabException("PAGE", "Page illisible")
-        // The same codes as the other engines. 4 is a password, 2 a file that cannot be read.
-        else -> throw LabException(if (status == 4) "PASSWORD" else "INVALID", "PDFium, erreur $status")
-      }
-    } catch (error: RemoteException) {
-      disconnect()
-      throw if (late.get()) LabException("TIMEOUT", "Document trop long : arrêté après ${limitMs / 1000} s", error)
-        else LabException("STOPPED", "Le processus isolé s’est arrêté", error)
-    } finally {
-      alarm.cancel(false)
-      data.recycle()
-      reply.recycle()
+      val fresh = open(reading)
+      note("session ${fresh.number}: document open again, at rest")
+    } catch (error: LabException) {
+      note("document not open again: ${error.code}")
     }
   }
 
-  private fun open(source: String) {
-    if (path == source && service?.isBinderAlive == true) return
+  /** Ends the process on purpose. */
+  fun disconnect() {
+    session?.end("closed")
+    session = null
+  }
+
+  private fun open(source: String): SafeSession {
+    val on = connected()
+    if (on.document == source) return on
+    on.document = ""
     ParcelFileDescriptor.open(File(source), ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
-      pages = call(SafePdfService.OPEN, { file.writeToParcel(it, 0) }) { it.readInt() }
+      note("session ${on.number}: opening")
+      on.pages = call(on, SafePdfService.OPEN, { file.writeToParcel(it, 0) }) { it.readInt() }
     }
-    path = source
+    if (on.pages !in 0..MOST_PAGES) throw LabException("INVALID", "Nombre de pages impossible")
+    on.document = source
+    return on
   }
 
-  private fun ratio(index: Int) = call(SafePdfService.RATIO, { it.writeInt(index) }) { it.readDouble() }
+  private fun ratio(on: SafeSession, index: Int): Double =
+    call(on, SafePdfService.RATIO, { it.writeInt(index) }) { it.readDouble() }.let { if (it.isFinite() && it > 0) it else 0.0 }
 
   fun close() {
-    if (path.isNotEmpty() && service?.isBinderAlive == true) call(SafePdfService.CLOSE) {}
-    path = ""
-    pixels?.let { SharedMemory.unmap(it) }
-    pixels = null
-    memory?.close()
-    memory = null
+    reading = ""
+    val on = session ?: return
+    if (on.document.isNotEmpty() && on.alive) call(on, SafePdfService.CLOSE) {}
+    on.document = ""
+    on.dropImage()
   }
 
+  /** Opens the document to read. If the process ends meanwhile, one other attempt is made. */
   fun info(source: String): Map<String, Any> = coded {
-    open(source)
-    val ratio = if (pages > 0) ratio(0) else 0.0
+    try {
+      describe(source)
+    } catch (error: LabException) {
+      if (!mayRetry(error.code)) throw error
+      note("opening again after ${error.code}")
+      describe(source)
+    }
+  }
+
+  private fun describe(source: String): Map<String, Any> {
+    val on = open(source)
+    val ratio = if (on.pages > 0) ratio(on, 0) else 0.0
     if (ratio <= 0) throw LabException("INVALID", "Première page illisible")
-    mapOf("pages" to pages, "ratio" to ratio)
+    reading = source
+    return mapOf("pages" to on.pages, "ratio" to ratio)
   }
 
   fun render(source: String, index: Int, width: Int, mode: Int = Pdfium.COMPLETE): Bitmap = coded {
-    open(source)
-    val ratio = ratio(index)
+    val on = open(source)
+    val ratio = ratio(on, index)
     if (ratio <= 0) throw LabException("PAGE", "Page ${index + 1} illisible")
     val height = (width * ratio).toInt().coerceIn(1, 8192)
     val size = width * height * 4
-    if ((memory?.size ?: 0) < size) {
-      pixels?.let { SharedMemory.unmap(it) }
-      memory?.close()
-      memory = SharedMemory.create("page", size).also { pixels = it.mapReadOnly() }
-    }
-    lastDrawing = call(SafePdfService.RENDER, { data ->
+    val memory = on.image(size)
+    lastDrawing = call(on, SafePdfService.RENDER, { data ->
       intArrayOf(index, width, height, mode).forEach(data::writeInt)
-      requireNotNull(memory).writeToParcel(data, 0)
+      memory.writeToParcel(data, 0)
     }) { it.readDouble() }
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val source4 = requireNotNull(pixels)
-    source4.position(0).limit(size)
-    bitmap.copyPixelsFromBuffer(source4)
-    source4.clear()
+    val drawn = requireNotNull(on.pixels)
+    drawn.position(0).limit(size)
+    bitmap.copyPixelsFromBuffer(drawn)
+    drawn.clear()
     synchronized(made) { made.add(WeakReference(bitmap)); total++ }
     bitmap
   }
 
   /** Process number, total MB, native KB, then documents, fields and pages open in the other process. */
-  fun state(): List<Int> = coded { call(SafePdfService.STATE) { requireNotNull(it.createIntArray()).toList() } }
+  fun state(): List<Int> = coded { call(connected(), SafePdfService.STATE) { requireNotNull(it.createIntArray()).toList() } }
 
   fun limits(document: String): List<String> = coded {
-    call(SafePdfService.LIMITS, { it.writeString(document) }) { requireNotNull(it.createStringArrayList()) }
+    call(connected(), SafePdfService.LIMITS, { it.writeString(document) }) { requireNotNull(it.createStringArrayList()) }
   }
 
   /** Makes the other process crash, as a dangerous document could. */
   fun crash(): String = try {
-    call(SafePdfService.CRASH) {}
+    call(connected(), SafePdfService.CRASH) {}
     "aucune"
   } catch (error: LabException) {
     error.code

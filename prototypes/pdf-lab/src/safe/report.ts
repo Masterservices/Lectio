@@ -20,7 +20,7 @@ const line = (state: SafeState) =>
 export function safeText({ isolation, cycle, platformTrap, interrupted }: Journal): string {
   const device = probe.device();
   const lines = [
-    `Labo PDF Lectio 0.3.2, essai PDFium isolé (PDFium ${pdfium.version}, limite ${safe.limitMs / 1000} s)`,
+    `Labo PDF Lectio 0.3.3, essai PDFium isolé (PDFium ${pdfium.version}, limite ${safe.limitMs / 1000} s)`,
     `${device.maker} ${device.model}, Android ${device.android} (API ${device.api}), ${device.abi}, ${device.ramMb} Mo`,
     device.build,
   ];

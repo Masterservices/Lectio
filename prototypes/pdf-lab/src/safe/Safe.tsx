@@ -65,7 +65,7 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
   const [documents, setDocuments] = useState<Record<string, string> | null>(null);
   const [journal, setJournal] = useState(readJournal);
   const [shown, setShown] = useState<{ key: number; engine: AnyReader; name: string } | null>(null);
-  const [manual, setManual] = useState<Sample | null>(null);
+  const [manual, setManual] = useState<string | null>(null);
   const [running, setRunning] = useState<Step | null>(null);
   const [used, setUsed] = useState(true);
   const [status, setStatus] = useState('Préparation des documents de test…');
@@ -126,7 +126,7 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
     setRunning(null);
   };
 
-  const look = (name: Sample, engine: AnyReader = 's') => {
+  const look = (name: string, engine: AnyReader = 's') => {
     probe.markUsed();
     setUsed(true);
     setManual(name);
@@ -143,7 +143,11 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
         setUsed(probe.process().used);
         setDocuments(files);
         setStatus('');
-        const step = (await Linking.getInitialURL())?.match(/^pdflab:\/\/isole\?(\w*)$/)?.[1];
+        const url = await Linking.getInitialURL();
+        // For the tests on an emulator: any document of the lab, named in the link.
+        const name = url?.match(/^pdflab:\/\/isole\?voir=([\w-]+)$/)?.[1];
+        if (name && files[name]) return look(name);
+        const step = url?.match(/^pdflab:\/\/isole\?(\w*)$/)?.[1];
         if (step === '') probe.log(JSON.stringify({ prepared: true }));
         else if (step && step in steps) void run(files, step as Step);
       },
@@ -161,7 +165,7 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
       <View style={styles.screen}>
         <View style={styles.bar}>
           <Text style={styles.text} numberOfLines={1}>
-            {manual ? `${samples[manual]}. ${status}` : `Ne touchez pas l’écran. ${status}`}
+            {manual ? `${samples[manual as Sample] ?? manual}. ${status}` : `Ne touchez pas l’écran. ${status}`}
           </Text>
           {manual && (
             <View style={styles.row}>
@@ -211,7 +215,7 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
   const next = (Object.keys(steps) as Step[]).find((step) => !finished(step));
   return (
     <ScrollView contentContainerStyle={styles.home}>
-      <Text style={styles.title}>PDFium isolé 0.3.2</Text>
+      <Text style={styles.title}>PDFium isolé 0.3.3, essai</Text>
       <Text style={styles.text}>Laboratoire séparé de Lectio, sans accès à Internet. Rien n’est intégré dans l’application.</Text>
       {!!status && <Text style={styles.status}>{status}</Text>}
       {documents && (

@@ -10,6 +10,8 @@ object SafeCore {
   }
 
   external fun nativeStart(assets: AssetManager)
+  /** Status: the four numbers of ceiling.h. */
+  external fun nativeCeiling(status: ByteBuffer, bytes: Long)
   external fun nativeOpen(file: Int): Long
   external fun nativeClose(handle: Long)
   external fun nativePageCount(handle: Long): Int

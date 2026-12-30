@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "ceiling.h"
 #include "core.h"
 #include "fonts.h"
 
@@ -25,6 +26,12 @@ CALL(void, nativeStart)(JNIEnv* env, jobject self, jobject manager) {
   assets = AAssetManager_fromJava(env, (*env)->NewGlobalRef(env, manager));
   lab_start();
   lab_use_fonts(read_asset);
+}
+
+/* To be called once PDFium has started. */
+CALL(void, nativeCeiling)(JNIEnv* env, jobject self, jobject status, jlong bytes) {
+  LabStatus* shared = (*env)->GetDirectBufferAddress(env, (*env)->NewGlobalRef(env, status));
+  if (shared && (*env)->GetDirectBufferCapacity(env, status) >= (jlong)sizeof *shared) lab_set_ceiling(shared, (size_t)bytes);
 }
 
 /* A handle, or minus the FPDF_ERR_ value. */

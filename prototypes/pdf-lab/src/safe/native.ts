@@ -12,6 +12,7 @@ interface LabSafe {
   close(): Promise<void>;
   /** What the isolated process can still do, tried from inside. */
   limits(path: string): Promise<string[]>;
+  diagnose(path: string): Promise<string[]>;
   draw(path: string, index: number, width: number, name: string): Promise<string>;
   firstPage(path: string, width: number): Promise<number>;
   /** For each page: whole time, then the part spent by PDFium. */

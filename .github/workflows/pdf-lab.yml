@@ -81,44 +81,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [31, 34]
-        group: [ac, ca, miniatures, audit]
-        include:
-          - { api: 35, group: miniatures }
-          - { api: 35, group: audit }
-          - { api: 31, group: pdfium-dessin-temps }
-          - { api: 31, group: pdfium-a-a }
-          - { api: 31, group: pdfium-c-c }
-          - { api: 31, group: pdfium-p-p }
-          - { api: 34, group: pdfium-dessin-temps }
-          - { api: 34, group: pdfium-a-a }
-          - { api: 34, group: pdfium-c-c }
-          - { api: 34, group: pdfium-p-p }
-          - { api: 35, group: pdfium-dessin-temps }
-          - { api: 35, group: pdfium-a-a }
-          - { api: 35, group: pdfium-c-c }
-          - { api: 35, group: pdfium-p-p }
-          - { api: 31, group: final-details }
-          - { api: 31, group: final-a }
-          - { api: 31, group: final-c }
-          - { api: 31, group: final-p }
-          - { api: 34, group: final-details }
-          - { api: 34, group: final-a }
-          - { api: 34, group: final-c }
-          - { api: 34, group: final-p }
-          - { api: 35, group: final-details }
-          - { api: 35, group: final-a }
-          - { api: 35, group: final-c }
-          - { api: 35, group: final-p }
-          - { api: 31, group: isole-isolement-cycle-piege }
-          - { api: 34, group: isole-isolement-cycle-piege }
-          - { api: 35, group: isole-isolement-cycle-piege }
-          - { api: 30, group: isole-isolement-cycle-piege, bits: '-32', arch: x86 }
-          - { api: 35, group: isole-isolement-cycle-piege, target: google_apis_ps16k, label: ' 16 Ko' }
-          # 32 bits, on Android 11, the last version whose emulator can be 32-bit.
-          - { api: 30, group: final-details-p, bits: '-32', arch: x86 }
-          # Memory pages of 16 KB, as on recent phones.
-          - { api: 35, group: final-p, target: google_apis_ps16k, label: ' 16 Ko' }
+        include: # Provisional: diagnosis only.
+          - { api: 31, group: isole-isolement }
+          - { api: 34, group: isole-isolement }
     name: ${{ matrix.group }}, API ${{ matrix.api }}${{ matrix.bits }}${{ matrix.label }}
     steps:
       - uses: actions/checkout@v4

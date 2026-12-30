@@ -18,4 +18,5 @@ object SafeCore {
   external fun nativeCounters(): IntArray
   external fun nativePurge()
   external fun nativeCrash()
+  external fun nativeAsianFonts(): String
 }

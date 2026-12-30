@@ -97,3 +97,16 @@ void lab_use_fonts(LabFontReader reader) {
   platform = FPDF_GetDefaultSystemFontInfo();
   FPDF_SetSystemFontInfo(&info);
 }
+
+void lab_asian_fonts(char* text, size_t room) {
+  const int charsets[] = {FXFONT_GB2312_CHARSET, FXFONT_CHINESEBIG5_CHARSET, FXFONT_SHIFTJIS_CHARSET, FXFONT_HANGEUL_CHARSET};
+  size_t at = 0;
+  text[0] = 0;
+  for (int i = 0; i < 4 && at < room; i++) {
+    FPDF_BOOL exact;
+    void* font = platform ? platform->MapFont(platform, 400, 0, charsets[i], 0, "", &exact) : NULL;
+    unsigned long size = font ? platform->GetFontData(platform, font, 0, NULL, 0) : 0;
+    unsigned long ttc = font ? platform->GetFontData(platform, font, 0x74746366, NULL, 0) : 0;
+    at += snprintf(text + at, room - at, "%d:%s,%lu,%lu ", charsets[i], font ? "oui" : "non", size, ttc);
+  }
+}

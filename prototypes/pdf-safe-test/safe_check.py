@@ -263,6 +263,12 @@ def repeated() -> None:
     text, level = state(), ink()
     shoot('morts-successives')
     explicit = 'Toucher pour réessayer' in text
+    if explicit:
+        # The bottom of a failed page alone on the screen must not look like an empty page.
+        image = picture()
+        bands = [image[y:y + 40] for y in range(int(image.shape[0] * .165), int(image.shape[0] * .9), 40)]
+        white = [i for i, band in enumerate(bands) if (band.min(2) > 250).all()]
+        check('no white band where a page failed', len(white) <= 1, f'{len(white)} white bands of 40 lines')
     check('many ends in a row: a page or an explicit message', (explicit or level > 10) and pid() == app, f'{ended} ends, ink {level}, {text}')
     if explicit:
         for _ in range(3):
@@ -319,7 +325,7 @@ def memory() -> None:
         text, level = state(), ink()
         found = [x.split('LABSAFE: ')[-1] for x in notes() if re.search('page|ended', x)]
         good = opened and pid() and ('mémoire' in text and any('MEMORY, error shown' in x for x in found) if wanted == 'MEMORY' else level > .2 and quiet(text))
-        if name in ('lourd-contenu', 'lourd-masque', 'page-tres-haute'):
+        if name in ('lourd-contenu', 'lourd-masque', 'page-tres-haute', 'tres-volumineux'):
             shoot(f'memoire-{name}')
         after = ''
         if wanted == 'MEMORY':

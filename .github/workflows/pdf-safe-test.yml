@@ -18,12 +18,9 @@ concurrency:
 
 env:
   EXPO_NO_TELEMETRY: '1'
-  # The package of an earlier run, to repeat one group on exactly the same engine. Empty: build it.
-  PACKAGE_RUN: '52717889662'
 
 jobs:
   package:
-    if: false # Built by the run named above.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -57,13 +54,14 @@ jobs:
           retention-days: 7
 
   test:
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         api: [31, 34]
-        part: [repeated] # All: before, calm, leaving, rest, drawing, opening, repeated, frozen, memory, reference
+        part: [before, calm, leaving, rest, drawing, opening, repeated, frozen, memory, reference]
     name: ${{ matrix.part }}, API ${{ matrix.api }}
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +72,7 @@ jobs:
             echo 'a5e99b35b93fe8702632ef20127f6083d49806a769a1826f591944bba5a5b744  lectio-pdf-lab.apk' | sha256sum -c -
             mv lectio-pdf-lab.apk emulator-only.apk
           else
-            gh run download $PACKAGE_RUN -R "$GITHUB_REPOSITORY" -n temporary-emulator-package
+            gh run download ${{ github.run_id }} -R "$GITHUB_REPOSITORY" -n temporary-emulator-package
           fi
           pip install --quiet numpy pillow
           python3 prototypes/pdf-safe-test/make_heavy_pdfs.py heavy

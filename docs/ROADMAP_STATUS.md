@@ -9,6 +9,7 @@ Last updated: 2026-12-30
 | L2 Document library and PDF import | Not started; isolated A/C retest done on emulators and on the owner's Huawei; engine choice and authorization are awaited | [Specification](specs/L2_SPECIFICATION.md), [PDF prototype](reports/L2_PDF_PROTOTYPE_REPORT.md), [memory analysis](reports/L2_PDF_MEMORY_ANALYSIS.md), [isolated retest](reports/L2_PDF_ISOLATED_RETEST_REPORT.md) |
 | L2 audit: PDF thumbnails and memory | Audit completed on emulators; Huawei run and decisions awaited. No correction applied. Separate from the overall validation of lab 0.2.0, which stays open | [Audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md) |
 | L2 trial: direct PDFium, lab only | Final audit completed on a computer, emulators and the owner's Huawei (0.3.1, no anomaly). Conditional integration recommended; authorization awaited. Nothing integrated | [Trial](reports/L2_PDFIUM_DIRECT_REPORT.md), [final audit](reports/L2_PDFIUM_FINAL_AUDIT_REPORT.md) |
+| L2 trial: PDFium in a separate process, lab only | Works on a computer and emulators (0.3.2). Huawei run and authorization awaited. Nothing integrated | [Report](reports/L2_PDFIUM_ISOLATED_PROCESS_REPORT.md) |
 | L3 PDF extraction and structure | Not started | |
 | L4 Reading engine and navigation | Not started | |
 | L5 RSVP and ORP | Not started | |

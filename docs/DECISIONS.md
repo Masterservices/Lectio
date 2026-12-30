@@ -40,6 +40,7 @@
 | D-036 | 2026-12-29 | Reading must show form fields and annotations whose appearance is saved in the PDF. Fidelity to the document comes first | Confirmed by the user |
 | D-037 | 2026-12-29 | Direct PDFium may be tried in the lab only, as an independent module. No integration in Lectio is authorized | Confirmed by the user |
 | D-038 | 2026-12-29 | Direct PDFium 162.0.8230 becomes the priority candidate for the reading engine after the Huawei run of lab 0.3.0. Production integration stays forbidden until the user reads the final audit and authorizes it | Confirmed by the user |
+| D-039 | 2026-12-30 | One last trial, lab only: PDFium in a separate process with a time limit, fuller fallback fonts, and images erased at once. No production integration | Confirmed by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

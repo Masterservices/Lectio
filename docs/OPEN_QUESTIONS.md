@@ -109,6 +109,8 @@ D-025. Later changes to the design remain possible with the owner's agreement.
 - **Recommendation after the [final audit](reports/L2_PDFIUM_FINAL_AUDIT_REPORT.md):** integrate PDFium only
   under seven conditions, first of all a separate process with a time limit. The Huawei run of 0.3.1 meets the
   first one; six remain. The user's decision is awaited.
+- **After the [isolated process trial](reports/L2_PDFIUM_ISOLATED_PROCESS_REPORT.md) (D-039):** the separate
+  process and the fonts work in the lab on emulators. The Huawei run of 0.3.2 and the user's decision are awaited.
 - **Cause:** on Android 12 and 14, this engine does not draw form fields or annotations. This
   also affects reading with A and C. The [audit](reports/L2_AUDIT_THUMBNAILS_MEMORY_REPORT.md)
   confirms the cause and lists four options.

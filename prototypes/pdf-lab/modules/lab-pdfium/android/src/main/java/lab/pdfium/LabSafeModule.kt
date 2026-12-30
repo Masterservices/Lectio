@@ -56,14 +56,6 @@ class LabSafeModule : Module() {
     AsyncFunction("info") Coroutine { path: String -> safe { SafePdf.info(path) } }
     AsyncFunction("close") Coroutine { -> safe { SafePdf.close() } }
     AsyncFunction("limits") Coroutine { path: String -> safe { SafePdf.limits(path) } }
-    AsyncFunction("diagnose") Coroutine { path: String ->
-      safe {
-        val isolated = SafePdf.limits(path).takeLast(2)
-        SafeCore.nativeStart(context.assets)
-        val twice = SafeCore.nativeAsianFonts()
-        isolated + systemFonts() + "dans l’application : $twice"
-      }
-    }
 
     AsyncFunction("draw") Coroutine { path: String, index: Int, width: Int, name: String ->
       safe {

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "fpdf_edit.h"
 #include "fpdf_sysfontinfo.h"
 
 typedef struct {
@@ -91,22 +92,24 @@ static void delete_font(FPDF_SYSFONTINFO* self, void* handle) {
   if (!is_ours(handle)) platform->DeleteFont(platform, handle);
 }
 
+static void list_fonts(FPDF_SYSFONTINFO* self, void* mapper) { platform->EnumFonts(platform, mapper); }
+
+/*
+ * The platform finds nothing until it has listed its fonts. PDFium only asks for the list with version 1,
+ * at the first font it needs. Without this, Chinese, Japanese and Korean fonts absent from the file are lost.
+ */
+static void list_platform_fonts(void) {
+  static FPDF_SYSFONTINFO once = {.version = 1, .EnumFonts = list_fonts};
+  FPDF_SetSystemFontInfo(&once);
+  FPDF_DOCUMENT document = FPDF_CreateNewDocument();
+  FPDFFont_Close(FPDFText_LoadStandardFont(document, "Helvetica"));
+  FPDF_CloseDocument(document);
+}
+
 void lab_use_fonts(LabFontReader reader) {
   static FPDF_SYSFONTINFO info = {.version = 2, .MapFont = map_font, .GetFontData = font_data, .DeleteFont = delete_font};
   read_font = reader;
   platform = FPDF_GetDefaultSystemFontInfo();
+  if (platform) list_platform_fonts();
   FPDF_SetSystemFontInfo(&info);
-}
-
-void lab_asian_fonts(char* text, size_t room) {
-  const int charsets[] = {FXFONT_GB2312_CHARSET, FXFONT_CHINESEBIG5_CHARSET, FXFONT_SHIFTJIS_CHARSET, FXFONT_HANGEUL_CHARSET};
-  size_t at = 0;
-  text[0] = 0;
-  for (int i = 0; i < 4 && at < room; i++) {
-    FPDF_BOOL exact;
-    void* font = platform ? platform->MapFont(platform, 400, 0, charsets[i], 0, "", &exact) : NULL;
-    unsigned long size = font ? platform->GetFontData(platform, font, 0, NULL, 0) : 0;
-    unsigned long ttc = font ? platform->GetFontData(platform, font, 0x74746366, NULL, 0) : 0;
-    at += snprintf(text + at, room - at, "%d:%s,%lu,%lu ", charsets[i], font ? "oui" : "non", size, ttc);
-  }
 }

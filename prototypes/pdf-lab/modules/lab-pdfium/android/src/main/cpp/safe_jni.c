@@ -72,9 +72,3 @@ CALL(void, nativePurge)(JNIEnv* env, jobject self) {
 
 /* What a dangerous document could cause, on request, to check that only this process ends. */
 CALL(void, nativeCrash)(JNIEnv* env, jobject self) { raise(SIGSEGV); }
-
-CALL(jstring, nativeAsianFonts)(JNIEnv* env, jobject self) {
-  char text[256];
-  lab_asian_fonts(text, sizeof text);
-  return (*env)->NewStringUTF(env, text);
-}

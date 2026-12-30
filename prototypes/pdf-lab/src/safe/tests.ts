@@ -43,7 +43,7 @@ export async function testIsolation(stage: Stage): Promise<Isolation> {
     starts.push(await safe.start());
     await wait(500);
   }
-  const limits = [...(await safe.limits(file('langues'))), ...(await safe.diagnose(file('langues')))];
+  const limits = await safe.limits(file('langues'));
 
   const answers: Isolation['answers'] = [];
   for (const document of Object.keys(stage.documents).filter((name) => name !== 'piege').sort()) {

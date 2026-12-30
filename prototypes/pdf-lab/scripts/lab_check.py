@@ -362,6 +362,13 @@ def isolated(steps: list[str], out: pathlib.Path) -> None:
                     (out / name).write_bytes(data)
                     print('IMAGE', name, base64.b64encode(data).decode(), flush=True)
         for line in found:
+            if line.get('part') == 'different':
+                seen_pages = {(x['document'], x['page']): x['percent'] for x in line['value']}
+                # These pages use the fonts of the file, or Asian ones of the phone: exactly as with direct PDFium.
+                same = [seen_pages[key] for key in seen_pages if key[0] in ('langues', 'arabe', 'scans-varies', 'scan', 'asie-sans-police')]
+                check('same image as direct PDFium', f'{len(same)} pages' if not any(same) else '')
+            if line.get('part') == 'fonts':
+                check('every language is drawn', 'yes' if all(x['s'] for x in line['value']) else '')
             if 'cycle' in line:
                 check('every page was shown', 'yes' if not line['cycle']['missed'] else '')
                 print('MISSED', line['cycle']['missed'], flush=True)

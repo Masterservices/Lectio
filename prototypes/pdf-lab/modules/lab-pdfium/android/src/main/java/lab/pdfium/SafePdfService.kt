@@ -150,8 +150,6 @@ class SafePdfService : Service() {
       attempt("créer une connexion réseau") {
         Os.close(Os.socket(OsConstants.AF_INET, OsConstants.SOCK_STREAM, 0))
       },
-      systemFonts(),
-      "polices asiatiques selon PDFium : ${SafeCore.nativeAsianFonts()}",
     )
   }
 
@@ -159,13 +157,4 @@ class SafePdfService : Service() {
     super.onDestroy()
     Process.killProcess(Process.myPid())
   }
-}
-
-/** Which fonts of the phone the calling process can list and read. */
-fun systemFonts(): String {
-  val names = File("/system/fonts").list()
-  val asian = names.orEmpty().filter { it.contains("CJK", true) || it.contains("Han", true) }.map {
-    "$it ${try { File("/system/fonts", it).inputStream().use { file -> file.read() }; "lisible" } catch (error: Exception) { error.message }}"
-  }
-  return "polices du téléphone : ${names?.size ?: "liste refusée"} ; $asian ; direct ${File("/system/fonts/NotoSansCJK-Regular.ttc").canRead()}"
 }

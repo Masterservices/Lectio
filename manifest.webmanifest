@@ -1,0 +1,11 @@
+{
+  "name": "Lectio beta drive",
+  "short_name": "Lectio",
+  "description": "Lecture rapide de livres, sur votre appareil.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3edfd",
+  "theme_color": "#f3edfd",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

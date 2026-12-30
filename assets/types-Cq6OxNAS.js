@@ -1,0 +1,1 @@
+import{t}from"./defineProperty-oY8qjxLG.js";var e=class extends Error{constructor(e,n){super(e,{cause:n}),t(this,`code`,void 0),this.code=e}},n=()=>({furniture:0,emptyPages:0,noteCalls:0,figures:0,unreadable:0}),r=()=>new Promise(t=>setTimeout(t,0));export{n,r,e as t};

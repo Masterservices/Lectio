@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lectio beta drive</title>
+    <meta
+      name="claude:search"
+      content="Lectio beta drive est une application de lecture rapide pour les livres en PDF, EPUB, FB2, Word ou texte. On importe un livre, puis on le lit à son rythme : mot à mot avec un point orange qui guide l’œil (RSVP, ORP, comme Spritz ou Spreeder), par groupes de mots, en vague ou page entière. La bibliothèque, la progression et un quiz de compréhension restent sur l’appareil. Interface violette avec mers et monuments, claire ou sombre, en français, anglais, arabe, russe et allemand."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Lisez vos livres à la vitesse de votre regard. Vos fichiers restent sur votre appareil." />
+    <meta name="theme-color" content="#f3edfd" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-CZzz6zLe.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DN1TCW_I.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-Tajvzt7p.js">
+    <link rel="modulepreload" crossorigin href="./assets/i18n-AnrbWhrm.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-m63jWTof.js">
+    <link rel="modulepreload" crossorigin href="./assets/Logo-D3eNEDZl.js">
+    <link rel="modulepreload" crossorigin href="./assets/Sheet-DGf_Dp5z.js">
+    <link rel="modulepreload" crossorigin href="./assets/defineProperty-oY8qjxLG.js">
+    <link rel="modulepreload" crossorigin href="./assets/search-DTbxkDyz.js">
+    <link rel="modulepreload" crossorigin href="./assets/sun-CVyCNu4u.js">
+    <link rel="modulepreload" crossorigin href="./assets/arrow-right-CcERQ2c-.js">
+    <link rel="modulepreload" crossorigin href="./assets/stats-ofRNihlt.js">
+    <link rel="modulepreload" crossorigin href="./assets/builder-Bi8Gebyg.js">
+    <link rel="modulepreload" crossorigin href="./assets/types-Cq6OxNAS.js">
+    <link rel="modulepreload" crossorigin href="./assets/archive-kfolLjje.js">
+    <link rel="modulepreload" crossorigin href="./assets/encoding-C670_zfK.js">
+    <link rel="modulepreload" crossorigin href="./assets/text-C-G7skB4.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-Bk_6PEFq.js">
+    <link rel="modulepreload" crossorigin href="./assets/importer-BZtxXpJa.js">
+    <link rel="modulepreload" crossorigin href="./assets/ProgressWave-CxRv7_Io.js">
+    <link rel="modulepreload" crossorigin href="./assets/PasswordForm-CO47cE2K.js">
+    <link rel="stylesheet" crossorigin href="./assets/Logo-a1nHi0sC.css">
+    <link rel="stylesheet" crossorigin href="./assets/search-D0StRMY7.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Dku-FLBY.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Replaces a blank page when the application cannot start: a browser too old for it, or a file that did not arrive.
+      function lectioStopped() {
+        var root = document.getElementById('root');
+        if (root.firstChild) return;
+        var texts = {
+          fr: 'Lectio n’a pas pu démarrer. Rechargez la page. Si rien ne change, mettez ce navigateur à jour ou essayez-en un autre, comme Chrome, Edge ou Firefox.',
+          en: 'Lectio could not start. Reload the page. If nothing changes, update this browser or try another one, such as Chrome, Edge or Firefox.',
+          ar: 'تعذّر تشغيل Lectio. أعد تحميل الصفحة. إذا لم يتغيّر شيء، فحدّث هذا المتصفح أو جرّب متصفحًا آخر مثل Chrome أو Edge أو Firefox.',
+          ru: 'Не удалось запустить Lectio. Перезагрузите страницу. Если ничего не изменится, обновите этот браузер или попробуйте другой, например Chrome, Edge или Firefox.',
+          de: 'Lectio konnte nicht starten. Laden Sie die Seite neu. Wenn sich nichts ändert, aktualisieren Sie diesen Browser oder nehmen Sie einen anderen, zum Beispiel Chrome, Edge oder Firefox.',
+        };
+        root.dir = 'auto';
+        root.style.cssText = 'max-width: 34em; margin: 0 auto; padding: 72px 24px; font: 18px/1.6 sans-serif';
+        root.textContent = texts[(navigator.language || '').slice(0, 2)] || texts.en;
+      }
+      addEventListener('error', lectioStopped, true);
+      addEventListener('unhandledrejection', lectioStopped);
+    </script>
+    <script nomodule>
+      lectioStopped();
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 """Incidents of the isolated engine, seen from outside on a rooted emulator.
 
-Usage: safe_check.py <before|calm|rest|drawing|opening|repeated|frozen|memory|leaving> <folder of heavy PDFs> <results>
+Usage: safe_check.py <before|calm|rest|drawing|opening|repeated|frozen|memory|leaving|starts> <folder of heavy PDFs> <results>
 "before" runs on the lab 0.3.2 as delivered. The others run on the temporary test package.
 """
 
@@ -362,6 +362,24 @@ def calm() -> None:
         swipe()
         time.sleep(.8)
     check('pages shown', ink() > 10 and quiet(state()), state())
+
+
+def starts() -> None:
+    """Pauses of the main thread while the application starts and opens a document: the isolated engine beside the two others."""
+    found = {'s': [], 'p': [], 'c': []}
+    for turn in range(8):
+        for engine in ('s', 'p', 'c') if turn % 2 else ('c', 'p', 's'):  # In turn: the emulator gets faster as it works.
+            mark = len(notes())
+            open_document('langues' + ('' if engine == 's' else '.' + engine))
+            shown = wait_until(lambda: re.search(r'5 pages, ' + engine.upper(), state()) and ink() > 3, 40)
+            time.sleep(1)
+            pauses = [int(x) for x in re.findall(r'main thread paused (\d+) ms', '\n'.join(notes(mark)))]
+            found[engine].append(max(pauses, default=0) if shown else None)
+            say('  start', turn + 1, engine.upper(), 'pauses', pauses, '' if shown else 'NOT SHOWN ' + state())
+    for engine, values in found.items():
+        known = sorted(v for v in values if v is not None)
+        say('  START', engine.upper(), 'longest pause of each start', values, 'median', known[len(known) // 2] if known else None)
+    check('every start shows the document', all(v is not None for values in found.values() for v in values))
 
 
 def leaving() -> None:

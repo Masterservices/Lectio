@@ -27,6 +27,7 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
   private var shown = ""
   private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   private val frame = Rect()
+  private val waiting = Paint().apply { color = Color.rgb(241, 239, 246) }
   private var message = ""
   private var failed = false
   private val words = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -125,7 +126,8 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
   /** Only a part of the page may be on screen: its colour and its words are the same from top to bottom. */
   private fun explain(canvas: Canvas) {
     if (message.isEmpty()) return
-    canvas.drawColor(Color.rgb(241, 239, 246))
+    // Not drawColor: the canvas is larger than this view, and the page before would be covered.
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), waiting)
     var y = minOf(height / 3f, 6 * words.textSize)
     while (y < height) {
       message.lines().forEachIndexed { line, text -> canvas.drawText(text, width / 2f, y + line * 1.5f * words.textSize, words) }

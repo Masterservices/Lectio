@@ -1,0 +1,32 @@
+# Exécution 3, run GitHub 52721628599, commit 600fa3c
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh before
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['12', '0'] memory MemTotal:        4010488 kB
+ERROR        | Failed to find ColorBuffer: 172
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 218
+ERROR        | Failed to bind to texture: invalid color buffer.
+   44.7 BEFORE lourd-contenu process at most 1872 MB, phone free memory at least 304 MB, ink 0.44, application 4068, Arabe, police absente. 2 pages, S. PDFium isolé
+ERROR        | Failed to find ColorBuffer: 243
+ERROR        | Failed to bind to texture: invalid color buffer.
+   78.3 BEFORE lourd-traits process at most 1177 MB, phone free memory at least 1010 MB, ink 0.44, application 8366, Arabe, police absente. Erreur : TIMEOUT
+ERROR        | Failed to find ColorBuffer: 264
+ERROR        | Failed to bind to texture: invalid color buffer.
+  111.7 BEFORE pages-lentes process at most 223 MB, phone free memory at least 2013 MB, ink 0.81, application 10964, Arabe, police absente. 13 pages, S. PDFium isolé
+LOG 12-30 09:38:01.864 I/am_proc_start(  544): [0,4068,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:38:08.329 I/am_proc_start(  544): [0,4594,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:38:36.423 I/am_kill (  544): [0,4068,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8356]
+LOG 12-30 09:38:36.433 I/am_kill (  544): [0,4594,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 09:38:36.452 I/am_proc_died(  544): [0,4594,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 09:38:36.533 I/am_proc_start(  544): [0,8366,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:38:42.458 I/am_proc_start(  544): [0,8712,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:38:52.700 I/am_proc_died(  544): [0,8712,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:38:52.707 I/am_proc_start(  544): [0,9515,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:39:09.980 I/am_kill (  544): [0,8366,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10955]
+LOG 12-30 09:39:09.988 I/am_kill (  544): [0,9515,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 09:39:10.006 I/am_proc_died(  544): [0,9515,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 09:39:10.047 I/am_proc_start(  544): [0,10964,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:39:15.807 I/am_proc_start(  544): [0,11444,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT before 0 of 0
+##[group]Terminate Emulator

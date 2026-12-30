@@ -1,0 +1,37 @@
+# Exécution 2, run GitHub 52717889662, commit d3d841e
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh calm
+ANDROID ['14', '0'] memory MemTotal:        4016104 kB
+   16.7 PASS document open |
+   70.1 PASS pages shown | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   70.4 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [272, 141, 114, 115, 106, 104, 105, 107, 190, 116, 113, 189, 137, 111, 109, 118, 111, 112, 101, 109, 115, 101, 173, 191], "not responding": 0, seen from outside: {'running': 10, 'do_epoll_wait': 71, 'futex_wait': 65, '0': 7}
+LOG --------- beginning of main
+LOG 12-30 09:15:43.016 I/LABSAFE ( 4538): main thread paused 272 ms
+LOG 12-30 09:15:43.188 I/LABSAFE ( 4538): session 1: process 4622 ready
+LOG 12-30 09:15:43.188 I/LABSAFE ( 4538): session 1: opening
+LOG 12-30 09:15:43.360 I/LABSAFE ( 4538): main thread paused 141 ms
+LOG 12-30 09:15:43.494 I/LABSAFE ( 4538): main thread paused 114 ms
+LOG 12-30 09:15:44.944 I/LABSAFE ( 4538): main thread paused 115 ms
+LOG 12-30 09:15:50.834 I/LABSAFE ( 4538): main thread paused 106 ms
+LOG 12-30 09:15:52.582 I/LABSAFE ( 4538): main thread paused 104 ms
+LOG 12-30 09:15:57.697 I/LABSAFE ( 4538): main thread paused 105 ms
+LOG 12-30 09:15:57.824 I/LABSAFE ( 4538): main thread paused 107 ms
+LOG 12-30 09:15:58.100 I/LABSAFE ( 4538): main thread paused 190 ms
+LOG 12-30 09:15:58.354 I/LABSAFE ( 4538): main thread paused 116 ms
+LOG 12-30 09:15:59.448 I/LABSAFE ( 4538): main thread paused 113 ms
+LOG 12-30 09:15:59.730 I/LABSAFE ( 4538): main thread paused 189 ms
+LOG 12-30 09:16:00.332 I/LABSAFE ( 4538): main thread paused 137 ms
+LOG 12-30 09:16:02.113 I/LABSAFE ( 4538): main thread paused 111 ms
+LOG 12-30 09:16:02.554 I/LABSAFE ( 4538): main thread paused 109 ms
+LOG 12-30 09:16:03.314 I/LABSAFE ( 4538): main thread paused 118 ms
+LOG 12-30 09:16:06.617 I/LABSAFE ( 4538): main thread paused 111 ms
+LOG 12-30 09:16:07.570 I/LABSAFE ( 4538): main thread paused 112 ms
+LOG 12-30 09:16:08.525 I/LABSAFE ( 4538): main thread paused 101 ms
+LOG 12-30 09:16:11.185 I/LABSAFE ( 4538): main thread paused 109 ms
+LOG 12-30 09:16:11.390 I/LABSAFE ( 4538): main thread paused 115 ms
+LOG 12-30 09:16:11.576 I/LABSAFE ( 4538): main thread paused 101 ms
+LOG 12-30 09:16:14.810 I/LABSAFE ( 4538): main thread paused 173 ms
+LOG 12-30 09:16:28.220 I/LABSAFE ( 4538): main thread paused 191 ms
+LOG 12-30 09:15:41.645 I/am_proc_start(  548): [0,4538,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:15:42.934 I/am_proc_start(  548): [0,4622,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT calm 3 of 3
+##[group]Terminate Emulator

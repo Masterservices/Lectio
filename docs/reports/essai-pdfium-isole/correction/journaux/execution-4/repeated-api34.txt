@@ -1,0 +1,206 @@
+# Exécution 4, run GitHub 52726062250, commit 5df6f10
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh repeated
+ANDROID ['14', '0'] memory MemTotal:        4016092 kB
+   16.4 PASS document open |
+   49.0 PASS many ends in a row: a page or an explicit message | 32 ends, ink 21.91, Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   57.2 PASS nothing keeps restarting afterwards | 6752 -> 6752
+   69.8 PASS reading goes on | ink 21.89, Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   70.1 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [101, 116, 104, 108, 102, 198, 183, 205, 204], "not responding": 0, seen from outside: {'running': 6, 'futex_wait': 42, 'do_epoll_wait': 115, '0': 6}
+LOG --------- beginning of main
+LOG 12-30 10:09:17.260 I/LABSAFE ( 4832): session 1: process 4912 ready
+LOG 12-30 10:09:17.260 I/LABSAFE ( 4832): session 1: opening
+LOG 12-30 10:09:17.398 I/LABSAFE ( 4832): main thread paused 101 ms
+LOG 12-30 10:09:17.534 I/LABSAFE ( 4832): main thread paused 116 ms
+LOG 12-30 10:09:19.681 I/LABSAFE ( 4832): session 1: ended (STOPPED, at rest), process gone after 6 ms, PDFium peak 13 MB
+LOG 12-30 10:09:19.806 I/LABSAFE ( 4832): session 2: process 5091 ready
+LOG 12-30 10:09:19.807 I/LABSAFE ( 4832): session 2: opening
+LOG 12-30 10:09:19.808 I/LABSAFE ( 4832): session 2: document open again, at rest
+LOG 12-30 10:09:19.895 I/LABSAFE ( 4832): main thread paused 104 ms
+LOG 12-30 10:09:20.062 I/LABSAFE ( 4832): session 2: ended (STOPPED, at rest), process gone after 8 ms, PDFium peak 0 MB
+LOG 12-30 10:09:20.147 I/LABSAFE ( 4832): session 3: process 5118 ready
+LOG 12-30 10:09:20.147 I/LABSAFE ( 4832): session 3: opening
+LOG 12-30 10:09:20.148 I/LABSAFE ( 4832): session 3: document open again, at rest
+LOG 12-30 10:09:20.435 I/LABSAFE ( 4832): session 3: ended (STOPPED), process gone after 8 ms, PDFium peak 9 MB
+LOG 12-30 10:09:20.516 I/LABSAFE ( 4832): page 3: STOPPED, asked again
+LOG 12-30 10:09:20.848 I/LABSAFE ( 4832): session 4: process 5153 ready
+LOG 12-30 10:09:20.848 I/LABSAFE ( 4832): session 4: opening
+LOG 12-30 10:09:21.140 I/LABSAFE ( 4832): page 3: recovered
+LOG 12-30 10:09:21.267 I/LABSAFE ( 4832): session 4: ended (STOPPED), process gone after 10 ms, PDFium peak 13 MB
+LOG 12-30 10:09:21.353 I/LABSAFE ( 4832): page 4: STOPPED, asked again
+LOG 12-30 10:09:21.569 I/LABSAFE ( 4832): session 5: process 5196 ready
+LOG 12-30 10:09:21.569 I/LABSAFE ( 4832): session 5: opening
+LOG 12-30 10:09:21.716 I/LABSAFE ( 4832): session 5: ended (STOPPED), process gone after 33 ms, PDFium peak 9 MB
+LOG 12-30 10:09:21.785 I/LABSAFE ( 4832): page 4: STOPPED, error shown
+LOG 12-30 10:09:21.944 I/LABSAFE ( 4832): session 6: process 5228 ready
+LOG 12-30 10:09:21.944 I/LABSAFE ( 4832): session 6: opening
+LOG 12-30 10:09:22.106 I/LABSAFE ( 4832): session 6: ended (STOPPED), process gone after 4 ms, PDFium peak 0 MB
+LOG 12-30 10:09:22.171 I/LABSAFE ( 4832): page 5: STOPPED, asked again
+LOG 12-30 10:09:22.524 I/LABSAFE ( 4832): session 7: ended (STOPPED), process gone after 14 ms, PDFium peak 0 MB
+LOG 12-30 10:09:22.525 I/LABSAFE ( 4832): page 6: STOPPED, asked again
+LOG 12-30 10:09:22.754 I/LABSAFE ( 4832): session 8: process 5293 ready
+LOG 12-30 10:09:22.755 I/LABSAFE ( 4832): session 8: opening
+LOG 12-30 10:09:22.790 I/LABSAFE ( 4832): session 8: ended (STOPPED), process gone after 7 ms, PDFium peak 9 MB
+LOG 12-30 10:09:22.792 I/LABSAFE ( 4832): page 5: STOPPED, error shown
+LOG 12-30 10:09:23.274 I/LABSAFE ( 4832): session 9: ended (STOPPED), process gone after 61 ms, PDFium peak 0 MB
+LOG 12-30 10:09:23.357 I/LABSAFE ( 4832): main thread paused 108 ms
+LOG 12-30 10:09:23.357 I/LABSAFE ( 4832): page 6: STOPPED, error shown
+LOG 12-30 10:09:23.455 I/LABSAFE ( 4832): session 10: process 5355 ready
+LOG 12-30 10:09:23.456 I/LABSAFE ( 4832): session 10: opening
+LOG 12-30 10:09:23.772 I/LABSAFE ( 4832): session 10: ended (STOPPED), process gone after 52 ms, PDFium peak 9 MB
+LOG 12-30 10:09:23.827 I/LABSAFE ( 4832): page 7: STOPPED, error shown
+LOG 12-30 10:09:24.428 I/LABSAFE ( 4832): session 11: process 5391 ready
+LOG 12-30 10:09:24.429 I/LABSAFE ( 4832): session 11: opening
+LOG 12-30 10:09:24.492 I/LABSAFE ( 4832): session 11: ended (STOPPED), process gone after 3 ms, PDFium peak 9 MB
+LOG 12-30 10:09:24.493 I/LABSAFE ( 4832): page 8: STOPPED, error shown
+LOG 12-30 10:09:24.681 I/LABSAFE ( 4832): session 12: process 5430 ready
+LOG 12-30 10:09:24.682 I/LABSAFE ( 4832): session 12: opening
+LOG 12-30 10:09:24.867 I/LABSAFE ( 4832): session 12: ended (STOPPED), process gone after 2 ms, PDFium peak 0 MB
+LOG 12-30 10:09:24.904 I/LABSAFE ( 4832): page 9: STOPPED, error shown
+LOG 12-30 10:09:25.444 I/LABSAFE ( 4832): session 13: ended (STOPPED), process gone after 11 ms, PDFium peak 0 MB
+LOG 12-30 10:09:25.471 I/LABSAFE ( 4832): page 10: STOPPED, error shown
+LOG 12-30 10:09:25.932 I/LABSAFE ( 4832): session 14: process 5517 ready
+LOG 12-30 10:09:25.933 I/LABSAFE ( 4832): session 14: opening
+LOG 12-30 10:09:26.079 I/LABSAFE ( 4832): main thread paused 102 ms
+LOG 12-30 10:09:26.129 I/LABSAFE ( 4832): session 14: ended (STOPPED), process gone after 1 ms, PDFium peak 9 MB
+LOG 12-30 10:09:26.297 I/LABSAFE ( 4832): main thread paused 198 ms
+LOG 12-30 10:09:26.297 I/LABSAFE ( 4832): page 11: STOPPED, error shown
+LOG 12-30 10:09:26.581 I/LABSAFE ( 4832): session 15: process 5584 ready
+LOG 12-30 10:09:26.581 I/LABSAFE ( 4832): session 15: opening
+LOG 12-30 10:09:26.901 I/LABSAFE ( 4832): session 15: ended (STOPPED), process gone after 3 ms, PDFium peak 9 MB
+LOG 12-30 10:09:26.930 I/LABSAFE ( 4832): page 12: STOPPED, error shown
+LOG 12-30 10:09:28.977 I/LABSAFE ( 4832): session 16: process 5753 ready
+LOG 12-30 10:09:28.977 I/LABSAFE ( 4832): session 16: opening
+LOG 12-30 10:09:29.109 I/LABSAFE ( 4832): main thread paused 183 ms
+LOG 12-30 10:09:29.214 I/LABSAFE ( 4832): session 16: ended (STOPPED), process gone after 9 ms, PDFium peak 9 MB
+LOG 12-30 10:09:29.589 I/LABSAFE ( 4832): session 17: process 5789 ready
+LOG 12-30 10:09:29.589 I/LABSAFE ( 4832): session 17: opening
+LOG 12-30 10:09:30.103 I/LABSAFE ( 4832): session 17: ended (STOPPED), process gone after 25 ms, PDFium peak 9 MB
+LOG 12-30 10:09:30.448 I/LABSAFE ( 4832): session 18: process 5844 ready
+LOG 12-30 10:09:30.448 I/LABSAFE ( 4832): session 18: opening
+LOG 12-30 10:09:31.046 I/LABSAFE ( 4832): session 18: ended (STOPPED), process gone after 6 ms, PDFium peak 12 MB
+LOG 12-30 10:09:31.424 I/LABSAFE ( 4832): session 19: process 5912 ready
+LOG 12-30 10:09:31.424 I/LABSAFE ( 4832): session 19: opening
+LOG 12-30 10:09:31.468 I/LABSAFE ( 4832): main thread paused 205 ms
+LOG 12-30 10:09:31.847 I/LABSAFE ( 4832): session 19: ended (STOPPED), process gone after 138 ms, PDFium peak 9 MB
+LOG 12-30 10:09:32.047 I/LABSAFE ( 4832): session 20: process 5974 ready
+LOG 12-30 10:09:32.047 I/LABSAFE ( 4832): session 20: opening
+LOG 12-30 10:09:32.336 I/LABSAFE ( 4832): session 20: ended (STOPPED), process gone after 25 ms, PDFium peak 12 MB
+LOG 12-30 10:09:32.377 I/LABSAFE ( 4832): page 20: STOPPED, error shown
+LOG 12-30 10:09:32.678 I/LABSAFE ( 4832): session 21: process 6025 ready
+LOG 12-30 10:09:32.678 I/LABSAFE ( 4832): session 21: opening
+LOG 12-30 10:09:32.798 I/LABSAFE ( 4832): session 21: ended (STOPPED), process gone after 6 ms, PDFium peak 9 MB
+LOG 12-30 10:09:32.869 I/LABSAFE ( 4832): main thread paused 204 ms
+LOG 12-30 10:09:32.869 I/LABSAFE ( 4832): page 21: STOPPED, error shown
+LOG 12-30 10:09:33.161 I/LABSAFE ( 4832): session 22: ended (STOPPED), process gone after 6 ms, PDFium peak 0 MB
+LOG 12-30 10:09:33.213 I/LABSAFE ( 4832): page 22: STOPPED, error shown
+LOG 12-30 10:09:33.401 I/LABSAFE ( 4832): session 23: process 6088 ready
+LOG 12-30 10:09:33.401 I/LABSAFE ( 4832): session 23: opening
+LOG 12-30 10:09:33.646 I/LABSAFE ( 4832): session 23: ended (STOPPED), process gone after 11 ms, PDFium peak 0 MB
+LOG 12-30 10:09:33.728 I/LABSAFE ( 4832): page 23: STOPPED, error shown
+LOG 12-30 10:09:35.513 I/LABSAFE ( 4832): session 24: process 6199 ready
+LOG 12-30 10:09:35.514 I/LABSAFE ( 4832): session 24: opening
+LOG 12-30 10:09:35.872 I/LABSAFE ( 4832): session 24: ended (STOPPED), process gone after 4 ms, PDFium peak 12 MB
+LOG 12-30 10:09:35.914 I/LABSAFE ( 4832): page 26: STOPPED, error shown
+LOG 12-30 10:09:36.214 I/LABSAFE ( 4832): session 25: process 6255 ready
+LOG 12-30 10:09:36.214 I/LABSAFE ( 4832): session 25: opening
+LOG 12-30 10:09:36.404 I/LABSAFE ( 4832): session 25: ended (STOPPED), process gone after 91 ms, PDFium peak 0 MB
+LOG 12-30 10:09:36.405 I/LABSAFE ( 4832): page 27: STOPPED, error shown
+LOG 12-30 10:09:36.661 I/LABSAFE ( 4832): session 26: process 6285 ready
+LOG 12-30 10:09:36.662 I/LABSAFE ( 4832): session 26: opening
+LOG 12-30 10:09:37.040 I/LABSAFE ( 4832): session 26: ended (STOPPED), process gone after 57 ms, PDFium peak 12 MB
+LOG 12-30 10:09:37.107 I/LABSAFE ( 4832): page 28: STOPPED, error shown
+LOG 12-30 10:09:37.636 I/LABSAFE ( 4832): session 27: process 6335 ready
+LOG 12-30 10:09:37.636 I/LABSAFE ( 4832): session 27: opening
+LOG 12-30 10:09:37.856 I/LABSAFE ( 4832): session 27: ended (STOPPED), process gone after 7 ms, PDFium peak 12 MB
+LOG 12-30 10:09:37.911 I/LABSAFE ( 4832): page 29: STOPPED, error shown
+LOG 12-30 10:09:38.424 I/LABSAFE ( 4832): session 28: process 6382 ready
+LOG 12-30 10:09:38.424 I/LABSAFE ( 4832): session 28: opening
+LOG 12-30 10:09:38.667 I/LABSAFE ( 4832): session 28: ended (STOPPED), process gone after 17 ms, PDFium peak 0 MB
+LOG 12-30 10:09:38.692 I/LABSAFE ( 4832): page 30: STOPPED, error shown
+LOG 12-30 10:09:39.306 I/LABSAFE ( 4832): session 29: process 6461 ready
+LOG 12-30 10:09:39.306 I/LABSAFE ( 4832): session 29: opening
+LOG 12-30 10:09:39.427 I/LABSAFE ( 4832): session 29: ended (STOPPED), process gone after 15 ms, PDFium peak 9 MB
+LOG 12-30 10:09:39.459 I/LABSAFE ( 4832): page 31: STOPPED, error shown
+LOG 12-30 10:09:39.752 I/LABSAFE ( 4832): session 30: process 6521 ready
+LOG 12-30 10:09:39.752 I/LABSAFE ( 4832): session 30: opening
+LOG 12-30 10:09:40.261 I/LABSAFE ( 4832): session 30: ended (STOPPED), process gone after 6 ms, PDFium peak 12 MB
+LOG 12-30 10:09:40.263 I/LABSAFE ( 4832): page 33: STOPPED, error shown
+LOG 12-30 10:09:42.112 I/LABSAFE ( 4832): session 31: process 6683 ready
+LOG 12-30 10:09:15.492 I/am_proc_start(  548): [0,4832,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:09:16.883 I/am_proc_start(  548): [0,4912,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:19.675 I/am_proc_died(  548): [0,4912,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:19.719 I/am_proc_start(  548): [0,5091,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:20.054 I/am_proc_died(  548): [0,5091,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:20.076 I/am_proc_start(  548): [0,5118,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:20.429 I/am_proc_died(  548): [0,5118,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:20.582 I/am_proc_start(  548): [0,5153,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:21.252 I/am_proc_died(  548): [0,5153,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:21.405 I/am_proc_start(  548): [0,5196,99004,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:21.682 I/am_proc_died(  548): [0,5196,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:21.800 I/am_proc_start(  548): [0,5228,99005,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:22.102 I/am_proc_died(  548): [0,5228,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:22.213 I/am_proc_start(  548): [0,5264,99006,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:22.519 I/am_proc_died(  548): [0,5264,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,3]
+LOG 12-30 10:09:22.599 I/am_proc_start(  548): [0,5293,99007,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:22.784 I/am_proc_died(  548): [0,5293,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:22.806 I/am_proc_start(  548): [0,5327,99008,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:23.211 I/am_proc_died(  548): [0,5327,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:23.351 I/am_proc_start(  548): [0,5355,99009,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:23.759 I/am_kill (  548): [0,5355,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 10:09:23.763 I/am_proc_died(  548): [0,5355,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 10:09:23.828 I/am_proc_start(  548): [0,5391,99010,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:24.489 I/am_proc_died(  548): [0,5391,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:24.500 I/am_proc_start(  548): [0,5430,99011,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:24.863 I/am_proc_died(  548): [0,5430,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:24.905 I/am_proc_start(  548): [0,5468,99012,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:25.433 I/am_proc_died(  548): [0,5468,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:25.556 I/am_proc_start(  548): [0,5517,99013,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:26.127 I/am_proc_died(  548): [0,5517,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:26.468 I/am_proc_start(  548): [0,5584,99014,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:26.897 I/am_proc_died(  548): [0,5584,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:26.989 I/am_proc_start(  548): [0,5634,99015,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:27.557 I/am_proc_died(  548): [0,5634,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,3]
+LOG 12-30 10:09:28.633 I/am_proc_start(  548): [0,5753,99016,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:29.213 I/am_kill (  548): [0,5753,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 10:09:29.217 I/am_proc_died(  548): [0,5753,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 10:09:29.292 I/am_proc_start(  548): [0,5789,99017,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:30.084 I/am_kill (  548): [0,5789,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 10:09:30.087 I/am_proc_died(  548): [0,5789,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 10:09:30.204 I/am_proc_start(  548): [0,5844,99018,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:31.039 I/am_proc_died(  548): [0,5844,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:31.171 I/am_proc_start(  548): [0,5912,99019,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:31.709 I/am_proc_died(  548): [0,5912,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:31.881 I/am_proc_start(  548): [0,5974,99020,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:32.318 I/am_proc_died(  548): [0,5974,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:32.408 I/am_proc_start(  548): [0,6025,99021,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:32.791 I/am_proc_died(  548): [0,6025,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:32.853 I/am_proc_start(  548): [0,6062,99022,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:33.155 I/am_proc_died(  548): [0,6062,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:33.220 I/am_proc_start(  548): [0,6088,99023,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:33.642 I/am_proc_died(  548): [0,6088,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:33.784 I/am_proc_start(  548): [0,6126,99024,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:34.016 I/am_proc_died(  548): [0,6126,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,3]
+LOG 12-30 10:09:35.051 I/am_proc_start(  548): [0,6199,99025,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:35.866 I/am_proc_died(  548): [0,6199,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:36.065 I/am_proc_start(  548): [0,6255,99026,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:36.312 I/am_proc_died(  548): [0,6255,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:36.450 I/am_proc_start(  548): [0,6285,99027,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:37.017 I/am_kill (  548): [0,6285,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 10:09:37.117 I/am_proc_died(  548): [0,6285,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 10:09:37.247 I/am_proc_start(  548): [0,6335,99028,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:37.847 I/am_proc_died(  548): [0,6335,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:37.872 I/am_proc_start(  548): [0,6382,99029,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:38.650 I/am_proc_died(  548): [0,6382,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:38.849 I/am_proc_start(  548): [0,6461,99030,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:39.411 I/am_proc_died(  548): [0,6461,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:39.650 I/am_proc_start(  548): [0,6521,99031,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:40.255 I/am_proc_died(  548): [0,6521,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:40.613 I/am_proc_start(  548): [0,6607,99032,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:40.840 I/am_proc_died(  548): [0,6607,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,3]
+LOG 12-30 10:09:41.900 I/am_proc_start(  548): [0,6683,99033,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:42.373 I/am_proc_died(  548): [0,6683,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:42.407 I/am_proc_start(  548): [0,6717,99034,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:42.763 I/am_proc_died(  548): [0,6717,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:42.857 I/am_proc_start(  548): [0,6752,99035,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT repeated 5 of 5
+##[group]Terminate Emulator

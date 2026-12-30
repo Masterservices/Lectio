@@ -1,0 +1,109 @@
+# Exécution 4, run GitHub 52726062250, commit 5df6f10
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh rest
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['12', '0'] memory MemTotal:        4010500 kB
+ERROR        | Failed to find ColorBuffer: 175
+ERROR        | Failed to bind to texture: invalid color buffer.
+   13.5 PASS document open |
+   31.7   rest 1 process 4151 -> 5024 |          1798625158.745  4051  4102 I LABSAFE : session 2: document open again, at rest | screen unchanged True | ink of 3 next pages [19.48, 21.55, 21.53] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   51.3   rest 2 process 5024 -> 6916 |          1798625179.345  4051  4102 I LABSAFE : session 3: document open again, at rest | screen unchanged True | ink of 3 next pages [20.88, 21.28, 21.68] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   69.2   rest 3 process 6916 -> 7705 |          1798625198.335  4051  4102 I LABSAFE : session 4: document open again, at rest | screen unchanged True | ink of 3 next pages [21.55, 21.55, 21.43] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   88.2   rest 4 process 7705 -> 8267 |          1798625216.098  4051  4102 I LABSAFE : too many ends: waiting for the next page | screen unchanged True | ink of 3 next pages [21.65, 20.97, 21.47] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  106.0   rest 5 process 8267 -> 9070 |          1798625235.172  4051  4102 I LABSAFE : too many ends: waiting for the next page | screen unchanged True | ink of 3 next pages [21.54, 20.86, 21.17] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  123.3   rest 6 process 9070 -> 9586 |          1798625252.802  4051  4102 I LABSAFE : too many ends: waiting for the next page | screen unchanged True | ink of 3 next pages [21.61, 21.73, 21.47] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  141.0   rest 7 process 9586 -> 10095 |          1798625270.178  4051  4102 I LABSAFE : too many ends: waiting for the next page | screen unchanged True | ink of 3 next pages [21.54, 19.69, 21.76] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  158.9   rest 8 process 10095 -> 10586 |          1798625287.874  4051  4102 I LABSAFE : too many ends: waiting for the next page | screen unchanged True | ink of 3 next pages [21.46, 21.63, 21.63] | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  167.9 PASS 8 ends at rest: same place, next pages drawn | 8 of 8
+  244.8 PASS ends in a row at rest: no loop | 3 restarts, then waits for a page. Process now: none
+  252.3 PASS then the next page starts it again | ink 21.48, Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+  252.6 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [389, 166, 115, 244, 112, 111, 103, 103, 100], "not responding": 0, seen from outside: {'0': 23, 'futex_wait_queue_me': 87, 'running': 22, 'do_epoll_wait': 848}
+LOG --------- beginning of main
+LOG 12-30 10:05:48.825 I/LABSAFE ( 4051): session 1: process 4151 ready
+LOG 12-30 10:05:48.826 I/LABSAFE ( 4051): session 1: opening
+LOG 12-30 10:05:49.053 I/LABSAFE ( 4051): main thread paused 389 ms
+LOG 12-30 10:05:51.386 I/LABSAFE ( 4051): main thread paused 166 ms
+LOG 12-30 10:05:54.475 I/LABSAFE ( 4051): main thread paused 115 ms
+LOG 12-30 10:05:55.917 I/LABSAFE ( 4051): main thread paused 244 ms
+LOG 12-30 10:05:56.215 I/LABSAFE ( 4051): main thread paused 112 ms
+LOG 12-30 10:05:58.684 I/LABSAFE ( 4051): session 1: ended (STOPPED, at rest), process gone after 13 ms, PDFium peak 15 MB
+LOG 12-30 10:05:58.745 I/LABSAFE ( 4051): session 2: process 5024 ready
+LOG 12-30 10:05:58.745 I/LABSAFE ( 4051): session 2: opening
+LOG 12-30 10:05:58.745 I/LABSAFE ( 4051): session 2: document open again, at rest
+LOG 12-30 10:06:19.270 I/LABSAFE ( 4051): session 2: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 13 MB
+LOG 12-30 10:06:19.345 I/LABSAFE ( 4051): session 3: process 6916 ready
+LOG 12-30 10:06:19.345 I/LABSAFE ( 4051): session 3: opening
+LOG 12-30 10:06:19.345 I/LABSAFE ( 4051): session 3: document open again, at rest
+LOG 12-30 10:06:23.038 I/LABSAFE ( 4051): main thread paused 111 ms
+LOG 12-30 10:06:38.263 I/LABSAFE ( 4051): session 3: ended (STOPPED, at rest), process gone after 4 ms, PDFium peak 14 MB
+LOG 12-30 10:06:38.334 I/LABSAFE ( 4051): session 4: process 7705 ready
+LOG 12-30 10:06:38.334 I/LABSAFE ( 4051): session 4: opening
+LOG 12-30 10:06:38.335 I/LABSAFE ( 4051): session 4: document open again, at rest
+LOG 12-30 10:06:40.410 I/LABSAFE ( 4051): main thread paused 103 ms
+LOG 12-30 10:06:56.096 I/LABSAFE ( 4051): session 4: ended (STOPPED, at rest), process gone after 14 ms, PDFium peak 14 MB
+LOG 12-30 10:06:56.098 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:06:56.984 I/LABSAFE ( 4051): session 5: process 8267 ready
+LOG 12-30 10:06:56.984 I/LABSAFE ( 4051): session 5: opening
+LOG 12-30 10:06:59.492 I/LABSAFE ( 4051): main thread paused 103 ms
+LOG 12-30 10:07:15.171 I/LABSAFE ( 4051): session 5: ended (STOPPED, at rest), process gone after 4 ms, PDFium peak 14 MB
+LOG 12-30 10:07:15.172 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:07:17.637 I/LABSAFE ( 4051): session 6: process 9070 ready
+LOG 12-30 10:07:17.637 I/LABSAFE ( 4051): session 6: opening
+LOG 12-30 10:07:32.800 I/LABSAFE ( 4051): session 6: ended (STOPPED, at rest), process gone after 2 ms, PDFium peak 14 MB
+LOG 12-30 10:07:32.802 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:07:35.349 I/LABSAFE ( 4051): session 7: process 9586 ready
+LOG 12-30 10:07:35.349 I/LABSAFE ( 4051): session 7: opening
+LOG 12-30 10:07:38.495 I/LABSAFE ( 4051): main thread paused 100 ms
+LOG 12-30 10:07:50.176 I/LABSAFE ( 4051): session 7: ended (STOPPED, at rest), process gone after 4 ms, PDFium peak 13 MB
+LOG 12-30 10:07:50.178 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:07:52.580 I/LABSAFE ( 4051): session 8: process 10095 ready
+LOG 12-30 10:07:52.581 I/LABSAFE ( 4051): session 8: opening
+LOG 12-30 10:08:07.872 I/LABSAFE ( 4051): session 8: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 14 MB
+LOG 12-30 10:08:07.874 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:08:08.730 I/LABSAFE ( 4051): session 9: process 10586 ready
+LOG 12-30 10:08:08.730 I/LABSAFE ( 4051): session 9: opening
+LOG 12-30 10:09:26.503 I/LABSAFE ( 4051): session 9: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 14 MB
+LOG 12-30 10:09:26.566 I/LABSAFE ( 4051): session 10: process 12664 ready
+LOG 12-30 10:09:26.567 I/LABSAFE ( 4051): session 10: opening
+LOG 12-30 10:09:26.567 I/LABSAFE ( 4051): session 10: document open again, at rest
+LOG 12-30 10:09:27.238 I/LABSAFE ( 4051): session 10: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 0 MB
+LOG 12-30 10:09:27.283 I/LABSAFE ( 4051): session 11: process 12703 ready
+LOG 12-30 10:09:27.283 I/LABSAFE ( 4051): session 11: opening
+LOG 12-30 10:09:27.284 I/LABSAFE ( 4051): session 11: document open again, at rest
+LOG 12-30 10:09:27.969 I/LABSAFE ( 4051): session 11: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 0 MB
+LOG 12-30 10:09:28.014 I/LABSAFE ( 4051): session 12: process 12742 ready
+LOG 12-30 10:09:28.015 I/LABSAFE ( 4051): session 12: opening
+LOG 12-30 10:09:28.015 I/LABSAFE ( 4051): session 12: document open again, at rest
+LOG 12-30 10:09:28.703 I/LABSAFE ( 4051): session 12: ended (STOPPED, at rest), process gone after 1 ms, PDFium peak 0 MB
+LOG 12-30 10:09:28.703 I/LABSAFE ( 4051): too many ends: waiting for the next page
+LOG 12-30 10:09:42.699 I/LABSAFE ( 4051): session 13: process 13214 ready
+LOG 12-30 10:09:42.699 I/LABSAFE ( 4051): session 13: opening
+LOG 12-30 10:05:47.333 I/am_proc_start(  550): [0,4051,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:48.653 I/am_proc_start(  550): [0,4151,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:05:58.670 I/am_proc_died(  550): [0,4151,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:05:58.696 I/am_proc_start(  550): [0,5024,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:19.269 I/am_proc_died(  550): [0,5024,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:06:19.284 I/am_proc_start(  550): [0,6916,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:38.259 I/am_proc_died(  550): [0,6916,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:06:38.272 I/am_proc_start(  550): [0,7705,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:56.087 I/am_kill (  550): [0,7705,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 10:06:56.092 I/am_proc_died(  550): [0,7705,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 10:06:56.812 I/am_proc_start(  550): [0,8267,99004,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:07:15.166 I/am_proc_died(  550): [0,8267,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:07:17.502 I/am_proc_start(  550): [0,9070,99005,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:07:32.797 I/am_proc_died(  550): [0,9070,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:07:35.152 I/am_proc_start(  550): [0,9586,99006,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:07:50.171 I/am_proc_died(  550): [0,9586,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:07:52.423 I/am_proc_start(  550): [0,10095,99007,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:08:07.870 I/am_proc_died(  550): [0,10095,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:08:08.622 I/am_proc_start(  550): [0,10586,99008,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:26.501 I/am_proc_died(  550): [0,10586,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:26.509 I/am_proc_start(  550): [0,12664,99009,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:27.237 I/am_proc_died(  550): [0,12664,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:27.243 I/am_proc_start(  550): [0,12703,99010,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:27.968 I/am_proc_died(  550): [0,12703,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:27.974 I/am_proc_start(  550): [0,12742,99011,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:28.702 I/am_proc_died(  550): [0,12742,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:42.582 I/am_proc_start(  550): [0,13214,99012,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT rest 5 of 5
+##[group]Terminate Emulator

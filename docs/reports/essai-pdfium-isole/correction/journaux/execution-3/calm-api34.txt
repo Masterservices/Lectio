@@ -1,0 +1,71 @@
+# Exécution 3, run GitHub 52721628599, commit 600fa3c
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh calm
+ANDROID ['14', '0'] memory MemTotal:        4016092 kB
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+   22.4 PASS document open |
+   76.8 PASS pages shown | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   76.9 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [182, 108, 151, 125, 162, 105, 106, 188, 103, 119, 101, 101, 111, 112, 105, 102, 100, 109, 114, 133, 111, 108, 109, 110, 106, 115, 119, 111, 100, 110, 123, 128, 137, 125, 118, 106, 138, 100, 110, 111, 116, 102, 113, 122, 105, 110, 106, 106, 103, 102, 136, 103, 103, 126, 123, 123, 102], "not responding": 0, seen from outside: {'binder_ioctl_write_read': 1, 'futex_wait': 54, '0': 14, 'do_epoll_wait': 68, 'running': 13}
+LOG --------- beginning of main
+LOG 12-30 09:38:10.573 I/LABSAFE ( 4945): main thread paused 182 ms
+LOG 12-30 09:38:11.258 I/LABSAFE ( 4945): session 1: process 5047 ready
+LOG 12-30 09:38:11.258 I/LABSAFE ( 4945): session 1: opening
+LOG 12-30 09:38:12.993 I/LABSAFE ( 4945): main thread paused 108 ms
+LOG 12-30 09:38:13.163 I/LABSAFE ( 4945): main thread paused 151 ms
+LOG 12-30 09:38:13.309 I/LABSAFE ( 4945): main thread paused 125 ms
+LOG 12-30 09:38:15.011 I/LABSAFE ( 4945): main thread paused 162 ms
+LOG 12-30 09:38:15.652 I/LABSAFE ( 4945): main thread paused 105 ms
+LOG 12-30 09:38:16.168 I/LABSAFE ( 4945): main thread paused 106 ms
+LOG 12-30 09:38:16.968 I/LABSAFE ( 4945): main thread paused 188 ms
+LOG 12-30 09:38:17.091 I/LABSAFE ( 4945): main thread paused 103 ms
+LOG 12-30 09:38:18.071 I/LABSAFE ( 4945): main thread paused 119 ms
+LOG 12-30 09:38:19.358 I/LABSAFE ( 4945): main thread paused 101 ms
+LOG 12-30 09:38:19.920 I/LABSAFE ( 4945): main thread paused 101 ms
+LOG 12-30 09:38:22.326 I/LABSAFE ( 4945): main thread paused 111 ms
+LOG 12-30 09:38:22.667 I/LABSAFE ( 4945): main thread paused 112 ms
+LOG 12-30 09:38:23.511 I/LABSAFE ( 4945): main thread paused 105 ms
+LOG 12-30 09:38:23.633 I/LABSAFE ( 4945): main thread paused 102 ms
+LOG 12-30 09:38:25.254 I/LABSAFE ( 4945): main thread paused 100 ms
+LOG 12-30 09:38:28.333 I/LABSAFE ( 4945): main thread paused 109 ms
+LOG 12-30 09:38:30.112 I/LABSAFE ( 4945): main thread paused 114 ms
+LOG 12-30 09:38:32.436 I/LABSAFE ( 4945): main thread paused 133 ms
+LOG 12-30 09:38:34.654 I/LABSAFE ( 4945): main thread paused 111 ms
+LOG 12-30 09:38:34.782 I/LABSAFE ( 4945): main thread paused 108 ms
+LOG 12-30 09:38:38.110 I/LABSAFE ( 4945): main thread paused 109 ms
+LOG 12-30 09:38:38.356 I/LABSAFE ( 4945): main thread paused 110 ms
+LOG 12-30 09:38:38.591 I/LABSAFE ( 4945): main thread paused 106 ms
+LOG 12-30 09:38:39.624 I/LABSAFE ( 4945): main thread paused 115 ms
+LOG 12-30 09:38:39.763 I/LABSAFE ( 4945): main thread paused 119 ms
+LOG 12-30 09:38:40.926 I/LABSAFE ( 4945): main thread paused 111 ms
+LOG 12-30 09:38:42.319 I/LABSAFE ( 4945): main thread paused 100 ms
+LOG 12-30 09:38:42.828 I/LABSAFE ( 4945): main thread paused 110 ms
+LOG 12-30 09:38:43.172 I/LABSAFE ( 4945): main thread paused 123 ms
+LOG 12-30 09:38:43.471 I/LABSAFE ( 4945): main thread paused 128 ms
+LOG 12-30 09:38:43.724 I/LABSAFE ( 4945): main thread paused 137 ms
+LOG 12-30 09:38:44.247 I/LABSAFE ( 4945): main thread paused 125 ms
+LOG 12-30 09:38:45.021 I/LABSAFE ( 4945): main thread paused 118 ms
+LOG 12-30 09:38:46.055 I/LABSAFE ( 4945): main thread paused 106 ms
+LOG 12-30 09:38:46.213 I/LABSAFE ( 4945): main thread paused 138 ms
+LOG 12-30 09:38:46.780 I/LABSAFE ( 4945): main thread paused 100 ms
+LOG 12-30 09:38:49.380 I/LABSAFE ( 4945): main thread paused 110 ms
+LOG 12-30 09:38:49.665 I/LABSAFE ( 4945): main thread paused 111 ms
+LOG 12-30 09:38:49.802 I/LABSAFE ( 4945): main thread paused 116 ms
+LOG 12-30 09:38:49.924 I/LABSAFE ( 4945): main thread paused 102 ms
+LOG 12-30 09:38:50.640 I/LABSAFE ( 4945): main thread paused 113 ms
+LOG 12-30 09:38:51.117 I/LABSAFE ( 4945): main thread paused 122 ms
+LOG 12-30 09:38:52.387 I/LABSAFE ( 4945): main thread paused 105 ms
+LOG 12-30 09:38:55.662 I/LABSAFE ( 4945): main thread paused 110 ms
+LOG 12-30 09:38:56.956 I/LABSAFE ( 4945): main thread paused 106 ms
+LOG 12-30 09:38:57.300 I/LABSAFE ( 4945): main thread paused 106 ms
+LOG 12-30 09:38:57.423 I/LABSAFE ( 4945): main thread paused 103 ms
+LOG 12-30 09:38:57.546 I/LABSAFE ( 4945): main thread paused 102 ms
+LOG 12-30 09:38:58.292 I/LABSAFE ( 4945): main thread paused 136 ms
+LOG 12-30 09:38:58.488 I/LABSAFE ( 4945): main thread paused 103 ms
+LOG 12-30 09:38:58.819 I/LABSAFE ( 4945): main thread paused 103 ms
+LOG 12-30 09:39:00.006 I/LABSAFE ( 4945): main thread paused 126 ms
+LOG 12-30 09:39:02.558 I/LABSAFE ( 4945): main thread paused 123 ms
+LOG 12-30 09:39:03.124 I/LABSAFE ( 4945): main thread paused 123 ms
+LOG 12-30 09:39:03.665 I/LABSAFE ( 4945): main thread paused 102 ms
+LOG 12-30 09:38:08.865 I/am_proc_start(  550): [0,4945,10192,com.masterservices.lectio.pdflab,top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:38:10.723 I/am_proc_start(  550): [0,5047,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT calm 3 of 3
+##[group]Terminate Emulator

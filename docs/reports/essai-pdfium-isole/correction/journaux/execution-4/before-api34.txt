@@ -1,0 +1,28 @@
+# Exécution 4, run GitHub 52726062250, commit 5df6f10
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh before
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell cmd overlay enable-exclusive --user current --category com.android.internal.emulation.pixel_5 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell cmd overlay enable-exclusive --user 0 --category com.android.systemui.emulation.pixel_5 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell cmd overlay enable-exclusive --user current --category com.android.systemui.emulation.pixel_5 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell cmd overlay enable-exclusive --user 0 --category com.android.internal.emulation.pixel_5 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['14', '0'] memory MemTotal:        4016092 kB
+   47.1 BEFORE lourd-contenu process at most 1866 MB, phone free memory at least 218 MB, ink 0.51, application 4429, Arabe, police absente. 2 pages, S. PDFium isolé
+   81.6 BEFORE lourd-traits process at most 1192 MB, phone free memory at least 1033 MB, ink 0.51, application 7824, Arabe, police absente. Erreur : TIMEOUT
+  115.9 BEFORE pages-lentes process at most 239 MB, phone free memory at least 2042 MB, ink 0.81, application 10311, Arabe, police absente. 13 pages, S. PDFium isolé
+LOG 12-30 10:08:53.259 I/am_proc_start(  546): [0,4429,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:09:00.737 I/am_proc_start(  546): [0,5189,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:29.326 I/am_kill (  546): [0,4429,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 7806]
+LOG 12-30 10:09:29.327 I/am_kill (  546): [0,5189,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:09:29.388 I/am_proc_died(  546): [0,5189,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:09:29.498 I/am_proc_start(  546): [0,7824,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:09:36.172 I/am_proc_start(  546): [0,8244,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:09:46.622 I/am_proc_died(  546): [0,8244,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:09:46.637 I/am_proc_start(  546): [0,9027,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:10:03.815 I/am_kill (  546): [0,7824,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10296]
+LOG 12-30 10:10:03.816 I/am_kill (  546): [0,9027,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:10:03.850 I/am_proc_died(  546): [0,9027,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:10:04.018 I/am_proc_start(  546): [0,10311,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:10:10.203 I/am_proc_start(  546): [0,10639,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT before 0 of 0
+##[group]Terminate Emulator

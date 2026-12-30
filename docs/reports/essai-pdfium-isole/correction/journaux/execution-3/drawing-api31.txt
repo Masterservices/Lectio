@@ -1,0 +1,76 @@
+# Exécution 3, run GitHub 52721628599, commit 600fa3c
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh drawing
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['12', '0'] memory MemTotal:        4010500 kB
+ERROR        | Failed to find ColorBuffer: 168
+ERROR        | Failed to bind to texture: invalid color buffer.
+   14.9 PASS document open |
+   42.1   drawing 1 process 4218 gone -> 5810 | seen after 0.1 s, page back after 5.9 s |          1798623495.405  4125  4125 I LABSAFE : page 3: STOPPED, asked again |          1798623501.096  4125  4125 I LABSAFE : page 3: recovered | ink 0.47 | pages-lentes. 13 pages, S. PDFium isolé
+   65.4   drawing 2 process 5810 gone -> 7628 | seen after 0.1 s, page back after 3.1 s |          1798623521.904  4125  4125 I LABSAFE : page 4: STOPPED, asked again |          1798623524.890  4125  4125 I LABSAFE : page 4: recovered | ink 0.82 | pages-lentes. 13 pages, S. PDFium isolé
+   88.6   drawing 3 process 7628 gone -> 8406 | seen after 0.2 s, page back after 3.3 s |          1798623544.956  4125  4125 I LABSAFE : page 5: STOPPED, asked again |          1798623548.053  4125  4125 I LABSAFE : page 5: recovered | ink 0.82 | pages-lentes. 13 pages, S. PDFium isolé
+  111.7   drawing 4 process 8406 gone -> 9313 | seen after 0.2 s, page back after 3.1 s |          1798623568.246  4125  4125 I LABSAFE : page 6: STOPPED, asked again |          1798623571.191  4125  4125 I LABSAFE : page 6: recovered | ink 0.47 | pages-lentes. 13 pages, S. PDFium isolé
+  134.8   drawing 5 process 9313 gone -> 10112 | seen after 0.2 s, page back after 3.1 s |          1798623591.257  4125  4125 I LABSAFE : page 7: STOPPED, asked again |          1798623594.225  4125  4125 I LABSAFE : page 7: recovered | ink 0.45 | pages-lentes. 13 pages, S. PDFium isolé
+  157.9   drawing 6 process 10112 gone -> 10860 | seen after 0.1 s, page back after 3.1 s |          1798623614.384  4125  4125 I LABSAFE : page 8: STOPPED, asked again |          1798623617.343  4125  4125 I LABSAFE : page 8: recovered | ink 0.48 | pages-lentes. 13 pages, S. PDFium isolé
+  157.9 PASS 6 ends during a drawing: page asked again and shown | 6 of 6
+  158.0 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [144, 127, 105, 120, 110, 103, 105, 102, 106, 114], "not responding": 0, seen from outside: {'running': 10, 'futex_wait_queue_me': 13, 'do_epoll_wait': 551, '0': 10}
+LOG --------- beginning of main
+LOG 12-30 09:37:57.965 I/LABSAFE ( 4125): session 1: process 4218 ready
+LOG 12-30 09:37:57.965 I/LABSAFE ( 4125): session 1: opening
+LOG 12-30 09:37:58.162 I/LABSAFE ( 4125): main thread paused 144 ms
+LOG 12-30 09:38:14.094 I/LABSAFE ( 4125): main thread paused 127 ms
+LOG 12-30 09:38:14.513 I/LABSAFE ( 4125): main thread paused 105 ms
+LOG 12-30 09:38:15.058 I/LABSAFE ( 4125): main thread paused 120 ms
+LOG 12-30 09:38:15.401 I/LABSAFE ( 4125): session 1: ended (STOPPED), process gone after 1 ms, PDFium peak 104 MB
+LOG 12-30 09:38:15.405 I/LABSAFE ( 4125): page 3: STOPPED, asked again
+LOG 12-30 09:38:15.571 I/LABSAFE ( 4125): session 2: process 5810 ready
+LOG 12-30 09:38:15.572 I/LABSAFE ( 4125): session 2: opening
+LOG 12-30 09:38:21.096 I/LABSAFE ( 4125): page 3: recovered
+LOG 12-30 09:38:40.784 I/LABSAFE ( 4125): main thread paused 110 ms
+LOG 12-30 09:38:41.094 I/LABSAFE ( 4125): main thread paused 103 ms
+LOG 12-30 09:38:41.902 I/LABSAFE ( 4125): session 2: ended (STOPPED), process gone after 3 ms, PDFium peak 104 MB
+LOG 12-30 09:38:41.904 I/LABSAFE ( 4125): page 4: STOPPED, asked again
+LOG 12-30 09:38:42.042 I/LABSAFE ( 4125): session 3: process 7628 ready
+LOG 12-30 09:38:42.042 I/LABSAFE ( 4125): session 3: opening
+LOG 12-30 09:38:44.890 I/LABSAFE ( 4125): page 4: recovered
+LOG 12-30 09:39:04.637 I/LABSAFE ( 4125): main thread paused 105 ms
+LOG 12-30 09:39:04.954 I/LABSAFE ( 4125): session 3: ended (STOPPED), process gone after 7 ms, PDFium peak 104 MB
+LOG 12-30 09:39:04.956 I/LABSAFE ( 4125): page 5: STOPPED, asked again
+LOG 12-30 09:39:05.108 I/LABSAFE ( 4125): session 4: process 8406 ready
+LOG 12-30 09:39:05.108 I/LABSAFE ( 4125): session 4: opening
+LOG 12-30 09:39:08.053 I/LABSAFE ( 4125): page 5: recovered
+LOG 12-30 09:39:27.288 I/LABSAFE ( 4125): main thread paused 102 ms
+LOG 12-30 09:39:28.243 I/LABSAFE ( 4125): session 4: ended (STOPPED), process gone after 14 ms, PDFium peak 104 MB
+LOG 12-30 09:39:28.246 I/LABSAFE ( 4125): page 6: STOPPED, asked again
+LOG 12-30 09:39:28.341 I/LABSAFE ( 4125): session 5: process 9313 ready
+LOG 12-30 09:39:28.341 I/LABSAFE ( 4125): session 5: opening
+LOG 12-30 09:39:31.191 I/LABSAFE ( 4125): page 6: recovered
+LOG 12-30 09:39:50.126 I/LABSAFE ( 4125): main thread paused 106 ms
+LOG 12-30 09:39:51.247 I/LABSAFE ( 4125): session 5: ended (STOPPED), process gone after 0 ms, PDFium peak 104 MB
+LOG 12-30 09:39:51.257 I/LABSAFE ( 4125): page 7: STOPPED, asked again
+LOG 12-30 09:39:51.404 I/LABSAFE ( 4125): session 6: process 10112 ready
+LOG 12-30 09:39:51.404 I/LABSAFE ( 4125): session 6: opening
+LOG 12-30 09:39:54.225 I/LABSAFE ( 4125): page 7: recovered
+LOG 12-30 09:40:13.113 I/LABSAFE ( 4125): main thread paused 114 ms
+LOG 12-30 09:40:14.383 I/LABSAFE ( 4125): session 6: ended (STOPPED), process gone after 6 ms, PDFium peak 104 MB
+LOG 12-30 09:40:14.384 I/LABSAFE ( 4125): page 8: STOPPED, asked again
+LOG 12-30 09:40:14.474 I/LABSAFE ( 4125): session 7: process 10860 ready
+LOG 12-30 09:40:14.474 I/LABSAFE ( 4125): session 7: opening
+LOG 12-30 09:40:17.343 I/LABSAFE ( 4125): page 8: recovered
+LOG 12-30 09:37:56.348 I/am_proc_start(  547): [0,4125,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 09:37:57.737 I/am_proc_start(  547): [0,4218,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:38:15.400 I/am_kill (  547): [0,4218,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,isolated not needed]
+LOG 12-30 09:38:15.400 I/am_proc_died(  547): [0,4218,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,905,19]
+LOG 12-30 09:38:15.421 I/am_proc_start(  547): [0,5810,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:38:41.898 I/am_proc_died(  547): [0,5810,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:38:41.915 I/am_proc_start(  547): [0,7628,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:39:04.945 I/am_proc_died(  547): [0,7628,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:39:04.965 I/am_proc_start(  547): [0,8406,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:39:28.230 I/am_proc_died(  547): [0,8406,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:39:28.262 I/am_proc_start(  547): [0,9313,99004,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:39:51.246 I/am_proc_died(  547): [0,9313,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:39:51.265 I/am_proc_start(  547): [0,10112,99005,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 09:40:14.376 I/am_proc_died(  547): [0,10112,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 09:40:14.392 I/am_proc_start(  547): [0,10860,99006,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT drawing 3 of 3
+##[group]Terminate Emulator

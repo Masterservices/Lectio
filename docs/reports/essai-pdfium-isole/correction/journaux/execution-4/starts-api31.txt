@@ -1,0 +1,166 @@
+# Exécution 4, run GitHub 52726062250, commit 5df6f10
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh starts
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['12', '0'] memory MemTotal:        4010500 kB
+ERROR        | Failed to find ColorBuffer: 184
+ERROR        | Failed to bind to texture: invalid color buffer.
+   15.6   start 1 C pauses [236, 314]
+   20.8   start 1 P pauses [145, 308]
+ERROR        | Failed to find ColorBuffer: 259
+ERROR        | Failed to bind to texture: invalid color buffer.
+   25.7   start 1 S pauses [112]
+   30.9   start 2 S pauses [141, 174]
+ERROR        | Failed to find ColorBuffer: 306
+ERROR        | Failed to bind to texture: invalid color buffer.
+   36.1   start 2 P pauses [112, 333, 108]
+   41.0   start 2 C pauses [328]
+   45.9   start 3 C pauses [130, 310, 172]
+   50.2   start 3 P pauses [112, 272]
+   54.4   start 3 S pauses [213]
+   58.6   start 4 S pauses [205]
+   62.9   start 4 P pauses [246]
+   67.1   start 4 C pauses [104, 184]
+   71.2   start 5 C pauses [186]
+   75.3   start 5 P pauses [178]
+   79.6   start 5 S pauses [202]
+   84.2   start 6 S pauses [314, 103]
+   88.3   start 6 P pauses [336]
+   92.4   start 6 C pauses [170]
+   96.5   start 7 C pauses [235]
+  100.5   start 7 P pauses [128, 194]
+  104.5   start 7 S pauses [177]
+  108.6   start 8 S pauses [100, 187]
+  112.7   start 8 P pauses [197]
+  117.0   start 8 C pauses [201]
+  117.0   START S longest pause of each start [112, 174, 213, 205, 202, 314, 177, 187] median 202
+  117.0   START P longest pause of each start [308, 333, 272, 246, 178, 336, 194, 197] median 272
+  117.0   START C longest pause of each start [314, 328, 310, 184, 186, 170, 235, 201] median 235
+  117.0 PASS every start shows the document |
+  117.2 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [236, 314, 145, 308, 112, 141, 174, 112, 333, 108, 328, 130, 310, 172, 112, 272, 213, 205, 246, 104, 184, 186, 178, 202, 314, 103, 336, 170, 235, 128, 194, 177, 100, 187, 197, 201], "not responding": 0, seen from outside: {'0': 14, 'futex_wait_queue_me': 86, 'running': 18, 'do_epoll_wait': 281, 'binder_wait_for_work': 2, '__wait_rcu_gp': 2}
+LOG --------- beginning of main
+LOG 12-30 10:05:35.204 I/LABSAFE ( 4162): main thread paused 236 ms
+LOG 12-30 10:05:35.539 I/LABSAFE ( 4162): main thread paused 314 ms
+LOG 12-30 10:05:40.600 I/LABSAFE ( 4938): main thread paused 145 ms
+LOG 12-30 10:05:40.929 I/LABSAFE ( 4938): main thread paused 308 ms
+LOG 12-30 10:05:45.729 I/LABSAFE ( 5648): session 1: process 5768 ready
+LOG 12-30 10:05:45.729 I/LABSAFE ( 5648): session 1: opening
+LOG 12-30 10:05:45.908 I/LABSAFE ( 5648): main thread paused 112 ms
+LOG 12-30 10:05:50.944 I/LABSAFE ( 6390): main thread paused 141 ms
+LOG 12-30 10:05:51.067 I/LABSAFE ( 6390): session 1: process 6540 ready
+LOG 12-30 10:05:51.067 I/LABSAFE ( 6390): session 1: opening
+LOG 12-30 10:05:51.263 I/LABSAFE ( 6390): main thread paused 174 ms
+LOG 12-30 10:05:55.547 I/LABSAFE ( 6733): main thread paused 112 ms
+LOG 12-30 10:05:55.899 I/LABSAFE ( 6733): main thread paused 333 ms
+LOG 12-30 10:05:57.318 I/LABSAFE ( 6733): main thread paused 108 ms
+LOG 12-30 10:06:01.334 I/LABSAFE ( 7076): main thread paused 328 ms
+LOG 12-30 10:06:05.874 I/LABSAFE ( 7386): main thread paused 130 ms
+LOG 12-30 10:06:06.205 I/LABSAFE ( 7386): main thread paused 310 ms
+LOG 12-30 10:06:06.396 I/LABSAFE ( 7386): main thread paused 172 ms
+LOG 12-30 10:06:10.470 I/LABSAFE ( 7606): main thread paused 112 ms
+LOG 12-30 10:06:10.763 I/LABSAFE ( 7606): main thread paused 272 ms
+LOG 12-30 10:06:14.696 I/LABSAFE ( 7807): session 1: process 7863 ready
+LOG 12-30 10:06:14.696 I/LABSAFE ( 7807): session 1: opening
+LOG 12-30 10:06:14.949 I/LABSAFE ( 7807): main thread paused 213 ms
+LOG 12-30 10:06:18.805 I/LABSAFE ( 8017): session 1: process 8086 ready
+LOG 12-30 10:06:18.805 I/LABSAFE ( 8017): session 1: opening
+LOG 12-30 10:06:19.005 I/LABSAFE ( 8017): main thread paused 205 ms
+LOG 12-30 10:06:23.508 I/LABSAFE ( 8230): main thread paused 246 ms
+LOG 12-30 10:06:27.432 I/LABSAFE ( 8424): main thread paused 104 ms
+LOG 12-30 10:06:27.635 I/LABSAFE ( 8424): main thread paused 184 ms
+LOG 12-30 10:06:31.724 I/LABSAFE ( 8615): main thread paused 186 ms
+LOG 12-30 10:06:35.781 I/LABSAFE ( 8956): main thread paused 178 ms
+LOG 12-30 10:06:39.700 I/LABSAFE ( 9170): session 1: process 9224 ready
+LOG 12-30 10:06:39.700 I/LABSAFE ( 9170): session 1: opening
+LOG 12-30 10:06:39.919 I/LABSAFE ( 9170): main thread paused 202 ms
+LOG 12-30 10:06:44.244 I/LABSAFE ( 9527): session 1: process 9587 ready
+LOG 12-30 10:06:44.245 I/LABSAFE ( 9527): session 1: opening
+LOG 12-30 10:06:44.600 I/LABSAFE ( 9527): main thread paused 314 ms
+LOG 12-30 10:06:44.775 I/LABSAFE ( 9527): main thread paused 103 ms
+LOG 12-30 10:06:48.830 I/LABSAFE ( 9735): main thread paused 336 ms
+LOG 12-30 10:06:53.015 I/LABSAFE ( 9927): main thread paused 170 ms
+LOG 12-30 10:06:57.149 I/LABSAFE (10117): main thread paused 235 ms
+LOG 12-30 10:07:00.869 I/LABSAFE (10321): main thread paused 128 ms
+LOG 12-30 10:07:01.082 I/LABSAFE (10321): main thread paused 194 ms
+LOG 12-30 10:07:04.836 I/LABSAFE (10505): session 1: process 10561 ready
+LOG 12-30 10:07:04.836 I/LABSAFE (10505): session 1: opening
+LOG 12-30 10:07:05.054 I/LABSAFE (10505): main thread paused 177 ms
+LOG 12-30 10:07:08.856 I/LABSAFE (10708): main thread paused 100 ms
+LOG 12-30 10:07:08.859 I/LABSAFE (10708): session 1: process 10759 ready
+LOG 12-30 10:07:08.859 I/LABSAFE (10708): session 1: opening
+LOG 12-30 10:07:09.063 I/LABSAFE (10708): main thread paused 187 ms
+LOG 12-30 10:07:13.286 I/LABSAFE (10914): main thread paused 197 ms
+LOG 12-30 10:07:17.480 I/LABSAFE (11104): main thread paused 201 ms
+LOG 12-30 10:05:33.958 I/am_proc_start(  553): [0,4162,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:39.350 I/am_kill (  553): [0,4162,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 4899]
+LOG 12-30 10:05:39.577 I/am_proc_start(  553): [0,4938,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:44.520 I/am_kill (  553): [0,4938,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 5635]
+LOG 12-30 10:05:44.611 I/am_proc_start(  553): [0,5648,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:45.622 I/am_proc_start(  553): [0,5768,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:05:49.600 I/am_kill (  553): [0,5648,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 6349]
+LOG 12-30 10:05:49.613 I/am_kill (  553): [0,5768,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:05:49.684 I/am_proc_died(  553): [0,5768,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:05:49.776 I/am_proc_start(  553): [0,6390,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:50.831 I/am_proc_start(  553): [0,6540,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:05:54.667 I/am_kill (  553): [0,6390,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 6720]
+LOG 12-30 10:05:54.667 I/am_kill (  553): [0,6540,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:05:54.687 I/am_proc_died(  553): [0,6540,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:05:54.821 I/am_proc_start(  553): [0,6733,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:05:59.876 I/am_kill (  553): [0,6733,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 7062]
+LOG 12-30 10:06:00.033 I/am_proc_start(  553): [0,7076,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:04.716 I/am_kill (  553): [0,7076,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 7372]
+LOG 12-30 10:06:04.895 I/am_proc_start(  553): [0,7386,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:09.609 I/am_kill (  553): [0,7386,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 7595]
+LOG 12-30 10:06:09.691 I/am_proc_start(  553): [0,7606,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:13.925 I/am_kill (  553): [0,7606,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 7792]
+LOG 12-30 10:06:13.982 I/am_proc_start(  553): [0,7807,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:14.627 I/am_proc_start(  553): [0,7863,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:18.121 I/am_kill (  553): [0,7807,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8001]
+LOG 12-30 10:06:18.133 I/am_kill (  553): [0,7863,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:06:18.154 I/am_proc_died(  553): [0,7863,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:06:18.200 I/am_proc_start(  553): [0,8017,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:18.701 I/am_proc_start(  553): [0,8086,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:22.370 I/am_kill (  553): [0,8017,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8221]
+LOG 12-30 10:06:22.371 I/am_kill (  553): [0,8086,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:06:22.385 I/am_proc_died(  553): [0,8086,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:06:22.440 I/am_proc_start(  553): [0,8230,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:26.687 I/am_kill (  553): [0,8230,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8412]
+LOG 12-30 10:06:26.750 I/am_proc_start(  553): [0,8424,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:30.824 I/am_kill (  553): [0,8424,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8602]
+LOG 12-30 10:06:30.904 I/am_proc_start(  553): [0,8615,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:34.903 I/am_kill (  553): [0,8615,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 8943]
+LOG 12-30 10:06:34.962 I/am_proc_start(  553): [0,8956,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:39.011 I/am_kill (  553): [0,8956,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 9157]
+LOG 12-30 10:06:39.083 I/am_proc_start(  553): [0,9170,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:39.607 I/am_proc_start(  553): [0,9224,99004,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:43.408 I/am_kill (  553): [0,9170,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 9516]
+LOG 12-30 10:06:43.410 I/am_kill (  553): [0,9224,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:06:43.417 I/am_proc_died(  553): [0,9224,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:06:43.506 I/am_proc_start(  553): [0,9527,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:44.169 I/am_proc_start(  553): [0,9587,99005,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:06:47.898 I/am_kill (  553): [0,9527,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 9720]
+LOG 12-30 10:06:47.899 I/am_kill (  553): [0,9587,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:06:47.914 I/am_proc_died(  553): [0,9587,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:06:47.978 I/am_proc_start(  553): [0,9735,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:52.065 I/am_kill (  553): [0,9735,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 9914]
+LOG 12-30 10:06:52.184 I/am_proc_start(  553): [0,9927,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:06:56.183 I/am_kill (  553): [0,9927,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10103]
+LOG 12-30 10:06:56.249 I/am_proc_start(  553): [0,10117,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:07:00.287 I/am_kill (  553): [0,10117,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10308]
+LOG 12-30 10:07:00.341 I/am_proc_start(  553): [0,10321,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:07:04.242 I/am_kill (  553): [0,10321,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10491]
+LOG 12-30 10:07:04.308 I/am_proc_start(  553): [0,10505,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:07:04.761 I/am_proc_start(  553): [0,10561,99006,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:07:08.222 I/am_kill (  553): [0,10505,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10694]
+LOG 12-30 10:07:08.223 I/am_kill (  553): [0,10561,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:07:08.256 I/am_proc_died(  553): [0,10561,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:07:08.333 I/am_proc_start(  553): [0,10708,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:07:08.765 I/am_proc_start(  553): [0,10759,99007,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:07:12.313 I/am_kill (  553): [0,10708,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 10899]
+LOG 12-30 10:07:12.313 I/am_kill (  553): [0,10759,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,isolated not needed]
+LOG 12-30 10:07:12.332 I/am_proc_died(  553): [0,10759,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,0,10]
+LOG 12-30 10:07:12.405 I/am_proc_start(  553): [0,10914,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:07:16.457 I/am_kill (  553): [0,10914,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 11087]
+LOG 12-30 10:07:16.546 I/am_proc_start(  553): [0,11104,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+RESULT starts 2 of 2
+##[group]Terminate Emulator

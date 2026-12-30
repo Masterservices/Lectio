@@ -1,6 +1,6 @@
 """Incidents of the isolated engine, seen from outside on a rooted emulator.
 
-Usage: safe_check.py <before|calm|rest|drawing|opening|repeated|frozen|memory|leaving|starts> <folder of heavy PDFs> <results>
+Usage: safe_check.py <before|calm|rest|drawing|opening|repeated|frozen|memory|leaving|starts|neighbours> <folder of heavy PDFs> <results>
 "before" runs on the lab 0.3.2 as delivered. The others run on the temporary test package.
 """
 
@@ -357,6 +357,33 @@ def memory() -> None:
         check(f'{name}: {wanted}', good and peak < 700, f'process at most {peak} MB, phone free memory at least {least} MB | ink {level} | {text} | {found[:4]} | {after}')
 
 
+def neighbours() -> None:
+    """A page that fails between two good ones, the three on the screen: while it is tried again, then once it has failed."""
+    def look(name):
+        image = picture()[int(2340 * .165):2200]
+        shoot(name)
+        middle = image[:, 540].astype(int)
+        blue = int(((middle[:, 2] > 200) & (middle[:, 0] < 60)).sum())
+        grey = int((abs(middle - (241, 239, 246)).max(1) < 4).sum())
+        return blue, grey
+
+    page = round(1080 * 300 / 595)
+    good = 0
+    for turn in range(3):
+        mark = len(notes())
+        open_document('page-au-milieu')
+        asked = wait_note('page 2: MEMORY, asked again', mark, 60)
+        during = look('voisines-pendant')
+        failed = wait_note('page 2: MEMORY, error shown', mark, 60)
+        time.sleep(1)
+        after = look('voisines-apres')
+        # The first picture may come before the page is painted grey, or after it has failed: its blue page counts in any case.
+        fine = asked and failed and min(during[0], after[0]) > .9 * page and page * .5 < after[1] < 1.1 * page and 'Toucher' in state()
+        good += bool(fine)
+        say('  neighbours', turn + 1, f'page of {page} lines | blue and grey lines during {during}, after {after} |', state())
+    check('a page that fails leaves the pages around it as they are', good == 3, f'{good} of 3')
+
+
 def calm() -> None:
     """The same gestures without any incident, to know what the emulator does by itself."""
     open_document('scan')
@@ -452,10 +479,12 @@ def frozen() -> None:
     begin = time.time()
     for _ in range(3):
         swipe()
-    back = wait_note(r'page \d+: recovered', mark, 30)
+    # Either the page asked for was interrupted, or the freeze was seen just before it was asked for.
+    back = wait_note(r'page \d+: recovered|open again, at rest', mark, 30)
+    drawn = wait_until(lambda: quiet(state()) and ink() > 10, 10)
     say(f'  frozen at rest: page back {time.time() - begin:.1f} s after the swipe,', back.split('LABSAFE: ')[-1])
     time.sleep(2)
-    check('frozen at rest: next page shown', back and ink() > 10 and old not in adb('shell', 'ps', '-A', '-o', 'PID').split(), f'ink {ink()}, {state()}')
+    check('frozen at rest: next page shown', back and drawn and ink() > 10 and quiet(state()) and old not in adb('shell', 'ps', '-A', '-o', 'PID').split(), f'ink {ink()}, {state()}')
 
 
 part = sys.argv[1]
@@ -467,8 +496,8 @@ print('ANDROID', adb('shell', 'getprop ro.build.version.release; id -u').split()
 adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
 lab['wait_for']('Regarder un document|Tests', 90)
 adb('shell', 'am', 'force-stop', APP)
-needed = {'drawing': ['pages-lentes'], 'opening': ['ouverture-lente'], 'frozen': ['pages-lentes', 'ouverture-lente'],
-          'memory': [p.stem for p in HEAVY.glob('*.pdf') if p.stem != 'ouverture-lente']}.get(part, [])
+needed = {'drawing': ['pages-lentes'], 'neighbours': ['page-au-milieu'], 'opening': ['ouverture-lente'], 'frozen': ['pages-lentes', 'ouverture-lente'],
+          'memory': [p.stem for p in HEAVY.glob('*.pdf') if p.stem not in ('ouverture-lente', 'page-au-milieu')]}.get(part, [])
 place(*needed)
 adb('logcat', '-c')
 adb('logcat', '-b', 'events', '-c')

@@ -62,6 +62,8 @@ for side in (6000, 12000, 20000):  # 108 MB, 432 MB and 1.2 GB once decoded
     image = stream(zeros(side * side * 3, b'\x60'), f'/Type /XObject /Subtype /Image /Width {side} /Height {side} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode')
     document(f'lourd-image-{side}', stream(label + 'q 400 0 0 400 90 300 cm /I Do Q'), f'<< {font} /XObject << /I 6 0 R >> >>', extra=[image])
 document('lourd-contenu', stream(zeros(900 << 20, b' '), '/Filter /FlateDecode'), f'<< {font} >>')
+# The same between two light pages, the three on one screen: a page that fails must not touch the others.
+document('page-au-milieu', [stream('0 0 1 rg 0 0 595 300 re f'), stream(zeros(900 << 20, b' '), '/Filter /FlateDecode')], f'<< {font} >>', box='0 0 595 300')
 # Millions of small objects: many small requests, and not one large one.
 path = zlib.compress(('0 0 m 9 9 l 5 7 l S ' * 3_000_000).encode(), 9)
 document('lourd-traits', stream(path, '/Filter /FlateDecode'), f'<< {font} >>')

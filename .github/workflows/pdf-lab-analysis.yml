@@ -1,0 +1,58 @@
+name: PDF lab analysis
+
+# Watches the lab 0.3.2 that already exists. It builds no application and changes no engine.
+on:
+  push:
+    paths:
+      - 'prototypes/pdf-lab-analysis/**.py'
+      - '.github/workflows/pdf-lab-analysis.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: pdf-lab-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+        part: [incidents, kills, memory, display]
+        include:
+          - { api: 31, part: fonts }
+    name: ${{ matrix.part }}, API ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the existing lab 0.3.2
+        run: |
+          gh run download 52670183706 -R "$GITHUB_REPOSITORY" -n lectio-pdf-lab-apk
+          echo 'a5e99b35b93fe8702632ef20127f6083d49806a769a1826f591944bba5a5b744  lectio-pdf-lab.apk' | sha256sum -c -
+          pip install --quiet numpy
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          script: |
+            adb install lectio-pdf-lab.apk
+            if [ "${{ matrix.part }}" = fonts ]; then adb pull /system/fonts phone-fonts > /dev/null; else python3 prototypes/pdf-lab-analysis/watch.py ${{ matrix.part }}; fi
+      - name: The same drawing on a computer, with the fonts of the phone
+        if: matrix.part == 'fonts'
+        run: sh prototypes/pdf-lab-analysis/with_phone_fonts.sh phone-fonts

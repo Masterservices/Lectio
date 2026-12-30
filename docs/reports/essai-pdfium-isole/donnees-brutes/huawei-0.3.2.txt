@@ -1,0 +1,106 @@
+Labo PDF Lectio 0.3.2, essai PDFium isolé (PDFium 8230, limite 10 s)
+HUAWEI MAO-LX9N, Android 12 (API 31), arm64-v8a, 7646 Mo
+MAO-L29N 14.2.0.168(C10E2R3P1)
+
+== Processus isolé
+démarrage (processus + PDFium), ms : 73.5 + 80.8 | 85.2 + 10.1 | 82.9 + 10 | 73.4 + 9.8 | 87.8 + 9.9 | 96.3 + 11.4
+utilisateur isolé 99050 : oui
+lire un document de l’application : refusé (FileNotFoundException)
+lister ses fichiers : refusé (IllegalStateException)
+y écrire : refusé (FileNotFoundException)
+écrire dans son cache : refusé (FileNotFoundException)
+créer une connexion réseau : refusé (ErrnoException)
+
+== Même réponse que PDFium direct
+29 documents sur 29
+fichier absent : FILE_NOT_FOUND
+
+== Pixels différents de PDFium direct, %
+langues, page 1 : 0
+langues, page 2 : 0
+langues, page 3 : 0
+langues, page 4 : 0
+langues, page 5 : 0
+arabe, page 1 : 0
+arabe, page 2 : 0
+formulaire, page 1 : 0.87
+annotations, page 1 : 2.353
+transparence, page 1 : 8.447
+scans-varies, page 1 : 0
+scans-varies, page 2 : 0
+scans-varies, page 3 : 0
+scans-varies, page 4 : 0
+audit-formulaire, page 1 : 1.192
+audit-formulaire-reconstruire, page 1 : 1.856
+audit-annotations, page 1 : 0.568
+pdfium-annotations-1, page 1 : 0.453
+pdfium-annotations-2, page 1 : 0.354
+pdfium-plan, page 1 : 0
+pdfium-polices, page 1 : 1.322
+final-formulaire, page 1 : 1.917
+final-annotations, page 1 : 0.69
+scan, page 50 : 0
+asie-sans-police, page 1 : 0
+
+== Polices absentes du fichier : pixels de texte C / P / S
+Français : 3680 / 3717 / 3570
+Anglais : 5218 / 5228 / 5064
+Allemand : 2802 / 2831 / 2922
+Russe : 0 / 0 / 4727
+Russe gras : 0 / 0 / 2807
+Polonais : 1459 / 1467 / 3243
+Arabe : 0 / 0 / 1238
+
+== Du fichier fermé à la page 1 dessinée, ms : direct / isolé ; page seule : total, dont PDFium
+court : 26.8 / 35.8 ; 33.2, dont 23.1
+long : 24.9 / 39.3 ; 31.2, dont 22.4
+scan : 120.8 / 133.3 ; 126.6, dont 118.5
+langues : 22.8 / 49.9 ; 36.6, dont 27.3
+formulaire : 15.8 / 26.3 ; 22.7, dont 13.1
+pdfium-plan : 491.7 / 490.8 ; 486, dont 476.3
+
+== Incidents provoqués
+PDF piège sans affichage : TIMEOUT après 5081 ms, document suivant dessiné en 265 ms
+PDF piège à l’écran : TIMEOUT après 10178 ms, plus longue pause de l’écran 41 ms, ensuite page 1 affichée en 226 ms
+arrêts brutaux : STOPPED 222 | STOPPED 215 | STOPPED 167 | STOPPED 182 | STOPPED 218 | STOPPED 249 | STOPPED 215 | STOPPED 290 | STOPPED 171 | STOPPED 302 (ms pour redessiner)
+
+== PDF piège avec le moteur Android (C), dans l’application : bloqué, 20022 ms
+
+== Cycle de vie, PDFium isolé
+départ : application 96 Mo (native 19921 Ko), images 0 gardées sur 0 ; processus isolé 10 Mo (native 1782 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, 20 ouvertures et fermetures : application 98 Mo (native 20837 Ko), images 0 gardées sur 40 ; processus isolé 12 Mo (native 2865 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, tous les documents à la suite : application 98 Mo (native 21013 Ko), images 0 gardées sur 73 ; processus isolé 14 Mo (native 4041 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, 1 000 pages : application 99 Mo (native 21297 Ko), images 0 gardées sur 153 ; processus isolé 14 Mo (native 3957 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, 100 scans : application 99 Mo (native 21441 Ko), images 0 gardées sur 253 ; processus isolé 14 Mo (native 3829 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, 220 miniatures : application 99 Mo (native 21449 Ko), images 0 gardées sur 473 ; processus isolé 17 Mo (native 6215 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, 30 fermetures immédiates : application 99 Mo (native 22249 Ko), images 0 gardées sur 494 ; processus isolé 17 Mo (native 6159 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 1, navigation après réouverture : application 99 Mo (native 22693 Ko), images 0 gardées sur 516 ; processus isolé 16 Mo (native 5831 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, 20 ouvertures et fermetures : application 99 Mo (native 22285 Ko), images 0 gardées sur 556 ; processus isolé 17 Mo (native 6075 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, tous les documents à la suite : application 100 Mo (native 23589 Ko), images 0 gardées sur 589 ; processus isolé 17 Mo (native 6279 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, 1 000 pages : application 99 Mo (native 22257 Ko), images 0 gardées sur 669 ; processus isolé 17 Mo (native 6111 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, 100 scans : application 100 Mo (native 22901 Ko), images 0 gardées sur 769 ; processus isolé 17 Mo (native 5995 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, 220 miniatures : application 100 Mo (native 22917 Ko), images 0 gardées sur 989 ; processus isolé 17 Mo (native 6027 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, 30 fermetures immédiates : application 100 Mo (native 23669 Ko), images 0 gardées sur 1006 ; processus isolé 17 Mo (native 6187 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 2, navigation après réouverture : application 99 Mo (native 22493 Ko), images 0 gardées sur 1028 ; processus isolé 17 Mo (native 5943 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, 20 ouvertures et fermetures : application 100 Mo (native 23221 Ko), images 0 gardées sur 1068 ; processus isolé 17 Mo (native 6171 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, tous les documents à la suite : application 100 Mo (native 22677 Ko), images 0 gardées sur 1101 ; processus isolé 17 Mo (native 6423 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, 1 000 pages : application 101 Mo (native 22945 Ko), images 0 gardées sur 1181 ; processus isolé 17 Mo (native 6183 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, 100 scans : application 101 Mo (native 23389 Ko), images 0 gardées sur 1281 ; processus isolé 17 Mo (native 6091 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, 220 miniatures : application 101 Mo (native 23345 Ko), images 0 gardées sur 1501 ; processus isolé 17 Mo (native 6583 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, 30 fermetures immédiates : application 101 Mo (native 24217 Ko), images 0 gardées sur 1519 ; processus isolé 16 Mo (native 5947 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 3, navigation après réouverture : application 100 Mo (native 22825 Ko), images 0 gardées sur 1541 ; processus isolé 16 Mo (native 6239 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, 20 ouvertures et fermetures : application 99 Mo (native 23719 Ko), images 0 gardées sur 1581 ; processus isolé 16 Mo (native 6251 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, tous les documents à la suite : application 99 Mo (native 23055 Ko), images 0 gardées sur 1614 ; processus isolé 16 Mo (native 6451 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, 1 000 pages : application 99 Mo (native 23115 Ko), images 0 gardées sur 1694 ; processus isolé 16 Mo (native 6215 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, 100 scans : application 100 Mo (native 23839 Ko), images 0 gardées sur 1794 ; processus isolé 16 Mo (native 6223 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, 220 miniatures : application 100 Mo (native 23847 Ko), images 0 gardées sur 2014 ; processus isolé 17 Mo (native 7127 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, 30 fermetures immédiates : application 100 Mo (native 24583 Ko), images 0 gardées sur 2029 ; processus isolé 16 Mo (native 6555 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+passage 4, navigation après réouverture : application 99 Mo (native 23139 Ko), images 0 gardées sur 2051 ; processus isolé 17 Mo (native 6707 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 440 miniatures : application 99 Mo (native 23155 Ko), images 0 gardées sur 2491 ; processus isolé 17 Mo (native 6659 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 880 miniatures : application 99 Mo (native 23155 Ko), images 0 gardées sur 2931 ; processus isolé 17 Mo (native 6843 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 1320 miniatures : application 99 Mo (native 23155 Ko), images 0 gardées sur 3371 ; processus isolé 16 Mo (native 6707 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 1760 miniatures : application 99 Mo (native 23123 Ko), images 0 gardées sur 3811 ; processus isolé 16 Mo (native 6343 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 2200 miniatures : application 99 Mo (native 23123 Ko), images 0 gardées sur 4251 ; processus isolé 17 Mo (native 6495 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+sans affichage, 2640 miniatures : application 99 Mo (native 23255 Ko), images 0 gardées sur 4691 ; processus isolé 17 Mo (native 6659 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+après 60 s : application 99 Mo (native 23271 Ko), images 0 gardées sur 4691 ; processus isolé 17 Mo (native 6659 Ko), documents 0, champs 0, pages 0 ; PDF ouverts 0
+anomalies : aucune

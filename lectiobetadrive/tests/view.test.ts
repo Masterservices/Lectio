@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { bend, between, columnAt, homeScale, inside, nextStep, pageTyped, seenPart, turnsPage, zoomAt, zoomSteps } from '@/core/view';
+import { between, columnAt, homeScale, inside, nextStep, pageTyped, seenPart, turnsPage, zoomAt, zoomSteps } from '@/core/view';
 
 const page = { width: 595, height: 842 };
 const phone = { left: 0, top: 60, width: 360, height: 560 };
@@ -39,12 +39,6 @@ describe('a page that is looked at', () => {
     expect(turnsPage(-40, -0.8, 360)).toBe(true);
     expect(turnsPage(-40, 0.8, 360)).toBe(false);
     expect(turnsPage(-40, 0, 360)).toBe(false);
-  });
-
-  test('a glass keeps the size of the page at its edge', () => {
-    expect(bend(0, 3)).toBe(1);
-    expect(bend(1, 3)).toBe(3);
-    expect(bend(0.4, 3)).toBeGreaterThan(bend(0.2, 3));
   });
 
   test('steps go from any value to the next one', () => {

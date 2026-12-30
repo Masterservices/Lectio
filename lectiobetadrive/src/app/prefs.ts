@@ -51,6 +51,8 @@ export interface Prefs extends ReadingSettings {
   enlarge: 'zoom' | 'glass';
   glassPower: number;
   glassShape: 'round' | 'wide';
+  /** How much the glass that follows the reading enlarges the words. */
+  lensPower: number;
   step: Step;
   goalMinutes: number;
   welcomed: boolean;
@@ -86,6 +88,7 @@ export const defaults: Prefs = {
   enlarge: 'zoom',
   glassPower: 2,
   glassShape: 'round',
+  lensPower: 1.75,
   step: 'sentence',
   goalMinutes: 15,
   welcomed: false,
@@ -100,7 +103,7 @@ const oneOf = (...values: unknown[]) => (value: unknown) => values.includes(valu
 const isBoolean = (value: unknown) => typeof value === 'boolean';
 
 const valid: { [K in keyof Prefs]: (value: unknown) => boolean } = {
-  mode: oneOf('classic', 'rsvp', 'groups', 'wave', 'finger'),
+  mode: oneOf('classic', 'rsvp', 'groups', 'wave', 'finger', 'lens'),
   wpm: between(SLOWEST, FASTEST),
   tempo: isBoolean,
   pivot: isBoolean,
@@ -124,6 +127,7 @@ const valid: { [K in keyof Prefs]: (value: unknown) => boolean } = {
   enlarge: oneOf('zoom', 'glass'),
   glassPower: between(1.5, 4),
   glassShape: oneOf('round', 'wide'),
+  lensPower: between(1.5, 2.5),
   step: oneOf('sentence', 'paragraph', 'section'),
   goalMinutes: between(5, 240),
   welcomed: isBoolean,

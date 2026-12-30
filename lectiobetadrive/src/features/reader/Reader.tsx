@@ -46,7 +46,7 @@ import { lineGradient } from './gradient';
 import { BreakCard, EndCard, WaitCard, WholeCard } from './HaltCards';
 import { guides, PageStage } from './PageStage';
 import { QuizSheet } from './QuizSheet';
-import { AdaptiveSettings, ComfortSettings, FingerSettings, modes, ModeTabs, PageSettings, Profiles, SpeedSlider } from './ReadingSettings';
+import { AdaptiveSettings, ComfortSettings, FingerSettings, LensSettings, modes, ModeTabs, PageSettings, Profiles, SpeedSlider } from './ReadingSettings';
 import { RiverStage } from './RiverStage';
 import { SearchSheet } from './SearchSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
@@ -285,6 +285,7 @@ function Reading({ open }: { open: OpenBook }) {
               trail={p.trail}
               rise={guide === 'marker' ? p.fingerRise : p.rise}
               marker={p.marker}
+              lensPower={p.lensPower}
               wordStarts={p.wordStarts}
               gradient={p.gradient}
               spotlight={p.spotlight}
@@ -326,6 +327,7 @@ function Reading({ open }: { open: OpenBook }) {
         <h2>{t('adaptive')}</h2>
         <AdaptiveSettings />
         <FingerSettings />
+        <LensSettings />
         <button type="button" className="link" onClick={() => show('settings')}>
           <SlidersHorizontal size={18} /> {t('readingSettings')}
         </button>
@@ -358,6 +360,7 @@ function Reading({ open }: { open: OpenBook }) {
         <Sheet title={t('readingSettings')} onClose={close}>
           <Profiles />
           <FingerSettings />
+          <LensSettings />
           <AdaptiveSettings details />
           <PageSettings />
           <ComfortSettings />

@@ -1,15 +1,19 @@
 import type { ReadingEngine } from '@/core/engine';
 import { Finger } from '@/core/finger';
+import { isWholeBlock } from '@/core/tokenize';
 import { distanceAt, ease, lengthOf, type LineMap, waveAt } from '@/core/trace';
 
 import { Ink } from './Ink';
 import { Light } from './Light';
+import { LineGlass } from './LineGlass';
 import { lineOfWord, wordAtPoint, wordLines } from './textRects';
 import { calm } from './useEngine';
 
 export interface GuideLook {
-  /** What follows the reading: the point alone, the phrase lit up as well, or a highlighter. */
-  guide: 'point' | 'phrase' | 'marker';
+  /** What follows the reading: the point alone, the phrase lit up as well, a highlighter, or a glass. */
+  guide: 'point' | 'phrase' | 'marker' | 'lens';
+  /** How much the glass enlarges. */
+  lens: number;
   /** Draw the orange point. */
   point: boolean;
   /** The point rides a wave and leaves it under the words. */
@@ -65,6 +69,7 @@ export class PageGuide {
   private readonly finger: Finger;
   private readonly ink = new Ink();
   private readonly light: Light;
+  private readonly glass: LineGlass;
   private readonly point = document.createElement('span');
   private readonly veils = [document.createElement('span'), document.createElement('span')] as const;
   private readonly unsubscribe: () => void;
@@ -100,6 +105,7 @@ export class PageGuide {
     this.engine = engine;
     this.parts = parts;
     this.light = new Light(parts.under);
+    this.glass = new LineGlass(parts.page);
     this.finger = new Finger(
       { lineOf: this.lineAt, word: () => engine.word, seen: this.seen },
       {
@@ -147,6 +153,7 @@ export class PageGuide {
     page.style.paddingTop = `${Math.round(Math.max(above, 10))}px`;
     page.style.paddingBottom = `${Math.round(height * (1 - EYE))}px`;
 
+    if (look.guide === 'lens') this.glass.measure(look.lens);
     const was = this.line;
     this.lines.clear();
     const now = performance.now();
@@ -154,6 +161,7 @@ export class PageGuide {
     const line = this.lineAt(word);
     if (!line) return;
     this.line = line;
+    if (look.guide === 'lens') this.hold(line);
     if (was && !fresh && was.from === line.from) return this.shift(line.top - was.top, word);
 
     this.climb = null;
@@ -176,7 +184,7 @@ export class PageGuide {
     const { over } = this.parts;
     this.look = look;
     this.ink.take(look.guide === 'marker' ? 'fluo' : look.trail ? 'wave' : null);
-    over.replaceChildren(this.ink.layer, ...(look.spotlight ? this.veils : []), ...(look.point ? [this.point] : []));
+    over.replaceChildren(this.ink.layer, ...(look.spotlight ? this.veils : []), ...(look.guide === 'lens' ? [this.glass.element] : []), ...(look.point ? [this.point] : []));
   }
 
   /** Paragraphs were added or removed above the line: everything moves with it, and nothing on the screen. */
@@ -197,6 +205,12 @@ export class PageGuide {
     this.ink.redraw(word, this.lineAt);
     this.putOut();
     this.draw(performance.now());
+  }
+
+  private hold(line: LineMap) {
+    const { model } = this.engine;
+    const block = model.block[line.from]!;
+    this.glass.hold(line, block, isWholeBlock(model.blocks[block]!));
   }
 
   /** The light is drawn again on the lines as they are now. */
@@ -287,6 +301,7 @@ export class PageGuide {
     const line = before && word >= before.from && word < before.to ? before : this.lineAt(word);
     if (!line) return false;
     this.line = line;
+    if (look.guide === 'lens' && line !== before) this.hold(line);
     const starting = engine.playing && !this.playing;
     this.playing = engine.playing;
     if (line === before) {
@@ -307,7 +322,9 @@ export class PageGuide {
     this.along = along;
 
     let x = line.start + line.side * along;
-    let y = line.base + (look.trail && look.guide !== 'marker' ? waveAt(line, along) : 0);
+    // On the rim of the glass, the point only goes sideways.
+    const rim = look.guide === 'lens' ? this.glass.height / 2 : 0;
+    let y = rim ? this.glass.middle + rim : line.base + (look.trail && look.guide !== 'marker' ? waveAt(line, along) : 0);
     let covered = along;
     let faint = 0;
     if (this.glide) {
@@ -333,6 +350,7 @@ export class PageGuide {
     }
 
     this.ink.reach(covered);
+    if (rim) this.glass.move(x, y - rim);
     this.point.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
     // The pen is up while the point comes back.
     this.point.style.opacity = (1 - faint * 0.55).toFixed(2);

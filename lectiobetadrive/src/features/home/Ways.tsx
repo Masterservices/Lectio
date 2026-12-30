@@ -121,6 +121,7 @@ function Example({ model, mode, playing }: { model: TextModel; mode: ReadingMode
       trail
       rise={mode === 'finger' ? 3 : 1}
       marker="yellow"
+      lensPower={1.75}
       wordStarts={false}
       gradient={false}
       spotlight={false}

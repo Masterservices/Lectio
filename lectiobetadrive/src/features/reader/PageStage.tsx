@@ -7,6 +7,7 @@ import { splitStart } from '@/core/pivot';
 import { splitWords } from '@/core/tokenize';
 import type { Block } from '@/core/types';
 
+import { lensLine } from './LineGlass';
 import { PageGuide, type GuideLook } from './PageGuide';
 import { Passage } from './Passage';
 import { useEngine, useModel } from './useEngine';
@@ -40,7 +41,12 @@ const around = (blocks: Block[], block: number): Range => ({
 });
 
 /** What follows the reading: a point, the phrase lit up, or a highlighter under the finger. */
-export const guides: Record<'classic' | 'groups' | 'finger', GuideLook['guide']> = { classic: 'point', groups: 'phrase', finger: 'marker' };
+export const guides: Record<'classic' | 'groups' | 'finger' | 'lens', GuideLook['guide']> = {
+  classic: 'point',
+  groups: 'phrase',
+  finger: 'marker',
+  lens: 'lens',
+};
 
 interface Props {
   engine: ReadingEngine;
@@ -52,6 +58,7 @@ interface Props {
   /** Lines read before the text moves up. */
   rise: 1 | 3;
   marker: Prefs['marker'];
+  lensPower: number;
   wordStarts: boolean;
   gradient: boolean;
   spotlight: boolean;
@@ -60,7 +67,7 @@ interface Props {
 }
 
 export function PageStage(props: Props) {
-  const { engine, guide, textSize, spacing, pivot, trail, rise, marker, wordStarts, gradient, spotlight, colors } = props;
+  const { engine, guide, textSize, spacing, pivot, trail, rise, marker, lensPower, wordStarts, gradient, spotlight, colors } = props;
   const model = useModel(engine);
   const block = useEngine(engine, (e) => e.block);
   const moving = useEngine(engine, (e) => e.playing || e.led);
@@ -73,7 +80,10 @@ export function PageStage(props: Props) {
   const drawing = useRef<PageGuide | null>(null);
   const shape = useShape(scroller);
   const [range, setRange] = useState(() => around(model.blocks, block));
-  const lineHeight = Math.round(textSize * lineHeights[spacing] * (model.direction === 'rtl' ? 1.12 : 1));
+  const comfortable = Math.round(textSize * lineHeights[spacing] * (model.direction === 'rtl' ? 1.12 : 1));
+  const lens = guide === 'lens' ? lensPower : 1;
+  // Arabic letters are drawn a little larger.
+  const lineHeight = lens > 1 ? Math.max(comfortable, lensLine(textSize * (model.direction === 'rtl' ? 1.2 : 1), lens)) : comfortable;
 
   // The text has changed, or the current place left the drawn part, or has gone far down in it.
   if (range.blocks !== model.blocks || block < range.from || block >= range.to || (moving && block - range.from > 90)) {
@@ -88,9 +98,9 @@ export function PageStage(props: Props) {
 
   useLayoutEffect(() => {
     const point = guide !== 'phrase' || pivot;
-    const letters = [shape, textSize, wordStarts, furniture].join();
-    drawing.current!.layout({ guide, point, trail: trail && point, rise, spotlight, pitch: lineHeight, letters });
-  }, [engine, guide, pivot, trail, rise, spotlight, lineHeight, range, shape, textSize, wordStarts, furniture]);
+    const letters = [shape, textSize, wordStarts, furniture, gradient, colors].join();
+    drawing.current!.layout({ guide, point, trail: trail && point, rise, spotlight, lens, pitch: lineHeight, letters });
+  }, [engine, guide, pivot, trail, rise, spotlight, lens, lineHeight, range, shape, textSize, wordStarts, furniture, gradient, colors]);
 
   const grow = () => {
     const view = scroller.current!;

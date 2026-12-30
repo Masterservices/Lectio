@@ -17,7 +17,7 @@ import {
 import { calm } from '@/features/reader/useEngine';
 import type { PageViewer } from '@/import/pdf';
 
-import { drawUnderGlass, formOf, type GlassForm, type GlassShape } from './glass';
+import { formOf, type GlassForm, type GlassShape } from './glass';
 
 export type Tool = 'zoom' | 'glass';
 
@@ -57,6 +57,10 @@ interface Sheet {
   whole: Picture | null;
   /** What is on the screen, drawn again at the size it has there. */
   sharp: Picture | null;
+  /** The same page under the glass, with its own copy of the whole drawing. */
+  under: HTMLElement;
+  copy: Picture | null;
+  copyOf: Picture | null;
   /** Middle of its column of text, once it was looked for. */
   middle: number | null;
 }
@@ -148,9 +152,8 @@ export class PageDesk {
   private turning: 1 | -1 | 0 = 0;
 
   private enlarging: Enlarging = { tool: 'zoom', power: 2, shape: 'round' };
-  private readonly glass: { element: HTMLElement; canvas: HTMLCanvasElement; form: GlassForm; at: Point; lean: number };
+  private readonly glass: { element: HTMLElement; handle: HTMLElement; form: GlassForm; at: Point; lean: number };
   private lens: (Picture & { page: number }) | null = null;
-  private ground = '#fff';
 
   private readonly fingers = new Map<number, Point>();
   private gesture: Gesture | null = null;
@@ -177,18 +180,19 @@ export class PageDesk {
     this.page = clamp(1, start.page, viewer.pages);
     this.side = start.rtl ? -1 : 1;
     this.bars = start.bars;
-    this.sheets = [0, 1, 2].map(() => {
-      const cell = element('desk-cell', root);
-      const leaf = element('desk-leaf', cell);
-      return { page: 0, cell, leaf, label: element('desk-number', leaf), size: { width: 595, height: 842 }, whole: null, sharp: null, middle: null };
-    });
     const glass = element('glass', root);
-    element('glass-handle', glass);
-    const canvas = document.createElement('canvas');
-    glass.append(canvas);
+    const handle = element('glass-handle', glass);
+    const window = element('glass-window', glass);
     element('glass-shine', glass);
     glass.hidden = true;
-    this.glass = { element: glass, canvas, form: formOf('round', { width: 360, height: 640 }), at: { x: 0, y: 0 }, lean: 0 };
+    this.sheets = [0, 1, 2].map(() => {
+      const cell = element('desk-cell', root);
+      const under = element('glass-page', window);
+      const leaf = element('desk-leaf', cell);
+      return { page: 0, cell, leaf, label: element('desk-number', leaf), size: { width: 595, height: 842 }, whole: null, sharp: null, under, copy: null, copyOf: null, middle: null };
+    });
+    root.append(glass);
+    this.glass = { element: glass, handle, form: formOf('round', { width: 360, height: 640 }), at: { x: 0, y: 0 }, lean: 0 };
 
     root.addEventListener('pointerdown', this.down);
     root.addEventListener('pointermove', this.move);
@@ -214,12 +218,12 @@ export class PageDesk {
     this.root.removeEventListener('pointercancel', this.cancel);
     this.root.removeEventListener('contextmenu', this.menu);
     this.root.removeEventListener('wheel', this.wheel);
-    for (const { whole, sharp } of this.sheets) {
+    for (const { whole, sharp, copy } of this.sheets) {
       discard(whole);
+      discard(copy);
       discard(sharp);
     }
     discard(this.lens);
-    this.glass.canvas.width = 0;
     this.root.replaceChildren();
   }
 
@@ -298,6 +302,10 @@ export class PageDesk {
     if (!on) {
       discard(this.lens);
       this.lens = null;
+      for (const sheet of this.sheets) {
+        discard(sheet.copy);
+        sheet.copy = sheet.copyOf = null;
+      }
     }
     this.wake();
   }
@@ -365,7 +373,8 @@ export class PageDesk {
     if (sheet.page) this.viewer.forget(sheet.page);
     discard(sheet.whole);
     discard(sheet.sharp);
-    Object.assign(sheet, { page, whole: null, sharp: null, middle: null });
+    discard(sheet.copy);
+    Object.assign(sheet, { copy: null, copyOf: null, page, whole: null, sharp: null, middle: null });
     if (!page) return;
     const { size } = this.sheets.find((other) => other !== sheet && this.sizes.has(other.page)) ?? sheet;
     this.fit(sheet, this.sizes.get(page) ?? size);
@@ -388,6 +397,7 @@ export class PageDesk {
   private fit(sheet: Sheet, size: Size) {
     sheet.size = size;
     Object.assign(sheet.leaf.style, { width: `${size.width}px`, height: `${size.height}px` });
+    Object.assign(sheet.under.style, { width: `${size.width}px`, height: `${size.height}px` });
     sheet.label.style.fontSize = `${size.width * 0.17}px`;
   }
 
@@ -398,7 +408,6 @@ export class PageDesk {
   private wake() {
     if (this.frame) return;
     this.last = performance.now();
-    if (this.enlarging.tool === 'glass') this.ground = getComputedStyle(this.root).backgroundColor;
     this.frame = requestAnimationFrame(this.loop);
   }
 
@@ -509,21 +518,15 @@ export class PageDesk {
       sheet.cell.style.transform = `translate3d(${round(offset)}px, 0, 0)`;
       sheet.leaf.style.transform = `translate(${round(x)}px, ${round(y)}px) scale(${scale})`;
     }
-    if (this.enlarging.tool === 'glass') this.drawGlass();
+    if (this.enlarging.tool === 'glass') this.placeGlass(round);
   }
 
   /* Glass ----------------------------------------------------------------------------- */
 
-  private get dots(): number {
-    return Math.min(window.devicePixelRatio || 1, 3);
-  }
-
   private cut() {
-    const { glass, dots } = this;
+    const { glass } = this;
     const form = formOf(this.enlarging.shape, this.screen);
     glass.form = form;
-    glass.canvas.width = Math.round(form.width * dots);
-    glass.canvas.height = Math.round(form.height * dots);
     glass.element.dataset.shape = this.enlarging.shape;
     Object.assign(glass.element.style, {
       width: `${form.width}px`,
@@ -532,36 +535,36 @@ export class PageDesk {
     });
   }
 
-  private drawGlass() {
-    const { form, canvas, at, element: box } = this.glass;
-    box.style.transform = `translate3d(${(at.x - form.width / 2).toFixed(1)}px, ${(at.y - form.height / 2).toFixed(1)}px, 0)`;
-    const context = canvas.getContext('2d', { alpha: false })!;
-    const unit = canvas.width / form.width;
-    context.setTransform(unit, 0, 0, unit, canvas.width / 2, canvas.height / 2);
-    context.fillStyle = this.ground;
-    context.fillRect(-form.width / 2, -form.height / 2, form.width, form.height);
-    const sheets = this.sheets.filter((sheet) => sheet.page > 0 && Math.abs(this.offsetOf(sheet)) < this.screen.width + form.width);
-    drawUnderGlass(context, form, this.enlarging.power, () => {
-      for (const sheet of sheets) this.drawSheet(context, sheet);
-    });
+  /** The glass and the pages under it only slide: nothing is drawn while it moves. */
+  private placeGlass(round: (value: number) => number) {
+    const { form, at, element: box } = this.glass;
+    const { power } = this.enlarging;
+    box.style.transform = `translate3d(${round(at.x - form.width / 2)}px, ${round(at.y - form.height / 2)}px, 0)`;
+    for (const sheet of this.sheets) {
+      const { under, page } = sheet;
+      const offset = this.offsetOf(sheet);
+      const shown = page > 0 && Math.abs(offset) < this.screen.width + form.width;
+      under.style.visibility = shown ? '' : 'hidden';
+      if (!shown) continue;
+      const { scale, x, y } = page === this.page ? this.view : this.rest(sheet);
+      const left = round(form.width / 2 + (offset + x - at.x) * power);
+      const top = round(form.height / 2 + (y - at.y) * power);
+      under.style.transform = `translate3d(${left}px, ${top}px, 0) scale(${scale * power})`;
+      if (sheet.copyOf !== sheet.whole) this.copy(sheet);
+      // One drawing is enough for the browser to move.
+      if (sheet.copy) sheet.copy.canvas.style.visibility = this.lens?.page === page && contains(this.lens.box, seenPart(this.view, sheet.size, this.screen) ?? this.lens.box) ? 'hidden' : '';
+    }
   }
 
-  private drawSheet(context: CanvasRenderingContext2D, sheet: Sheet) {
-    const { at } = this.glass;
-    const { page, size, whole } = sheet;
-    const { scale, x, y } = page === this.page ? this.view : this.rest(sheet);
-    const lens = this.lens?.page === page ? this.lens : null;
-    context.save();
-    context.translate(this.offsetOf(sheet) + x - at.x, y - at.y);
-    context.scale(scale, scale);
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, size.width, size.height);
-    for (const picture of [whole, lens]) {
-      if (!picture) continue;
-      const { canvas, box } = picture;
-      context.drawImage(canvas, box.left, box.top, canvas.width / picture.scale, canvas.height / picture.scale);
-    }
-    context.restore();
+  /** A canvas cannot be in two places: the glass has its own one, seen until the fine drawing comes. */
+  private copy(sheet: Sheet) {
+    const { whole, under } = sheet;
+    sheet.copyOf = whole;
+    discard(sheet.copy);
+    sheet.copy = whole && { ...whole, canvas: duplicate(whole.canvas) };
+    if (!sheet.copy) return;
+    put(sheet.copy);
+    under.prepend(sheet.copy.canvas);
   }
 
   /** The handle lags a little behind, like something that has a weight. */
@@ -570,7 +573,7 @@ export class PageDesk {
     const lean = Math.abs(glass.lean) < 0.1 ? 0 : glass.lean * Math.exp(-elapsed / 130);
     if (lean === glass.lean) return false;
     glass.lean = lean;
-    glass.element.style.setProperty('--lean', `${lean.toFixed(1)}deg`);
+    glass.handle.style.transform = `rotate(${lean.toFixed(1)}deg)`;
     return true;
   }
 
@@ -912,6 +915,8 @@ export class PageDesk {
         if (!ready) return { kind: 'lens', sheet: front, page: front.page, scale: fine, box: seen };
       }
     }
+    // The next pages wait until the finger has left the glass: it must not stop on the way.
+    if (this.gesture?.kind === 'glass') return null;
     const near = [this.page + 1, this.page - 1].map((page) => this.sheets.find((sheet) => sheet.page === page));
     for (const sheet of near) {
       const job = sheet && lacking(sheet);
@@ -967,21 +972,14 @@ export class PageDesk {
   }
 
   private show({ kind, sheet, page, scale, box }: Job, aside: HTMLCanvasElement) {
-    const canvas = document.createElement('canvas');
-    canvas.width = aside.width;
-    canvas.height = aside.height;
-    canvas.getContext('2d', { alpha: false })!.drawImage(aside, 0, 0);
+    const canvas = duplicate(aside);
     const picture: Picture = { canvas, box, scale };
+    put(picture);
     if (kind === 'lens') {
       discard(this.lens);
       this.lens = { ...picture, page };
+      sheet.under.append(canvas);
     } else {
-      Object.assign(canvas.style, {
-        left: `${box.left}px`,
-        top: `${box.top}px`,
-        width: `${canvas.width / scale}px`,
-        height: `${canvas.height / scale}px`,
-      });
       // The page as a whole stays under the part that is drawn again.
       if (kind === 'whole') sheet.label.after(canvas);
       else sheet.leaf.append(canvas);
@@ -991,6 +989,24 @@ export class PageDesk {
     }
     this.wake();
   }
+}
+
+function duplicate(source: HTMLCanvasElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  canvas.getContext('2d', { alpha: false })!.drawImage(source, 0, 0);
+  return canvas;
+}
+
+/** Gives a drawing its place on the page. */
+function put({ canvas, box, scale }: Picture) {
+  Object.assign(canvas.style, {
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${canvas.width / scale}px`,
+    height: `${canvas.height / scale}px`,
+  });
 }
 
 const nameOf = ({ kind, page, scale, box }: Job) =>

@@ -17,6 +17,7 @@ import {
   Puzzle,
   Waves,
   Zap,
+  ZoomIn,
 } from 'lucide-react';
 
 import {
@@ -38,13 +39,14 @@ import { Segments, Slider, SwitchRow } from '@/ui/controls';
 
 import './settings.css';
 
-export const modeIcons = { classic: BookOpen, rsvp: Eye, groups: LayoutGrid, wave: Waves, finger: Hand };
+export const modeIcons = { classic: BookOpen, rsvp: Eye, groups: LayoutGrid, wave: Waves, finger: Hand, lens: ZoomIn };
 export const modes: { value: ReadingMode; label: MessageKey; detail: MessageKey }[] = [
   { value: 'classic', label: 'classic', detail: 'classicDetail' },
   { value: 'rsvp', label: 'rsvp', detail: 'rsvpDetail' },
   { value: 'groups', label: 'groupsMode', detail: 'groupsDetail' },
   { value: 'wave', label: 'wave', detail: 'waveDetail' },
   { value: 'finger', label: 'finger', detail: 'fingerDetail' },
+  { value: 'lens', label: 'lens', detail: 'lensDetail' },
 ];
 
 const set = (patch: Partial<Prefs>) => prefs.set(patch);
@@ -184,6 +186,27 @@ export function FingerSettings() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** What only reading with the glass uses. */
+export function LensSettings() {
+  const { t, number } = useI18n();
+  const { mode, lensPower } = usePrefs();
+  if (mode !== 'lens') return null;
+  return (
+    <div className="settings-block">
+      <h3 className="settings-title">
+        <ZoomIn size={21} /> {t('lensPower')}
+      </h3>
+      <Segments
+        soft
+        label={t('lensPower')}
+        value={String(lensPower)}
+        onChange={(power) => set({ lensPower: Number(power) })}
+        options={[1.5, 1.75, 2, 2.5].map((power) => ({ value: String(power), label: `×${number(power)}` }))}
+      />
     </div>
   );
 }

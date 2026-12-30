@@ -77,8 +77,10 @@ The "Pages" tab shows the real pages of a PDF (`src/features/pages`, geometry in
 
 - Pages are turned by hand: swipe, arrows, a tap on an edge, the slider, or a typed number. They follow the direction of the book.
 - Plain zoom: pinch, buttons, or a double tap that fits the column of text to the screen.
-- Magnifier: a round or wide glass over a page that stays whole. Its edge bends the page.
+- Magnifier: a round or wide glass over a page that stays whole. The enlarged page is drawn once, then only slides under the glass.
 - Turning pages moves the reading place. A message offers to go back.
+
+The "Loupe" reading mode (`LineGlass.ts`) is another glass: it follows the reading along the lines of the text, at the chosen speed.
 
 During a pause, the page lights up the sentence, paragraph or section that the two arrows would leave. A book without titles has no "Section" choice.
 

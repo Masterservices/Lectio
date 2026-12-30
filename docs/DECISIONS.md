@@ -42,6 +42,7 @@
 | D-038 | 2026-12-30 | In the web edition, recognise the text of scanned PDFs (OCR) with Tesseract, compiled for the browser. It is optional and runs on the device. Chosen after measuring speed, the five languages and old browsers, as the master specification asks: scribe.js is under AGPL, PaddleOCR is much heavier. The mobile app is not concerned | Requested by the user |
 | D-039 | 2026-12-30 | In the web edition, the original pages of a PDF have their own full-screen view, turned by hand, with a plain zoom or a magnifying glass. Turning pages moves the reading place, and the reader can go back | Requested by the user |
 | D-040 | 2026-12-30 | In the web edition, show on the page which sentence, paragraph or section the arrows move by, and hide "Section" when a book has no titles | The user saw no difference between the three choices |
+| D-041 | 2026-12-30 | In the web edition, magnifiers slide a drawing made once, without a bent edge: redrawing it on every frame was jerky and cut the letters. A sixth reading mode, "Loupe", moves a glass along the lines at the chosen speed | Requested by the user after trying it |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

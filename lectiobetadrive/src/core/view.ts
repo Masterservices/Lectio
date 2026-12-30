@@ -1,4 +1,4 @@
-/** A page that is looked at: how large it is, where it stands, and how a glass bends it. */
+/** A page that is looked at: how large it is, and where it stands. */
 
 export interface Point {
   x: number;
@@ -79,12 +79,6 @@ export const contains = (outer: Box, { left, top, width, height }: Box, slack = 
 /** Whether the page turns when the finger leaves it: it went far enough, or fast enough (pixels per ms). */
 export const turnsPage = (moved: number, speed: number, width: number) =>
   Math.abs(moved) > width * 0.3 || (Math.abs(moved) > 20 && moved * speed > 0 && Math.abs(speed) > 0.3);
-
-/**
- * How much a glass enlarges, from its edge (0) to where it becomes even (1). At the edge the page
- * keeps its size and goes on around the glass: it bulges, and nothing is hidden.
- */
-export const bend = (depth: number, power: number) => 1 + (power - 1) * Math.sin((Math.min(depth, 1) * Math.PI) / 2) ** 0.8;
 
 /** Steps of the buttons that enlarge and reduce. */
 export const zoomSteps = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, CLOSEST];

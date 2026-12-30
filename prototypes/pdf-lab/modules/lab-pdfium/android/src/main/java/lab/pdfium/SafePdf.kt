@@ -8,8 +8,10 @@ import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import java.io.File
+import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.asCoroutineDispatcher
 import lab.pdfium.SafeSession.Companion.note
 import lab.probe.LabException
@@ -29,12 +31,15 @@ object SafePdf {
   /** Within a minute: more ends than this, and nothing is tried again unless the person asks. */
   private const val RETRIES_PER_MINUTE = 8
   private const val IDLE_RESTARTS_PER_MINUTE = 3
+  /** While a document is on the screen, the process is asked this often whether it still answers. */
+  private const val WATCH_S = 5L
   private const val MOST_PAGES = 0xFFFFF // The limit of PDFium itself.
 
   @Volatile var limitMs = LIMIT_MS
   lateinit var context: Context
 
-  private val executor = Executors.newSingleThreadExecutor { Thread(it, "lab-safe") }
+  private val executor = Executors.newSingleThreadScheduledExecutor { Thread(it, "lab-safe") }
+    .also { it.scheduleWithFixedDelay(::watch, WATCH_S, WATCH_S, TimeUnit.SECONDS) }
   val dispatcher = executor.asCoroutineDispatcher()
 
   private var session: SafeSession? = null
@@ -96,14 +101,35 @@ object SafePdf {
   private fun recover(lost: SafeSession) {
     if (session !== lost) return // Already seen by the request that was waiting.
     drop(lost, "STOPPED, at rest")
+    reopen()
+  }
+
+  /** A process frozen while nobody asks for a page gives no other sign: without this, it would stay until the next page. */
+  private fun watch() {
+    val on = session
+    if (on == null || !on.alive || !shown()) return
+    try {
+      call(on, SafePdfService.PING) {}
+    } catch (error: LabException) {
+      if (error.code in INTERRUPTIONS) reopen()
+    }
+  }
+
+  private fun shown(): Boolean {
     val state = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
-    if (reading.isEmpty() || state.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) return
+    return reading.isNotEmpty() && state.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+  }
+
+  private fun reopen() {
+    if (!shown()) return
     if (recentEnds() > IDLE_RESTARTS_PER_MINUTE) return note("too many ends: waiting for the next page")
     try {
       val fresh = whileNeeded(visiting()) { open(reading) }
       note("session ${fresh.number}: document open again, at rest")
     } catch (error: LabException) {
       note("document not open again: ${error.code}")
+    } catch (error: IOException) { // The file is no longer there.
+      note("document not open again: ${error.javaClass.simpleName}")
     }
   }
 

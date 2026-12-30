@@ -32,6 +32,7 @@ class SafePdfService : Service() {
     const val CRASH = 8
     /** From here to the application. */
     const val ANSWER = 9
+    const val PING = 10
     private const val SIGN_MS = 200L
     const val DONE = 0
     const val FAILED = -1
@@ -68,7 +69,7 @@ class SafePdfService : Service() {
   /** The application never waits inside a call: it gives a binder to receive the answer. */
   override fun onBind(intent: Intent): IBinder = object : Binder() {
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-      if (code !in START..CRASH) return super.onTransact(code, data, reply, flags)
+      if (code !in START..CRASH && code != PING) return super.onTransact(code, data, reply, flags)
       val asker = data.readStrongBinder() ?: return false
       val result = Parcel.obtain()
       synchronized(this@SafePdfService) {
@@ -112,6 +113,7 @@ class SafePdfService : Service() {
         reply.writeInt(Process.myPid())
         reply.writeDouble((System.nanoTime() - start) / 1e6)
       }
+      PING -> reply.writeInt(DONE)
       OPEN -> {
         close()
         file = ParcelFileDescriptor.CREATOR.createFromParcel(data)

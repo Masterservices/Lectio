@@ -79,4 +79,5 @@ int main(int count, char** args) {
     }
   }
   (void)own;
+  printf("fonts of the lab in memory: %.1f KB\n", font_bytes / 1024.);
 }

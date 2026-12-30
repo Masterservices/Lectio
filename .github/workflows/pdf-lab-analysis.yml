@@ -23,9 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [31, 34]
-        part: [incidents, kills, memory, display]
+        # Incidents and memory: done in run of commit 47cccdb.
         include:
+          - { api: 31, part: kills }
+          - { api: 34, part: kills }
+          - { api: 34, part: display }
           - { api: 31, part: fonts }
     name: ${{ matrix.part }}, API ${{ matrix.api }}
     steps:
@@ -57,3 +59,6 @@ jobs:
       - name: The same drawing on a computer, with the fonts of the phone
         if: matrix.part == 'fonts'
         run: sh prototypes/pdf-lab-analysis/with_phone_fonts.sh phone-fonts
+      - name: Picture of the screen
+        if: matrix.part == 'kills'
+        run: ffmpeg -v error -i blank.png -vf scale=432:-1 -q:v 5 blank.jpg && echo "PICTURE $(base64 -w0 blank.jpg)"

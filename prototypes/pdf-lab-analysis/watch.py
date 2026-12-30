@@ -141,18 +141,27 @@ def kills() -> None:
     time.sleep(2)
     app, before = pid(), picture()
     say('READER', 'application', app, 'isolated', service(), 'ink', ink(before), 'files', files(app))
-    old = service()
-    adb('shell', 'kill', '-9', old)
-    time.sleep(1.5)
-    after = picture()
-    say('KILLED AT REST', 'isolated', old, '->', service() or '-', '| same picture', bool((before[300:2100] == after[300:2100]).all()))
-    swipe()
-    time.sleep(2.5)
-    say('NEXT PAGE', 'isolated', service(), 'ink', ink(picture()))
-    swipe(False)
-    time.sleep(2.5)
-    back = picture()
-    say('PAGE BEFORE', 'ink', ink(back), 'state', [t for t, *_ in screen() if 'pages' in t or 'Erreur' in t])
+    title = lambda: [t for t, *_ in screen() if 'pages' in t or 'Erreur' in t][:1]
+    for turn in range(3):
+        old, before = service(), picture()
+        adb('shell', 'kill', '-9', old)
+        time.sleep(3)
+        after = picture()
+        say('KILLED AT REST', turn + 1, 'isolated', old, '->', service() or '-', '| same picture', bool((before[300:2100] == after[300:2100]).all()), 'ink', ink(after))
+        for _ in range(6):
+            swipe()
+            time.sleep(1.5)
+            say('  next page', 'isolated', service() or '-', 'ink', ink(picture()), title())
+        if turn == 0:
+            pathlib.Path('blank.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
+        tap('^Fermer$')
+        tap('^Livre scanné, 100 pages$', 20)
+        time.sleep(4)
+        say('  document closed and opened again', 'isolated', service() or '-', 'ink', ink(picture()), title())
+        for _ in range(3):
+            swipe()
+            time.sleep(1)
+    app = pid()
     good, starts = 0, set()
     for turn in range(20):
         old = service()
@@ -291,6 +300,7 @@ def display() -> None:
 adb('root')
 time.sleep(4)
 adb('wait-for-device')
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')  # The home screen of the emulator, not the lab.
 print('ROOT', adb('shell', 'id'))
 compare('', 'isole')
 assert wait_line('prepared', 120)

@@ -144,11 +144,11 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
         setDocuments(files);
         setStatus('');
         const url = await Linking.getInitialURL();
-        // For the tests on an emulator: any document of the lab, named in the link.
-        const name = url?.match(/^pdflab:\/\/isole\?voir=([\w-]+)$/)?.[1];
+        // For the tests on an emulator: any document of the lab, named in the link, and the engine if it is not S.
+        const [, name, engine] = url?.match(/^pdflab:\/\/isole\?voir=([\w-]+?)(?:\.([acp]))?$/) ?? [];
         if (name && files[name]) {
           safe.watchMain();
-          return look(name);
+          return look(name, (engine ?? 's') as AnyReader);
         }
         const step = url?.match(/^pdflab:\/\/isole\?(\w*)$/)?.[1];
         if (step === '') probe.log(JSON.stringify({ prepared: true }));

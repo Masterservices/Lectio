@@ -43,9 +43,9 @@ static double median(double* v) { qsort(v, ROUNDS, sizeof *v, order); return v[R
 int main(int count, char** args) {
   int width = atoi(args[2]);
   lab_start();
-  puts("document | open+close P | open+close S | reads P/S | draw, used memory | draw, new memory | draw, new shared memory | copy | first page P | first page S");
+  puts("document | open+close P | open+close S | reads P/S | draw, used memory | draw, new memory | draw, new shared memory | draw, same shared memory mapped again | copy | first page P | first page S");
   for (int i = 3; i < count; i++) {
-    double v[9][ROUNDS], w, h;
+    double v[10][ROUNDS], w, h;
     unsigned long error;
     char by_file[24];
     snprintf(by_file, sizeof by_file, "fd:%d", open(args[i], O_RDONLY));
@@ -92,12 +92,24 @@ int main(int count, char** args) {
         v[2 + k][r] = now() - t;
         if (k) munmap(to, size);
       }
+      /* What S does from the second page on: the memory exists, but is mapped again for each page. */
+      int kept = memfd_create("page", 0);
+      ftruncate(kept, (off_t)size);
+      void* first = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, kept, 0);
+      memset(first, 1, size);
+      munmap(first, size);
+      void* again = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, kept, 0);
       double t = now();
+      lab_render(pdf, 0, again, width, height, width * 4, 0);
+      v[9][r] = now() - t;
+      munmap(again, size);
+      close(kept);
+      t = now();
       memcpy(target, used, size);
       v[5][r] = now() - t;
       lab_close(pdf);
     }
-    printf("%s | %.2f | %.2f | %ld/%ld | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f\n", strrchr(args[i], '/') + 1, median(v[0]),
-           median(v[1]), reads[0], reads[1], median(v[2]), median(v[3]), median(v[4]), median(v[5]), median(v[7]), median(v[8]));
+    printf("%s | %.2f | %.2f | %ld/%ld | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f\n", strrchr(args[i], '/') + 1, median(v[0]),
+           median(v[1]), reads[0], reads[1], median(v[2]), median(v[3]), median(v[4]), median(v[9]), median(v[5]), median(v[7]), median(v[8]));
   }
 }

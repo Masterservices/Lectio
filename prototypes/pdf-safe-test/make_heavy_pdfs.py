@@ -114,7 +114,7 @@ write('tres-volumineux', ['<< /Type /Catalog /Pages 2 0 R >>',
 parts = [stream(label, ''), '<< /Type /Catalog /Pages 3 0 R >>', '<< /Type /Pages /Kids [4 0 R] /Count 1 >>',
          f'<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << {font} >> /Contents 1 0 R >>']
 with open(OUT / 'ouverture-lente.pdf', 'wb') as file:
-    file.write(b'%PDF-1.7\n' + b'12 34 abc 7 ' * 8_000_000)
+    file.write(b'%PDF-1.7\n' + b'12 34 abc 7 ' * 4_000_000)  # 8 millions took 10 s at times: the limit itself
     for number, part in enumerate(parts, 1):
         file.write(f'\n{number} 0 obj\n'.encode() + (part if isinstance(part, bytes) else part.encode()) + b'\nendobj\n')
     file.write(b'trailer\n<< /Root 2 0 R /Size 5 >>\n%%EOF\n')

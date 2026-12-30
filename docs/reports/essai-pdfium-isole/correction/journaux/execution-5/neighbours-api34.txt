@@ -1,0 +1,74 @@
+# Exécution 5, run GitHub 52728779115, commit 558eead
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh neighbours
+ANDROID ['14', '0'] memory MemTotal:        4016104 kB
+NOTE dialog of another application closed: Pixel Launcher isn't responding
+   31.7   neighbours 1 page of 545 lines | blue and grey lines during (544, 1078), after (544, 530) | page-au-milieu. Erreur : MEMORY / Page 2 non affichée : elle demande trop de mémoire.
+Toucher pour réessayer.
+   44.6   neighbours 2 page of 545 lines | blue and grey lines during (544, 545), after (544, 530) | page-au-milieu. Erreur : MEMORY / Page 2 non affichée : elle demande trop de mémoire.
+Toucher pour réessayer.
+   56.8   neighbours 3 page of 545 lines | blue and grey lines during (544, 1078), after (544, 530) | page-au-milieu. Erreur : MEMORY / Page 2 non affichée : elle demande trop de mémoire.
+Toucher pour réessayer.
+   56.8 PASS a page that fails leaves the pages around it as they are | 3 of 3
+   57.1 FAIL main thread: no "not responding", no pause of half a second | pauses over 100 ms: [168, 133, 108, 204, 212, 635, 628, 149, 109, 139, 312], "not responding": 0, seen from outside: {'running': 3, '0': 3, 'futex_wait': 12, 'do_epoll_wait': 94, 'binder_ioctl_write_read': 1}
+LOG --------- beginning of main
+LOG 12-30 10:22:35.759 I/LABSAFE ( 4848): main thread paused 168 ms
+LOG 12-30 10:22:36.210 I/LABSAFE ( 4848): session 1: process 4981 ready
+LOG 12-30 10:22:36.211 I/LABSAFE ( 4848): session 1: opening
+LOG 12-30 10:22:36.551 I/LABSAFE ( 4848): main thread paused 133 ms
+LOG 12-30 10:22:38.034 I/LABSAFE ( 4848): main thread paused 108 ms
+LOG 12-30 10:22:38.258 I/LABSAFE ( 4848): main thread paused 204 ms
+LOG 12-30 10:22:39.172 I/LABSAFE ( 4848): session 1: ended (MEMORY), process gone after 17 ms, PDFium peak 254 MB
+LOG 12-30 10:22:39.173 I/LABSAFE ( 4848): page 2: MEMORY, asked again
+LOG 12-30 10:22:39.449 I/LABSAFE ( 4848): main thread paused 212 ms
+LOG 12-30 10:22:39.642 I/LABSAFE ( 4848): session 2: process 5153 ready
+LOG 12-30 10:22:39.642 I/LABSAFE ( 4848): session 2: opening
+LOG 12-30 10:22:40.996 I/LABSAFE ( 4848): session 2: ended (MEMORY), process gone after 7 ms, PDFium peak 254 MB
+LOG 12-30 10:22:40.998 I/LABSAFE ( 4848): page 2: MEMORY, error shown
+LOG 12-30 10:22:50.671 I/LABSAFE ( 5714): session 1: process 5793 ready
+LOG 12-30 10:22:50.672 I/LABSAFE ( 5714): session 1: opening
+LOG 12-30 10:22:51.042 I/LABSAFE ( 5714): main thread paused 635 ms
+LOG 12-30 10:22:51.689 I/LABSAFE ( 5714): main thread paused 628 ms
+LOG 12-30 10:22:51.904 I/LABSAFE ( 5714): main thread paused 149 ms
+LOG 12-30 10:22:52.555 I/LABSAFE ( 5714): session 1: ended (MEMORY), process gone after 2 ms, PDFium peak 254 MB
+LOG 12-30 10:22:52.577 I/LABSAFE ( 5714): page 2: MEMORY, asked again
+LOG 12-30 10:22:52.708 I/LABSAFE ( 5714): main thread paused 109 ms
+LOG 12-30 10:22:52.875 I/LABSAFE ( 5714): session 2: process 5886 ready
+LOG 12-30 10:22:52.875 I/LABSAFE ( 5714): session 2: opening
+LOG 12-30 10:22:54.111 I/LABSAFE ( 5714): session 2: ended (MEMORY), process gone after 7 ms, PDFium peak 254 MB
+LOG 12-30 10:22:54.113 I/LABSAFE ( 5714): page 2: MEMORY, error shown
+LOG 12-30 10:23:02.961 I/LABSAFE ( 6290): main thread paused 139 ms
+LOG 12-30 10:23:03.037 I/LABSAFE ( 6290): session 1: process 6365 ready
+LOG 12-30 10:23:03.038 I/LABSAFE ( 6290): session 1: opening
+LOG 12-30 10:23:03.380 I/LABSAFE ( 6290): main thread paused 312 ms
+LOG 12-30 10:23:04.034 I/LABSAFE ( 6290): session 1: ended (MEMORY), process gone after 7 ms, PDFium peak 254 MB
+LOG 12-30 10:23:04.035 I/LABSAFE ( 6290): page 2: MEMORY, asked again
+LOG 12-30 10:23:04.232 I/LABSAFE ( 6290): session 2: process 6434 ready
+LOG 12-30 10:23:04.232 I/LABSAFE ( 6290): session 2: opening
+LOG 12-30 10:23:06.109 I/LABSAFE ( 6290): session 2: ended (MEMORY), process gone after 10 ms, PDFium peak 254 MB
+LOG 12-30 10:23:06.110 I/LABSAFE ( 6290): page 2: MEMORY, error shown
+LOG 12-30 10:22:33.617 I/am_proc_start(  548): [0,4848,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:22:35.742 I/am_proc_start(  548): [0,4981,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:22:39.149 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:22:39.156 I/am_proc_died(  548): [0,4981,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:22:39.214 I/am_proc_start(  548): [0,5153,99001,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:22:40.979 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:22:40.989 I/am_proc_died(  548): [0,5153,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:22:48.378 I/am_kill (  548): [0,4848,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 5698]
+LOG 12-30 10:22:48.591 I/am_proc_start(  548): [0,5714,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:22:50.553 I/am_proc_start(  548): [0,5793,99002,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:22:52.536 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:22:52.552 I/am_proc_died(  548): [0,5793,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:22:52.569 I/am_proc_start(  548): [0,5886,99003,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:22:54.034 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:22:54.104 I/am_proc_died(  548): [0,5886,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:23:01.299 I/am_kill (  548): [0,5714,com.masterservices.lectio.pdflab,0,stop com.masterservices.lectio.pdflab due to from pid 6276]
+LOG 12-30 10:23:01.489 I/am_proc_start(  548): [0,6290,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:23:02.828 I/am_proc_start(  548): [0,6365,99004,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:23:04.006 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:23:04.027 I/am_proc_died(  548): [0,6365,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+LOG 12-30 10:23:04.048 I/am_proc_start(  548): [0,6434,99005,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+LOG 12-30 10:23:06.096 I/am_crash(  548): [548,0,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,549994052,Native crash,Aborted,unknown,0,0]
+LOG 12-30 10:23:06.098 I/am_proc_died(  548): [0,6434,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,100,3]
+RESULT neighbours 1 of 2
+##[error]The process '/usr/bin/sh' failed with exit code 1
+##[group]Terminate Emulator

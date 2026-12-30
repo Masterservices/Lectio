@@ -1,0 +1,41 @@
+# Exécution 5, run GitHub 52728779115, commit 558eead
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh calm
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+ANDROID ['12', '0'] memory MemTotal:        4010488 kB
+ERROR        | Failed to find ColorBuffer: 133
+ERROR        | Failed to bind to texture: invalid color buffer.
+   14.0 PASS document open |
+ERROR        | Failed to find ColorBuffer: 206
+ERROR        | Failed to bind to texture: invalid color buffer.
+   66.1 PASS pages shown | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   66.4 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [310, 132, 100, 109, 144, 103, 162, 112, 119, 113, 125, 148, 104, 160, 117, 183, 120, 113, 102, 102, 115, 114], "not responding": 0, seen from outside: {'running': 9, 'binder_wait_for_work': 1, 'do_epoll_wait': 76, 'futex_wait_queue_me': 75, '0': 10}
+LOG --------- beginning of main
+LOG 12-30 10:22:50.718 I/LABSAFE ( 3385): session 1: process 3521 ready
+LOG 12-30 10:22:50.720 I/LABSAFE ( 3385): session 1: opening
+LOG 12-30 10:22:51.059 I/LABSAFE ( 3385): main thread paused 310 ms
+LOG 12-30 10:22:52.815 I/LABSAFE ( 3385): main thread paused 132 ms
+LOG 12-30 10:22:53.309 I/LABSAFE ( 3385): main thread paused 100 ms
+LOG 12-30 10:22:54.435 I/LABSAFE ( 3385): main thread paused 109 ms
+LOG 12-30 10:22:56.500 I/LABSAFE ( 3385): main thread paused 144 ms
+LOG 12-30 10:22:58.915 I/LABSAFE ( 3385): main thread paused 103 ms
+LOG 12-30 10:23:01.767 I/LABSAFE ( 3385): main thread paused 162 ms
+LOG 12-30 10:23:02.601 I/LABSAFE ( 3385): main thread paused 112 ms
+LOG 12-30 10:23:03.476 I/LABSAFE ( 3385): main thread paused 119 ms
+LOG 12-30 10:23:04.667 I/LABSAFE ( 3385): main thread paused 113 ms
+LOG 12-30 10:23:05.914 I/LABSAFE ( 3385): main thread paused 125 ms
+LOG 12-30 10:23:06.082 I/LABSAFE ( 3385): main thread paused 148 ms
+LOG 12-30 10:23:10.238 I/LABSAFE ( 3385): main thread paused 104 ms
+LOG 12-30 10:23:10.487 I/LABSAFE ( 3385): main thread paused 160 ms
+LOG 12-30 10:23:14.627 I/LABSAFE ( 3385): main thread paused 117 ms
+LOG 12-30 10:23:17.412 I/LABSAFE ( 3385): main thread paused 183 ms
+LOG 12-30 10:23:24.459 I/LABSAFE ( 3385): main thread paused 120 ms
+LOG 12-30 10:23:24.657 I/LABSAFE ( 3385): main thread paused 113 ms
+LOG 12-30 10:23:25.200 I/LABSAFE ( 3385): main thread paused 102 ms
+LOG 12-30 10:23:25.850 I/LABSAFE ( 3385): main thread paused 102 ms
+LOG 12-30 10:23:35.783 I/LABSAFE ( 3385): main thread paused 115 ms
+LOG 12-30 10:23:40.737 I/LABSAFE ( 3385): main thread paused 114 ms
+LOG 12-30 10:22:49.364 I/am_proc_start(  551): [0,3385,10145,com.masterservices.lectio.pdflab,pre-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:22:50.527 I/am_proc_start(  551): [0,3521,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT calm 3 of 3
+##[group]Terminate Emulator

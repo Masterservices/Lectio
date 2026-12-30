@@ -1,0 +1,19 @@
+# Exécution 5, run GitHub 52728779115, commit 558eead
+[command]/usr/bin/sh -c bash prototypes/pdf-safe-test/run.sh calm
+ANDROID ['14', '0'] memory MemTotal:        4016092 kB
+   13.8 PASS document open |
+   66.0 PASS pages shown | Livre scanné, 100 pages. 100 pages, S. PDFium isolé
+   66.1 PASS main thread: no "not responding", no pause of half a second | pauses over 100 ms: [382, 113, 174, 107, 169, 180], "not responding": 0, seen from outside: {'0': 5, 'running': 11, 'futex_wait': 77, 'do_epoll_wait': 71}
+LOG --------- beginning of main
+LOG 12-30 10:25:01.844 I/LABSAFE ( 4869): session 1: process 4944 ready
+LOG 12-30 10:25:01.844 I/LABSAFE ( 4869): session 1: opening
+LOG 12-30 10:25:02.070 I/LABSAFE ( 4869): main thread paused 382 ms
+LOG 12-30 10:25:04.854 I/LABSAFE ( 4869): main thread paused 113 ms
+LOG 12-30 10:25:07.880 I/LABSAFE ( 4869): main thread paused 174 ms
+LOG 12-30 10:25:13.278 I/LABSAFE ( 4869): main thread paused 107 ms
+LOG 12-30 10:25:25.961 I/LABSAFE ( 4869): main thread paused 169 ms
+LOG 12-30 10:25:41.061 I/LABSAFE ( 4869): main thread paused 180 ms
+LOG 12-30 10:25:00.532 I/am_proc_start(  544): [0,4869,10192,com.masterservices.lectio.pdflab,next-top-activity,{com.masterservices.lectio.pdflab/com.masterservices.lectio.pdflab.MainActivity}]
+LOG 12-30 10:25:01.707 I/am_proc_start(  544): [0,4944,99000,com.masterservices.lectio.pdflab:pdf:lab.pdfium.SafePdfService,service,{com.masterservices.lectio.pdflab/lab.pdfium.SafePdfService}]
+RESULT calm 3 of 3
+##[group]Terminate Emulator

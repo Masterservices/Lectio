@@ -9,10 +9,11 @@ curl -sfL -o "$work/p.tgz" https://github.com/bblanchon/pdfium-binaries/releases
 echo "c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8  $work/p.tgz" | sha256sum -c -
 tar xzf "$work/p.tgz" -C "$work"
 gcc -O2 -shared -fPIC -I"$work/include" -I"$native/cpp" "$native/cpp/core.c" "$native/cpp/fonts.c" -L"$work/lib" -lpdfium -Wl,-rpath,"$work/lib" -o "$work/core.so"
-export LAB_CORE=$work/core.so LAB_FONT_FOLDER=$native/assets/pdfium-fonts
+PYTHONPATH=$(python3 -c 'import numpy, os; print(os.path.dirname(os.path.dirname(numpy.__file__)))')
+export PYTHONPATH LAB_CORE=$work/core.so LAB_FONT_FOLDER=$native/assets/pdfium-fonts
 pages=$(find "$here/../pdf-lab/modules" -name final-formulaire.pdf -o -name pdfium-polices.pdf -o -name transparence.pdf | sed 's/$/#1/')
 for kind in direct isolated no-font; do
-  sudo -E unshare -m sh -c "mount --bind '$fonts' /usr/share/fonts; exec $(command -v python3) '$here/render.py' $kind '$work/out/$kind' 1080 $(echo $pages)"
+  sudo -E env PYTHONPATH="$PYTHONPATH" unshare -m sh -c "mount --bind '$fonts' /usr/share/fonts; exec $(command -v python3) '$here/render.py' $kind '$work/out/$kind' 1080 $(echo $pages)"
 done
 python3 - "$work/out" <<'P'
 import glob, os, sys

@@ -13,8 +13,13 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'pdf-lab/scripts'))
-from lab_check import APP, adb, compare, lines, pid, screen, tap, wait_for, wait_line  # noqa: E402
+# The tools of the lab's own test, left as they are. That file starts a test as soon as it is imported.
+lab = {'__name__': 'lab_check'}
+source = pathlib.Path(__file__).resolve().parents[1] / 'pdf-lab/scripts/lab_check.py'
+exec(compile(re.sub(r'\nmain\(\)\s*$', '\n', source.read_text(encoding='utf-8')), str(source), 'exec'), lab)
+APP = lab['APP']
+adb, compare, lines, pid, screen, tap, wait_for, wait_line = (
+    lab[name] for name in ('adb', 'compare', 'lines', 'pid', 'screen', 'tap', 'wait_for', 'wait_line'))
 
 START = time.time()
 
@@ -202,11 +207,14 @@ def maps(process: str) -> dict:
     """KB in memory by origin, from the kernel: private changed, private unchanged, shared part."""
     total, name = collections.defaultdict(lambda: [0, 0, 0]), ''
     for line in adb('shell', 'cat', f'/proc/{process}/smaps').splitlines():
-        head = re.match(r'[0-9a-f]+-[0-9a-f]+ \S+ \S+ \S+ \S+\s*(.*)', line)
+        head = re.match(r'[0-9a-f]+-[0-9a-f]+ (\S+) (\S+) \S+ \S+\s*(.*)', line)
         if head:
-            name = head[1]
+            name = head[3]
+            if name.endswith('.apk'):  # The libraries are used in place, inside the APK.
+                name = f'APK {head[1]} at {int(head[2], 16) >> 20} MB'
+                continue
             for pattern, label in (('scudo|jemalloc|libc_malloc|GWP', 'native heap'), ('dalvik', 'Java'), ('pdfium', 'libpdfium'), ('labsafe', 'liblabsafe'),
-                                   (r'/fonts/', 'fonts of the phone'), ('apk', 'APK (fonts of the lab included)'), (r'\[stack|stack_and_tls', 'stacks'),
+                                   (r'/fonts/', 'fonts of the phone'), (r'\[stack|stack_and_tls', 'stacks'),
                                    ('page', 'image shared with the application'), (r'\.(so|oat|odex|vdex|art|jar)', 'code of Android')):
                 if re.search(pattern, name):
                     name = label

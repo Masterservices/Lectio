@@ -6,6 +6,20 @@ import os
 import numpy as np
 
 library = c.CDLL(os.environ['LAB_CORE'])
+if os.environ.get('LAB_FONTS'):
+    # The fallback fonts of the isolated engine, given like in the lab.
+    kept = {}
+
+    @c.CFUNCTYPE(c.c_void_p, c.c_char_p, c.POINTER(c.c_size_t))
+    def read_font(name, size):
+        with open(f"{os.environ['LAB_FONTS']}/{name.decode()}.ttf", 'rb') as file:
+            data = file.read()
+        kept[name] = c.create_string_buffer(data, len(data))
+        size[0] = len(data)
+        return c.addressof(kept[name])
+
+    library.lab_start()
+    library.lab_use_fonts(read_font)
 library.lab_open_timed.restype = c.c_void_p
 library.lab_open_timed.argtypes = [c.c_char_p, c.c_char_p, c.POINTER(c.c_ulong), c.POINTER(c.c_double)]
 library.lab_close.argtypes = [c.c_void_p]

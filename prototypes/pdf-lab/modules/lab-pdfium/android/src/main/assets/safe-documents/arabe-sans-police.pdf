@@ -1,0 +1,69 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type0 /BaseFont /Arial /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R >>
+endobj
+5 0 obj
+<<  /Length 188 >>
+stream
+0.9 0 0.6 rg BT /F 40 Tf 150 620 Td <002F0036003200390037002C0028002900330036002A> Tj ET BT /F 40 Tf 150 500 Td <002F002B003A0031002D00380028002E0029002C003300360028002F003000350034> Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Arial /CIDToGIDMap /Identity /DW 500 /FontDescriptor 8 0 R /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /W [40 [221] 41 [437] 42 [238] 43 [292] 44 [238] 45 [253] 46 [408] 47 [452] 48 [666] 49 [414] 50 [386] 51 [404] 52 [786] 53 [387] 54 [420] 55 [212] 56 [508] 57 [468] 58 [343]] >>
+endobj
+7 0 obj
+<<  /Length 454 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /A def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+19 beginbfchar
+<0028> <0020>
+<0029> <0621>
+<002A> <0623>
+<002B> <0626>
+<002C> <0627>
+<002D> <0627>
+<002E> <0629>
+<002F> <0629>
+<0030> <062D>
+<0031> <062F>
+<0032> <0631>
+<0033> <0631>
+<0034> <0635>
+<0035> <0641>
+<0036> <0642>
+<0037> <0644>
+<0038> <0647>
+<0039> <0648>
+<003A> <064A>
+endbfchar endcmap end end
+endstream
+endobj
+8 0 obj
+<< /Type /FontDescriptor /FontName /Arial /Flags 32 /FontBBox [-600 -300 2000 1000] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000240 00000 n 
+0000000370 00000 n 
+0000000610 00000 n 
+0000000986 00000 n 
+0000001492 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+1660
+%%EOF

@@ -15,3 +15,8 @@ target_link_libraries(labpdfium pdfium jnigraphics)
 add_library(labmemory SHARED memory.c)
 target_compile_options(labmemory PRIVATE -Wall -Werror)
 target_link_libraries(labmemory dl)
+
+# The isolated engine: the same core, with fonts for the documents that hold none.
+add_library(labsafe SHARED core.c fonts.c safe_jni.c)
+target_compile_options(labsafe PRIVATE -Wall -Werror -fvisibility=hidden)
+target_link_libraries(labsafe pdfium android)

@@ -41,7 +41,7 @@ jobs:
         id: apk
         with:
           path: prototypes/pdf-lab/lectio-pdf-lab.apk
-          key: pdf-lab-apk${{ matrix.bits }}-${{ hashFiles('prototypes/pdf-lab/src/**', 'prototypes/pdf-lab/modules/**', 'prototypes/pdf-lab/*.json', 'prototypes/pdf-lab/index.ts') }}
+          key: pdf-lab-apk${{ matrix.bits }}-${{ hashFiles('prototypes/pdf-lab/src/**', 'prototypes/pdf-lab/modules/**', 'prototypes/pdf-lab/plugins/**', 'prototypes/pdf-lab/*.json', 'prototypes/pdf-lab/index.ts') }}
       - uses: actions/setup-node@v4
         if: steps.apk.outputs.cache-hit != 'true'
         with:
@@ -110,6 +110,11 @@ jobs:
           - { api: 35, group: final-a }
           - { api: 35, group: final-c }
           - { api: 35, group: final-p }
+          - { api: 31, group: isole-isolement-cycle-piege }
+          - { api: 34, group: isole-isolement-cycle-piege }
+          - { api: 35, group: isole-isolement-cycle-piege }
+          - { api: 30, group: isole-isolement-cycle-piege, bits: '-32', arch: x86 }
+          - { api: 35, group: isole-isolement-cycle-piege, target: google_apis_ps16k, label: ' 16 Ko' }
           # 32 bits, on Android 11, the last version whose emulator can be 32-bit.
           - { api: 30, group: final-details-p, bits: '-32', arch: x86 }
           # Memory pages of 16 KB, as on recent phones.

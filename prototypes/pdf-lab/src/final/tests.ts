@@ -134,7 +134,18 @@ async function answer(stage: Stage) {
   return stage.outcome() ?? 'pas de réponse';
 }
 
-export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<LifeCycle> {
+/** What changes for another engine shown by the same stage: the isolated one of trial 0.3.2. */
+export interface Tools {
+  thumbnails: (sources: string[]) => Promise<unknown>;
+  state: () => Promise<State>;
+}
+
+export async function testLifeCycle(stage: Stage, engine: ReaderId, tools?: Tools): Promise<LifeCycle> {
+  const headlessEngine = engine === 'a' ? 'c' : engine;
+  const { thumbnails, state: measure } = tools ?? {
+    thumbnails: (sources: string[]) => pdfium.thumbnailCycle(headlessEngine, sources, 320),
+    state: () => final.state(engine === 'p'),
+  };
   await probe.keepScreenOn(true);
   const missed: string[] = [];
   const names = Object.keys(stage.documents).sort();
@@ -184,7 +195,7 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
     }],
     ['220 miniatures', async () => {
       if (engine === 'a') return; // This package cannot draw without its view.
-      for (let turn = 0; turn < 20; turn++) await pdfium.thumbnailCycle(engine, sources, 320);
+      for (let turn = 0; turn < 20; turn++) await thumbnails(sources);
     }],
     ['30 fermetures immédiates', async () => {
       for (let turn = 0; turn < 30; turn++) {
@@ -206,11 +217,10 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
       }
     }],
   ];
-  const direct = engine === 'p';
   const sources = ['langues', 'formulaire', 'annotations', 'scans-varies'].map((name) => stage.documents[name]!);
   stage.status('Repos avant le test');
   await wait(5000);
-  const start = await final.state(direct);
+  const start = await measure();
   const result: LifeCycle['passes'] = [];
   for (pass = 1; pass <= passes; pass++) {
     const states: { name: string; state: State }[] = [];
@@ -218,19 +228,19 @@ export async function testLifeCycle(stage: Stage, engine: ReaderId): Promise<Lif
       stage.status(`Passage ${pass} sur ${passes} : ${name}`);
       await task();
       await wait(1000);
-      states.push({ name, state: await final.state(direct) });
+      states.push({ name, state: await measure() });
     }
     result.push(states);
   }
   const loops: State[] = [];
   for (let loop = 1; loop <= 6 && engine !== 'a'; loop++) {
     stage.status(`Miniatures sans affichage, ${loop} sur 6`);
-    for (let turn = 0; turn < 40; turn++) await pdfium.thumbnailCycle(engine, sources, 320);
-    loops.push(await final.state(direct));
+    for (let turn = 0; turn < 40; turn++) await thumbnails(sources);
+    loops.push(await measure());
   }
   stage.status('Repos de 60 secondes, tout est fermé');
   await wait(60000);
-  const end = await final.state(direct);
+  const end = await measure();
   await probe.keepScreenOn(false);
   return { engine, start, passes: result, loops, missed, end };
 }

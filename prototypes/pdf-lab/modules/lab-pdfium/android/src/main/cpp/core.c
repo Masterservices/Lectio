@@ -1,8 +1,11 @@
 #include "core.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "fpdf_annot.h"
 
@@ -27,37 +30,62 @@ static FPDF_PAGE current_page(FPDF_FORMFILLINFO* self, FPDF_DOCUMENT document) {
 static int rotation(FPDF_FORMFILLINFO* self, FPDF_PAGE page) { return 0; }
 static void named_action(FPDF_FORMFILLINFO* self, FPDF_BYTESTRING name) {}
 
+static int read_block(void* file, unsigned long at, unsigned char* buffer, unsigned long size) {
+  while (size) {
+    ssize_t done = pread((int)(intptr_t)file, buffer, size, (off_t)at);
+    if (done <= 0) return 0;
+    buffer += done;
+    at += (unsigned long)done;
+    size -= (unsigned long)done;
+  }
+  return 1;
+}
+
+static FPDF_DOCUMENT load(const char* path, const char* password, FPDF_FILEACCESS* access) {
+  if (strncmp(path, "fd:", 3)) return FPDF_LoadDocument(path, password);
+  struct stat file;
+  int number = atoi(path + 3);
+  if (fstat(number, &file)) return NULL;
+  *access = (FPDF_FILEACCESS){(unsigned long)file.st_size, read_block, (void*)(intptr_t)number};
+  return FPDF_LoadCustomDocument(access, password);
+}
+
+void lab_start(void) {
+  static int ready = 0;
+  if (ready) return;
+  double start = now();
+  FPDF_LIBRARY_CONFIG config = {.version = 2};
+  FPDF_InitLibraryWithConfig(&config);
+  ready = 1;
+  lab_start_ms = now() - start;
+}
+
 LabDocument* lab_open(const char* path, const char* password, unsigned long* error) {
   double ms[3];
   return lab_open_timed(path, password, error, ms);
 }
 
 LabDocument* lab_open_timed(const char* path, const char* password, unsigned long* error, double ms[3]) {
-  static int ready = 0;
   double start = now();
-  if (!ready) {
-    FPDF_LIBRARY_CONFIG config = {.version = 2};
-    FPDF_InitLibraryWithConfig(&config);
-    ready = 1;
-  }
+  lab_start();
   double started = now();
   ms[0] = started - start;
-  if (!lab_start_ms) lab_start_ms = ms[0];
   ms[1] = ms[2] = 0;
   *error = FPDF_ERR_SUCCESS;
-  FPDF_DOCUMENT document = FPDF_LoadDocument(path, password);
+  LabDocument* opened = calloc(1, sizeof *opened);
+  if (!opened) {
+    *error = FPDF_ERR_UNKNOWN;
+    return NULL;
+  }
+  /* A document read from an open file keeps using "access" until it is closed. */
+  FPDF_DOCUMENT document = load(path, password, &opened->access);
   if (!document) {
     *error = FPDF_GetLastError();
+    free(opened);
     return NULL;
   }
   double loaded = now();
   ms[1] = loaded - started;
-  LabDocument* opened = calloc(1, sizeof *opened);
-  if (!opened) {
-    FPDF_CloseDocument(document);
-    *error = FPDF_ERR_UNKNOWN;
-    return NULL;
-  }
   opened->document = document;
   opened->callbacks = (FPDF_FORMFILLINFO){
       .version = 1,
@@ -201,7 +229,8 @@ int lab_fields(LabDocument* opened, const char* path, int index, LabField* field
   FORM_OnAfterLoadPage(page, opened->form);
   int total = FPDFPage_GetAnnotCount(page);
   /* A second copy, whose fields are never prepared, still has the original values. */
-  FPDF_DOCUMENT original = FPDF_LoadDocument(path, NULL);
+  FPDF_FILEACCESS access;
+  FPDF_DOCUMENT original = load(path, NULL, &access);
   FPDF_PAGE original_page = original ? FPDF_LoadPage(original, index) : NULL;
   for (int i = 0; i < total && count < limit; i++) {
     FPDF_ANNOTATION annotation = FPDFPage_GetAnnot(page, i);

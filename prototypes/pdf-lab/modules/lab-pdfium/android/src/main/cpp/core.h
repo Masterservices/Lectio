@@ -17,6 +17,7 @@ typedef struct {
   FPDF_FORMFILLINFO callbacks; /* First, so that a callback can find its document. */
   FPDF_DOCUMENT document;
   FPDF_FORMHANDLE form;
+  FPDF_FILEACCESS access; /* Only for a file received already open. */
 } LabDocument;
 
 /* One field of a page, compared with what is really drawn. */
@@ -36,7 +37,10 @@ typedef struct {
 typedef struct { int documents, forms, pages; } LabCounters;
 extern LabCounters lab_counters;
 
-/* NULL on failure, with a FPDF_ERR_ value in error. */
+/* Starts the library. Done by lab_open when it was not done before. */
+void lab_start(void);
+/* A path, or "fd:12" for a file received already open, by a process that cannot open files itself.
+ * NULL on failure, with a FPDF_ERR_ value in error. */
 LabDocument* lab_open(const char* path, const char* password, unsigned long* error);
 void lab_close(LabDocument* opened);
 /* Time taken to start the library, once per process, in ms. */

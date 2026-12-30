@@ -1,1 +1,10 @@
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- No file, no network, no data of the application: only what is handed over, already open. -->
+    <service
+      android:name="lab.pdfium.SafePdfService"
+      android:exported="false"
+      android:isolatedProcess="true"
+      android:process=":pdf" />
+  </application>
+</manifest>

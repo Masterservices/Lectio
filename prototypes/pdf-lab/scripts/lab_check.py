@@ -314,14 +314,69 @@ def final(steps: list[str], out: pathlib.Path) -> None:
         if done:
             leave_comparison(step)
         adb('shell', 'am', 'force-stop', APP)
-    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    compare('', 'final')
     check('results can be shared', tap('^Partager l’audit final$', 40) and wait_for('audit final A, C, P'))
     adb('shell', 'input', 'keyevent', 'BACK')
     adb('shell', 'am', 'force-stop', APP)
     if steps[0] == 'details':
-        adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+        compare('', 'final')
         check('comparison 0.3.0 still there', tap('^Ouvrir la comparaison 0.3.0$', 40) and wait_for('Comparaison PDFium 0.3'))
         adb('shell', 'am', 'force-stop', APP)
+
+
+def isolated(steps: list[str], out: pathlib.Path) -> None:
+    """Trial 0.3.2: PDFium in a process of its own."""
+    print('ABI', adb('shell', 'getprop', 'ro.product.cpu.abilist').strip(), '| memory page', adb('shell', 'getconf', 'PAGE_SIZE').strip())
+    compare('', 'isole')
+    check('documents prepared', wait_line('prepared', 90))
+    leave_comparison('preparation')
+    for step in steps:
+        adb('logcat', '-c')
+        screen()
+        compare(step, 'isole')
+        seen = ''
+        end = time.time() + 1200
+        # Looks from outside while the test runs: the other process must be an isolated user.
+        while time.time() < end and pid() and not any('done' in line or 'failed' in line for line in lines()):
+            found = re.findall(r'^\S+.*' + re.escape(APP) + r':pdf\S*', adb('shell', 'ps', '-A', '-o', 'USER,PID,RSS,NAME'), re.M)
+            seen = found[0] if found else seen
+            time.sleep(3)
+        done = wait_line('done', 5)
+        check(f'{step}: finished', done)
+        print('OUTSIDE', step, seen, flush=True)
+        if step != 'piege':
+            check(f'{step}: process isolated by Android', seen if re.match(r'u\d+_i\d+|\d{5}', seen) else '')
+        found = lines()
+        for line in found:
+            print(json.dumps(line, ensure_ascii=False), flush=True)
+        (out / f'{step}.json').write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding='utf-8')
+        crash = adb('logcat', '-d', '-b', 'crash', '-t', '2000')
+        check(f'{step}: no crash of the application itself', 'none' if not re.search('(>>> |Process: )' + re.escape(APP) + '(?!:pdf)', crash) else '')
+        message = [label for label, _, _ in screen() if re.search('stopped|keeps stopping|arrêt', label) and 'Lectio' in label]
+        check(f'{step}: no message of Android on the screen', 'none' if not message else '')
+        if step == 'isolement':
+            folder = f'/sdcard/Android/data/{APP}/files/audit'
+            for name in adb('shell', 'ls', folder).split():
+                if name.startswith('isole-'):
+                    data = adb('exec-out', 'cat', f'{folder}/{name}', binary=True)
+                    (out / name).write_bytes(data)
+                    print('IMAGE', name, base64.b64encode(data).decode(), flush=True)
+        for line in found:
+            if 'cycle' in line:
+                check('every page was shown', 'yes' if not line['cycle']['missed'] else '')
+                print('MISSED', line['cycle']['missed'], flush=True)
+        if done:
+            leave_comparison(step)
+        adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    check('results can be shared', tap('^Partager l’essai isolé$', 40) and wait_for('essai PDFium isolé'))
+    adb('shell', 'input', 'keyevent', 'BACK')
+    adb('shell', 'am', 'force-stop', APP)
+    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+    check('isolated engine by hand', tap('^Cinq langues$', 40) and wait_for('5 pages, S. PDFium isolé'))
+    (out / 'main.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
+    check('audit 0.3.1 still there', tap('^Fermer$') and tap('^Ouvrir l’audit 0.3.1$', 40) and wait_for('Audit final PDFium 0.3.1'))
+    adb('shell', 'am', 'force-stop', APP)
 
 
 def main() -> None:
@@ -333,7 +388,9 @@ def main() -> None:
     # A smaller screen would make every engine look lighter than on a phone.
     assert '1080x2340' in size, 'The emulator does not have the expected screen'
     results = {}
-    if group.startswith('final-'):
+    if group.startswith('isole-'):
+        isolated(group.split('-')[1:], out)
+    elif group.startswith('final-'):
         final(group.split('-')[1:], out)
     elif group.startswith('pdfium-'):
         pdfium(group.split('-')[1:], out)

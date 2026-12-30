@@ -3,6 +3,7 @@ import './olderBrowsers';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { isCoded, sampleOf } from '@/core/language';
+import type { Size } from '@/core/view';
 
 import { layoutPdf, type Fragment, type OutlineEntry, type PdfPage } from './pdfLayout';
 import workerUrl from './pdfWorker?worker&url';
@@ -241,10 +242,32 @@ export interface PagePicture {
   unit: number;
 }
 
-/** The original pages, shown when the reader wants to see the real layout, or read as pictures. */
+/** Part of a page to draw: pixels for one of its units, and where the canvas starts, in units. */
+export interface Part {
+  scale: number;
+  left: number;
+  top: number;
+}
+
+/** Draws on the canvas as much of a page as it can hold. It stops when nobody needs it any more. */
+async function paint(document: PdfDocument, number: number, canvas: HTMLCanvasElement, { scale, left, top }: Part, signal: AbortSignal) {
+  const page = await document.getPage(number);
+  if (signal.aborted) throw new Error('No longer needed');
+  const viewport = page.getViewport({ scale, offsetX: -left * scale, offsetY: -top * scale });
+  const task = page.render({ canvas, viewport });
+  const stop = () => task.cancel();
+  signal.addEventListener('abort', stop);
+  await task.promise.finally(() => signal.removeEventListener('abort', stop));
+}
+
+/** The original pages, turned by hand by the reader, or read as pictures. */
 export interface PageViewer {
   pages: number;
-  draw: (page: number, width: number, canvas: HTMLCanvasElement) => Promise<void>;
+  /** Width and height of a page, in its own units. */
+  sizeOf: (page: number) => Promise<Size>;
+  paint: (page: number, canvas: HTMLCanvasElement, part: Part, signal: AbortSignal) => Promise<void>;
+  /** Frees what is kept to draw a page again. */
+  forget: (page: number) => void;
   photograph: (page: number, size: number) => Promise<PagePicture>;
   /** The largest size at which a page still shows something new, in pixels on its longer side. */
   finest: (page: number) => Promise<number>;
@@ -258,7 +281,12 @@ export async function openViewer(bytes: Uint8Array, password?: ImportContext['pa
   const document = await task.promise;
   return {
     pages: document.numPages,
-    draw: (page, width, canvas) => draw(document, page, width, canvas),
+    async sizeOf(number) {
+      const { width, height } = (await document.getPage(number)).getViewport({ scale: 1 });
+      return { width, height };
+    },
+    paint: (page, canvas, part, signal) => paint(document, page, canvas, part, signal),
+    forget: (number) => void document.getPage(number).then((page) => page.cleanup(), () => undefined),
     photograph: (page, size) => photograph(document, page, size),
     async finest(number) {
       const page = await document.getPage(number);

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { loadContent, parseContent } from '@/content';
+import { createControls, stepOf } from '@/features/reader/controls';
 import { ReadingEngine, type EngineSettings } from '@/core/engine';
 import { makeQuiz } from '@/core/quiz';
 import { durationOf, wordWeights } from '@/core/tempo';
@@ -135,6 +136,24 @@ describe('clock', () => {
     expect(engine.word).toBe(start);
     engine.previousSection(0);
     expect(engine.sections[engine.section]!.title).toBe('1.2 Les neurones');
+  });
+
+  test('a sentence is in its paragraph, which is in its section', async () => {
+    const { model, content } = await demo();
+    const engine = new ReadingEngine(model, content.toc, { ...settings, mode: 'groups' }, 400);
+    const [sentence, paragraph, section] = [engine.passage('sentence'), engine.passage('paragraph'), engine.passage('section')];
+    expect(sentence[0]).toBeLessThanOrEqual(engine.word);
+    expect(paragraph[0]).toBeLessThanOrEqual(sentence[0]);
+    expect(section[0]).toBeLessThanOrEqual(paragraph[0]);
+    expect(section[1]).toBeGreaterThan(paragraph[1]);
+    expect(paragraph[1]).toBeGreaterThanOrEqual(sentence[1]);
+  });
+
+  test('without titles, the arrows go by paragraph instead of doing nothing', () => {
+    const engine = new ReadingEngine(modelOf(['Un. Deux.', 'Trois.']), [], settings);
+    expect(stepOf(engine, 'section')).toBe('paragraph');
+    createControls(engine).move(1, stepOf(engine, 'section'));
+    expect(engine.unitText(engine.unit)).toBe('Trois.');
   });
 
   test('changing mode keeps the place', async () => {

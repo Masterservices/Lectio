@@ -40,6 +40,8 @@
 | D-036 | 2026-12-30 | In the web edition only, the orange guide moves sideways along a sine wave that follows the words and leaves it under them, and the line being read stays at the same height. This replaces the limits on waves of D-017 and D-023 there. A finger mode highlights the words as a finger passes, and moves the text up every three lines | Confirmed by the user |
 | D-037 | 2026-12-30 | Put the web edition online at a public address, with GitHub Pages and a `gh-pages` branch that holds only the built files: choosing a file does not work in the preview inside the Claude app. The mobile app is not concerned | Requested by the user |
 | D-038 | 2026-12-30 | In the web edition, recognise the text of scanned PDFs (OCR) with Tesseract, compiled for the browser. It is optional and runs on the device. Chosen after measuring speed, the five languages and old browsers, as the master specification asks: scribe.js is under AGPL, PaddleOCR is much heavier. The mobile app is not concerned | Requested by the user |
+| D-039 | 2026-12-30 | In the web edition, the original pages of a PDF have their own full-screen view, turned by hand, with a plain zoom or a magnifying glass. Turning pages moves the reading place, and the reader can go back | Requested by the user |
+| D-040 | 2026-12-30 | In the web edition, show on the page which sentence, paragraph or section the arrows move by, and hide "Section" when a book has no titles | The user saw no difference between the three choices |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

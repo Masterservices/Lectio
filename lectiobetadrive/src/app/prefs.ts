@@ -47,6 +47,10 @@ export interface Prefs extends ReadingSettings {
   fingerRise: 1 | 3;
   /** Colour of the words read with a finger. */
   marker: Marker;
+  /** On the pages of a PDF: the page itself grows, or a glass enlarges a part of it. */
+  enlarge: 'zoom' | 'glass';
+  glassPower: number;
+  glassShape: 'round' | 'wide';
   step: Step;
   goalMinutes: number;
   welcomed: boolean;
@@ -79,6 +83,9 @@ export const defaults: Prefs = {
   rise: 1,
   fingerRise: 3,
   marker: 'yellow',
+  enlarge: 'zoom',
+  glassPower: 2,
+  glassShape: 'round',
   step: 'sentence',
   goalMinutes: 15,
   welcomed: false,
@@ -114,6 +121,9 @@ const valid: { [K in keyof Prefs]: (value: unknown) => boolean } = {
   rise: oneOf(1, 3),
   fingerRise: oneOf(1, 3),
   marker: oneOf('yellow', 'green', 'pink', 'blue'),
+  enlarge: oneOf('zoom', 'glass'),
+  glassPower: between(1.5, 4),
+  glassShape: oneOf('round', 'wide'),
   step: oneOf('sentence', 'paragraph', 'section'),
   goalMinutes: between(5, 240),
   welcomed: isBoolean,

@@ -51,6 +51,7 @@ let reader: { id: string; doing: Doing } | null = null;
 const passwords = new Map<string, string>();
 export const keepPassword = (id: string, password: string) => void passwords.set(id, password);
 export const knowsPassword = (id: string) => passwords.has(id);
+export const passwordOf = (id: string) => passwords.get(id);
 
 /** The work cannot go on by itself. */
 class Stop extends Error {

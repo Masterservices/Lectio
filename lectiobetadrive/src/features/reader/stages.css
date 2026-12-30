@@ -239,6 +239,23 @@
   pointer-events: none;
 }
 
+/* What the arrows would leave: a soft ground, never as strong as the words being read. */
+.passage {
+  position: absolute;
+  border-radius: 7px;
+  background: var(--tint);
+  opacity: 0.75;
+}
+
+.passage.whole {
+  border-radius: 10px;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+[dir='rtl'] > .marks > .passage.whole {
+  box-shadow: inset -3px 0 0 var(--primary);
+}
+
 /* The phrase lit up slides along its line, and appears on the next one. */
 .mark {
   position: absolute;

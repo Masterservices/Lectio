@@ -416,6 +416,15 @@ export class ReadingEngine {
     this.emit();
   }
 
+  /** First word of the current sentence, paragraph or section, and the word after its last one. */
+  passage(step: 'sentence' | 'paragraph' | 'section'): [number, number] {
+    const { model, sentence, block, section } = this;
+    if (step === 'sentence') return [model.sentenceStart[sentence]!, model.sentenceStart[sentence + 1]!];
+    if (step === 'paragraph') return [model.blockStart[block]!, model.blockStart[block + 1]!];
+    const now = this.sections[section];
+    return now ? [now.start, now.end] : [0, this.sections[0]?.start ?? this.total];
+  }
+
   nextSentence(now: number) {
     const start = this.model.sentenceStart[this.sentence + 1]!;
     if (start < this.total) this.seek(start, now);

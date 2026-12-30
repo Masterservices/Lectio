@@ -1,5 +1,5 @@
 import { ChevronDown, Lightbulb } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { prefs, usePref, type Step } from '@/app/prefs';
 import type { ReadingEngine } from '@/core/engine';
@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n';
 import { Segments } from '@/ui/controls';
 
 import { sectionTitle } from './Contents';
+import { forwardLabel, hasSections, stepOf } from './controls';
 import { Light } from './Light';
 import { boxesOf } from './textRects';
 import { calm, useEngine } from './useEngine';
@@ -42,7 +43,7 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
   const unit = useEngine(engine, (e) => e.unit);
   const playing = useEngine(engine, (e) => e.playing);
   const open = usePref('context');
-  const chosen = usePref('step');
+  const chosen = stepOf(engine, usePref('step'));
   const step = playing ? 'sentence' : chosen;
   const text = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLElement>(null);
@@ -98,7 +99,7 @@ export function ContextCard({ engine }: { engine: ReadingEngine }) {
             <span className="grow">{t('currentSentence')}</span>
           </>
         ) : (
-          <StepChoice />
+          <StepChoice engine={engine} />
         )}
         <button
           type="button"
@@ -177,9 +178,9 @@ function Neighbour({ side, text, dir, onClick }: { side: 'before' | 'after'; tex
 }
 
 /** Decides what the two arrows of the player do. */
-export function StepChoice() {
+export function StepChoice({ engine }: { engine: ReadingEngine }) {
   const { t } = useI18n();
-  const step = usePref('step');
+  const step = stepOf(engine, usePref('step'));
   return (
     <Segments<Step>
       soft
@@ -190,8 +191,23 @@ export function StepChoice() {
       options={[
         { value: 'sentence', label: t('sentence') },
         { value: 'paragraph', label: t('paragraph') },
-        { value: 'section', label: t('section') },
+        ...(hasSections(engine) ? [{ value: 'section' as const, label: t('section') }] : []),
       ]}
     />
+  );
+}
+
+/** The first words that the forward arrow leads to. */
+export function StepNext({ engine }: { engine: ReadingEngine }) {
+  const { t } = useI18n();
+  const step = stepOf(engine, usePref('step'));
+  const word = useEngine(engine, (e) => e.word);
+  const { model } = engine;
+  const [, next] = useMemo(() => (word < 0 ? [0, 0] : engine.passage(step)), [engine, step, word]);
+  if (next >= engine.total) return null;
+  return (
+    <p className="step-next truncate">
+      {t(forwardLabel[step])} : <bdi>{sentenceText(model, model.sentence[next]!)}</bdi>
+    </p>
   );
 }

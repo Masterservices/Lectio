@@ -8,6 +8,7 @@ import { splitWords } from '@/core/tokenize';
 import type { Block } from '@/core/types';
 
 import { PageGuide, type GuideLook } from './PageGuide';
+import { Passage } from './Passage';
 import { useEngine, useModel } from './useEngine';
 import { useShape } from './useShape';
 
@@ -119,6 +120,7 @@ export function PageStage(props: Props) {
       >
         {/* The guide draws in these two layers. */}
         <div ref={under} className="marks" aria-hidden="true" />
+        {guide !== 'marker' && <Passage engine={engine} layout={[range.from, range.to, shape, textSize, lineHeight, wordStarts, furniture].join()} />}
         {blocks}
         <div ref={over} className="marks over" aria-hidden="true" />
       </div>

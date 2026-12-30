@@ -317,6 +317,16 @@
   animation: appear 0.3s ease-out;
 }
 
+.step-float {
+  background: var(--paper);
+}
+
+.step-next {
+  padding: 2px 14px 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
 .step-choice {
   flex: 1;
   background: var(--paper);
@@ -732,7 +742,7 @@ mark {
 }
 
 .reader-tabs button {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1121,22 +1131,6 @@ kbd {
   gap: 12px;
   padding-block: 12px;
   text-align: center;
-}
-
-.original-page canvas {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line);
-  transition: opacity 0.2s;
-}
-
-.pager {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
 }
 
 /* Large screens: the three columns of the mockup ------------------------------------------------------ */

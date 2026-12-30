@@ -1,0 +1,414 @@
+/* The pages of a PDF on a desk, one at a time, between two bars that can go. */
+
+.pages {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--desk);
+  color: var(--ink);
+}
+
+.pages[open] {
+  animation: appear 0.2s ease-out;
+}
+
+.pages::backdrop {
+  background: none;
+}
+
+.pages-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(380px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+}
+
+.pages-message.card {
+  z-index: 4;
+  padding: 22px;
+}
+
+/* Bars ------------------------------------------------------------------------ */
+
+.pages-top,
+.pages-foot {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.26s;
+}
+
+.pages-top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: calc(5px + var(--top)) 8px 5px;
+}
+
+.pages-foot {
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 28px;
+  padding: 6px 12px calc(8px + var(--bottom));
+}
+
+.pages:not([data-bars]) .pages-top {
+  visibility: hidden;
+  transform: translateY(-101%);
+}
+
+.pages:not([data-bars]) .pages-foot {
+  visibility: hidden;
+  transform: translateY(101%);
+}
+
+.pages-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.pages-name h1 {
+  font: 600 17px/1.3 var(--serif);
+}
+
+.pages-name p {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.pages-pager {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 620px;
+}
+
+/* The arrows and the track follow the book, whatever the language of the interface. */
+.pages-pager[dir='ltr'] .flip {
+  transform: none;
+}
+
+.pages-pager[dir='ltr'] .slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--primary) var(--fill), var(--off) var(--fill));
+}
+
+.pages-pager[dir='ltr'] .slider::-moz-range-track {
+  background: linear-gradient(to right, var(--primary) var(--fill), var(--off) var(--fill));
+}
+
+.pages-pager .slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin-inline: 6px;
+}
+
+.pages-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 74px;
+  min-height: 40px;
+  margin-inline-start: 4px;
+  padding-inline: 12px;
+  border-radius: var(--pill);
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.pages-number strong {
+  color: var(--ink);
+}
+
+.pages-number input {
+  width: 3.4em;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--primary);
+  background: none;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+.pages-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pages-tools .segments {
+  flex: none;
+}
+
+.pages-tools .segments > button {
+  flex-direction: row;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px 13px;
+}
+
+.pages-power {
+  display: flex;
+  align-items: center;
+}
+
+.pages-power .numbers {
+  min-width: 42px;
+  min-height: 40px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 40px;
+  text-align: center;
+}
+
+.pages-power button.numbers:disabled {
+  opacity: 1;
+}
+
+.pages-hint {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  background: #241a5c;
+  color: #fff;
+  text-align: center;
+  box-shadow: var(--shadow-2);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: hint 5s ease-in-out both;
+}
+
+@keyframes hint {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.pages-pill {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(8px + var(--bottom));
+  left: 50%;
+  min-width: 72px;
+  min-height: 34px;
+  padding-inline: 14px;
+  border-radius: var(--pill);
+  background: rgba(36, 26, 92, 0.72);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: appear 0.3s ease-out;
+}
+
+/* A larger place for the finger than the pill itself. */
+.pages-pill::after {
+  content: '';
+  position: absolute;
+  inset: -8px -14px;
+}
+
+/* Desk ----------------------------------------------------------------------------- */
+
+.desk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--desk);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.desk[data-grown]:active {
+  cursor: grabbing;
+}
+
+.desk[data-tool='glass'] {
+  cursor: none;
+}
+
+.desk-cell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* One unit of the page is one pixel here: the scale does the rest. */
+.desk-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(38, 18, 100, 0.1), 0 12px 44px rgba(38, 18, 100, 0.16);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.desk-leaf canvas {
+  position: absolute;
+  max-width: none;
+}
+
+/* Until the page is drawn. */
+.desk-number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ddd2f3;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+/* Glass ----------------------------------------------------------------------------- */
+
+/* Behind the bars while it rests: it never hides a button. */
+.glass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  cursor: none;
+  will-change: transform;
+}
+
+.glass.held {
+  z-index: 3;
+}
+
+.glass > canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* The frame: light from the top left, and a shadow on the page that grows when the glass is lifted. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 42px;
+  background: linear-gradient(150deg, #a48bff, #5a2cf0 38%, #2b1186 72%, #6a41ff);
+  box-shadow: 0 3px 8px rgba(24, 10, 80, 0.3), 0 12px 28px rgba(24, 10, 80, 0.3);
+  transition: box-shadow 0.2s;
+}
+
+.glass[data-shape='round']::before {
+  border-radius: 50%;
+}
+
+.glass.held::before {
+  box-shadow: 0 6px 14px rgba(24, 10, 80, 0.26), 0 26px 54px rgba(24, 10, 80, 0.42);
+}
+
+/* The thin orange line is where the eye goes. The light stays on the edge: the middle is for reading. */
+.glass-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--eye), inset 0 0 0 4px rgba(255, 255, 255, 0.5), inset 0 5px 9px rgba(255, 255, 255, 0.85),
+    inset 0 -9px 20px rgba(76, 31, 224, 0.2);
+  pointer-events: none;
+}
+
+.glass-handle {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  width: 20px;
+  height: 58px;
+  margin-left: -10px;
+  border-radius: 5px 5px 10px 10px;
+  background: linear-gradient(90deg, #2b1186, #7f5bff 38%, #4c1fe0 62%, #230c73);
+  box-shadow: 0 8px 18px rgba(24, 10, 80, 0.34);
+  transform: rotate(var(--lean, 0deg));
+  transform-origin: 50% -10px;
+}
+
+/* The ring that holds the glass. */
+.glass-handle::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  inset-inline: -2px;
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #6a4fd0, #e2d8ff 40%, #a48bff 65%, #4a2fb0);
+}
+
+/* Easy to catch with a thumb. */
+.glass-handle::after {
+  content: '';
+  position: absolute;
+  inset: -4px -22px -20px;
+}
+
+/* Five controls hold in one row with the magnifier. */
+@media (max-width: 430px) {
+  .pages-tools {
+    gap: 2px;
+  }
+  .pages-tools .segments svg {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .pages-tools .icon-button {
+    width: 38px;
+  }
+  .pages-tools .segments > button {
+    padding-inline: 9px;
+  }
+}
+
+/* A phone held sideways: the page needs all the height. */
+@media (max-height: 460px) {
+  .pages-top {
+    min-height: 46px;
+    padding-block: calc(1px + var(--top)) 1px;
+  }
+  .pages-foot {
+    padding-block: 2px calc(3px + var(--bottom));
+  }
+}

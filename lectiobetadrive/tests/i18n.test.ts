@@ -59,7 +59,7 @@ describe('the five languages', () => {
     // Words that are the same in both languages, or names.
     const shared = new Set([
       'RSVP', 'Auto', 'Pause', 'Section', 'Format', 'Page', 'Dialogue', 'Minutes',
-      'Liste', 'Standard', 'Papier', 'Profil',
+      'Liste', 'Standard', 'Papier', 'Profil', 'Pages', 'Zoom',
     ]);
     for (const [locale, catalogue] of others) {
       const same = Object.entries(catalogue).filter(

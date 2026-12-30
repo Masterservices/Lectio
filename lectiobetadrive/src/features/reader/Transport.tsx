@@ -4,7 +4,7 @@ import { FASTEST, SLOWEST, usePref } from '@/app/prefs';
 import type { ReadingEngine } from '@/core/engine';
 import { useI18n } from '@/i18n';
 
-import { backLabel, forwardLabel, type Controls } from './controls';
+import { backLabel, forwardLabel, stepOf, type Controls } from './controls';
 import { useEngine } from './useEngine';
 
 interface Props {
@@ -18,7 +18,7 @@ export function Transport({ engine, controls, onSpeed }: Props) {
   const playing = useEngine(engine, (e) => e.playing);
   const ended = useEngine(engine, (e) => e.halt === 'end');
   const waiting = useEngine(engine, (e) => e.halt === 'wait');
-  const step = usePref('step');
+  const step = stepOf(engine, usePref('step'));
   const wpm = usePref('wpm');
   return (
     <div className="transport">

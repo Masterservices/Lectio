@@ -14,6 +14,7 @@ import {
   ListChecks,
   Maximize,
   Minimize,
+  Play,
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -33,10 +34,11 @@ import { DetailsSheet } from '@/features/library/DetailsSheet';
 import { ScanWait } from '@/features/scan/ScanWait';
 import { LogoMark } from '@/ui/Logo';
 import { Sheet } from '@/ui/Sheet';
+import { toast } from '@/ui/toast';
 
 import { addBookmark, BookmarksSheet } from './BookmarksSheet';
-import { Contents } from './Contents';
-import { Around, ContextCard, StepChoice } from './ContextCard';
+import { Contents, sectionTitle } from './Contents';
+import { Around, ContextCard, StepChoice, StepNext } from './ContextCard';
 import { createControls, type Controls } from './controls';
 import { useFullscreen, useWakeLock } from './device';
 import { FingerNote } from './FingerNote';
@@ -58,7 +60,7 @@ import { WordStage } from './WordStage';
 
 import './Reader.css';
 
-const OriginalSheet = lazy(() => import('./OriginalSheet').then((module) => ({ default: module.OriginalSheet })));
+const PagesView = lazy(() => import('@/features/pages/PagesView').then((module) => ({ default: module.PagesView })));
 
 type Panel =
   | 'contents'
@@ -70,7 +72,7 @@ type Panel =
   | 'stats'
   | 'quiz'
   | 'shortcuts'
-  | 'original'
+  | 'pages'
   | 'details';
 
 export function Reader({ id }: { id: string }) {
@@ -78,6 +80,8 @@ export function Reader({ id }: { id: string }) {
   const book = useLibrary((state) => state.books.find((entry) => entry.id === id));
   const furniture = book?.furniture;
   const [open, setOpen] = useState<OpenBook | null | undefined>(undefined);
+  // The text of a scan can come while its pages are looked at: they stay until the reader closes them.
+  const [looking, setLooking] = useState(false);
   useEffect(() => {
     let current = true;
     void openBook(id).then((value) => current && setOpen(value));
@@ -92,7 +96,7 @@ export function Reader({ id }: { id: string }) {
     };
   }, [id, furniture]);
 
-  if (open && book?.scan && open.model.words.length === 0) return <ScanWait book={book} />;
+  if (open && book?.scan && (looking || open.model.words.length === 0)) return <ScanWait book={book} looking={looking} onLook={setLooking} />;
   if (open) return <Reading key={`${open.meta.id}-${open.meta.furniture}`} open={open} />;
   return (
     <main className="reader-message">
@@ -238,6 +242,11 @@ function Reading({ open }: { open: OpenBook }) {
           <IconButton label={t('addBookmark')} onClick={() => addBookmark(engine, book)}>
             <BookmarkPlus size={22} />
           </IconButton>
+          {book.hasFile && (
+            <IconButton label={t('originalPages')} onClick={() => show('pages')} className="desktop short">
+              <FileText size={22} />
+            </IconButton>
+          )}
           {fullscreen.available && (
             <IconButton label={t(fullscreen.on ? 'leaveFullscreen' : 'fullscreen')} onClick={fullscreen.toggle} className="wide-only">
               {fullscreen.on ? <Minimize size={22} /> : <Maximize size={22} />}
@@ -300,7 +309,8 @@ function Reading({ open }: { open: OpenBook }) {
               !playing &&
               halt === null && (
                 <div className="step-float" data-still>
-                  <StepChoice />
+                  <StepChoice engine={engine} />
+                  <StepNext engine={engine} />
                 </div>
               )}
           {hurry && <div className="stage-note">{t('hurry')}</div>}
@@ -326,6 +336,7 @@ function Reading({ open }: { open: OpenBook }) {
       <nav className="reader-tabs fades" aria-label={t('more')}>
         <Tab icon={<List size={22} />} label={t('contents')} onClick={() => show('contents')} />
         <Tab icon={<Search size={22} />} label={t('search')} onClick={() => show('search')} />
+        {book.hasFile && <Tab icon={<FileText size={22} />} label={t('pagesTab')} onClick={() => show('pages')} />}
         <Tab icon={<SlidersHorizontal size={22} />} label={t('tune')} onClick={() => show('settings')} />
         <Tab icon={<EllipsisVertical size={22} />} label={t('more')} onClick={() => show('more')} />
       </nav>
@@ -367,15 +378,14 @@ function Reading({ open }: { open: OpenBook }) {
       )}
       {panel === 'shortcuts' && <ShortcutsSheet onClose={close} />}
       {panel === 'details' && <DetailsSheet book={book} onClose={close} />}
-      {panel === 'original' && (
+      {panel === 'pages' && (
         <Suspense fallback={null}>
-          <OriginalSheet engine={engine} book={book} onClose={close} />
+          <BookPages engine={engine} book={book} controls={controls} onClose={close} />
         </Suspense>
       )}
       {panel === 'more' && (
         <Sheet title={t('more')} onClose={close}>
           <MenuItem icon={<BookmarkIcon size={22} />} label={t('bookmarks')} onClick={() => setPanel('bookmarks')} />
-          {book.hasFile && <MenuItem icon={<FileText size={22} />} label={t('originalPage')} onClick={() => setPanel('original')} />}
           <MenuItem icon={<ListChecks size={22} />} label={t('check')} onClick={() => setPanel('quiz')} />
           <MenuItem icon={<ChartNoAxesColumn size={22} />} label={t('statistics')} onClick={() => setPanel('stats')} />
           <MenuItem icon={<Info size={22} />} label={t('details')} onClick={() => setPanel('details')} />
@@ -383,6 +393,46 @@ function Reading({ open }: { open: OpenBook }) {
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** The pages as they were printed. Turning them moves the place in the text. */
+function BookPages({ engine, book, controls, onClose }: { engine: ReadingEngine; book: BookMeta; controls: Controls; onClose: () => void }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const [start] = useState(() => ({ word: engine.word, page: engine.page }));
+  const last = readyPages(book);
+  const move = (page: number) => {
+    // The text of the last pages of a scan can still be missing.
+    if (page <= last) engine.seek(page === start.page ? start.word : wordOnPage(engine.model, page), performance.now());
+  };
+  return (
+    <PagesView
+      book={book}
+      start={start.page}
+      chapter={(page) => {
+        const section = page <= last ? engine.sections[engine.sectionAt(wordOnPage(engine.model, page))] : undefined;
+        return section ? sectionTitle(section, engine, i18n) : '';
+      }}
+      onPage={move}
+      onClose={() => {
+        onClose();
+        if (engine.page === start.page) return;
+        const back = () => engine.seek(start.word, performance.now());
+        toast(t('placeMoved', { page: engine.page }), { label: t('placeBack', { page: start.page }), run: back });
+      }}
+      action={{
+        icon: <Play size={16} className="flip" fill="currentColor" strokeWidth={0} aria-hidden="true" />,
+        short: t('play'),
+        label: t('readFromHere'),
+        last,
+        run: () => {
+          onClose();
+          // With the finger, the finger starts.
+          if (prefs.get().mode !== 'finger') controls.play();
+        },
+      }}
+    />
   );
 }
 

@@ -63,13 +63,24 @@ application the first time they are needed, and are then kept for offline use.
 - Every recognised page is saved at once. The work goes on where it was at the next visit.
 - The same recognition is offered for PDFs whose letters have no names, for the scanned pages of an
   ordinary PDF, and for any PDF from its details, with a way back to the text of the file.
-- The original page is one tap away while reading: some words are always wrong.
+- The original pages are one tap away while reading, and while a scan is being recognised: some words are always wrong.
 
 On scans made for the tests, leaning and unevenly lit, fewer than 1 word in 100 of the running text
 was wrong in French, English, Russian and German, and about 4 in 100 in Arabic, mostly by a vowel
 sign or a dot. Real books can be worse. Small numbers alone on a line are often missed. A small page
 took about 1 second on a computer and a dense A4 page about 6; phones need more, and none has been
 measured yet.
+
+## Original pages
+
+The "Pages" tab shows the real pages of a PDF (`src/features/pages`, geometry in `src/core/view.ts`).
+
+- Pages are turned by hand: swipe, arrows, a tap on an edge, the slider, or a typed number. They follow the direction of the book.
+- Plain zoom: pinch, buttons, or a double tap that fits the column of text to the screen.
+- Magnifier: a round or wide glass over a page that stays whole. Its edge bends the page.
+- Turning pages moves the reading place. A message offers to go back.
+
+During a pause, the page lights up the sentence, paragraph or section that the two arrows would leave. A book without titles has no "Section" choice.
 
 ## Rules the code keeps
 

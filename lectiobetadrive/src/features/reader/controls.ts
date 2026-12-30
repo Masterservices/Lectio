@@ -11,6 +11,10 @@ export interface Controls {
   changeSpeed: (difference: number) => void;
 }
 
+/** Many PDFs have no titles that Lectio can find: there, a jump by section would do nothing. */
+export const hasSections = (engine: ReadingEngine) => engine.sections.length > 1;
+export const stepOf = (engine: ReadingEngine, step: Step): Step => (step === 'section' && !hasSections(engine) ? 'paragraph' : step);
+
 export const clampSpeed = (wpm: number) => Math.min(Math.max(Math.round(wpm / 5) * 5, SLOWEST), FASTEST);
 
 export function createControls(engine: ReadingEngine): Controls {
@@ -18,7 +22,7 @@ export function createControls(engine: ReadingEngine): Controls {
     play: () => engine.play(performance.now()),
     pause: () => engine.pause(performance.now()),
     toggle: () => engine.toggle(performance.now()),
-    move(direction, step = prefs.get().step) {
+    move(direction, step = stepOf(engine, prefs.get().step)) {
       const now = performance.now();
       const forward = direction === 1;
       if (step === 'sentence') return forward ? engine.nextSentence(now) : engine.previousSentence(now);

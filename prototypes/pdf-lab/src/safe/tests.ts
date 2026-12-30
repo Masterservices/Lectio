@@ -58,6 +58,7 @@ export async function testIsolation(stage: Stage): Promise<Isolation> {
   const different: Isolation['different'] = [];
   for (const { document, page } of [
     ...pages, { document: 'final-formulaire', page: 1 }, { document: 'final-annotations', page: 1 }, { document: 'scan', page: 50 },
+    { document: 'asie-sans-police', page: 1 },
   ]) {
     stage.status(`Même dessin que PDFium direct : ${document}, page ${page}`);
     different.push({ document, page, percent: await safe.different(file(document), page - 1, 1080) });
@@ -65,7 +66,7 @@ export async function testIsolation(stage: Stage): Promise<Isolation> {
 
   const sheets: Picture[] = [];
   const ink: Record<string, number[]> = {};
-  for (const document of ['final-polices', 'arabe-sans-police']) {
+  for (const document of ['final-polices', 'arabe-sans-police', 'asie-sans-police']) {
     stage.status(`Polices de secours : ${document}`);
     const pictures: Picture[] = [];
     for (const engine of ['c', 'p', 's'] as const) {
@@ -158,7 +159,7 @@ export interface SafeState extends State {
 }
 
 export const testSafeCycle = (stage: Stage): Promise<LifeCycle> => {
-  const { piege: _trap, 'arabe-sans-police': _arabic, ...documents } = stage.documents;
+  const { piege: _trap, 'arabe-sans-police': _arabic, 'asie-sans-police': _asian, ...documents } = stage.documents;
   return testLifeCycle({ ...stage, documents }, 'p', {
     thumbnails: (sources) => safe.thumbnailCycle(sources, 320),
     state: async () => {

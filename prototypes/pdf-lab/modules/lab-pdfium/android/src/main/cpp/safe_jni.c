@@ -1,6 +1,6 @@
 #include <android/asset_manager_jni.h>
+#include <dlfcn.h>
 #include <jni.h>
-#include <malloc.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -66,7 +66,8 @@ CALL(jintArray, nativeCounters)(JNIEnv* env, jobject self) {
 }
 
 CALL(void, nativePurge)(JNIEnv* env, jobject self) {
-  if (!mallopt(-104, 0)) mallopt(-101, 0); /* M_PURGE_ALL since Android 14, M_PURGE since Android 9. */
+  int (*mallopt)(int, int) = dlsym(RTLD_DEFAULT, "mallopt"); /* As in memory.c. */
+  if (mallopt && !mallopt(-104, 0)) mallopt(-101, 0);
 }
 
 /* What a dangerous document could cause, on request, to check that only this process ends. */

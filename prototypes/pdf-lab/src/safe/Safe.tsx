@@ -28,6 +28,7 @@ const samples = {
   'final-formulaire': 'Formulaire, cas réels',
   'final-polices': 'Polices absentes du fichier',
   'arabe-sans-police': 'Arabe, police absente',
+  'asie-sans-police': 'Chinois, japonais, coréen',
   'pdfium-plan': 'Plan très détaillé',
 } as const;
 type Sample = keyof typeof samples;

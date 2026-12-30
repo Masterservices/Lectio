@@ -2,7 +2,7 @@
 
 piege.pdf: a pattern repeated every 0.001 point, which keeps PDFium busy for minutes. Same idea as a
 test of pdf.js, written here. arabe-sans-police.pdf: Arabic whose font is only named, with real widths, and whose
-characters are declared as plain letters, as Word does.
+characters are declared as plain letters, as Word does. asie-sans-police.pdf: the usual Asian fonts, only named.
 """
 
 import pathlib
@@ -65,6 +65,26 @@ def arabic(path: str) -> None:
     ])
 
 
+def asian() -> None:
+    lines = [('STSong-Light', 'UniGB-UCS2-H', 'GB1', '阅读一页书'), ('MSung-Light', 'UniCNS-UCS2-H', 'CNS1', '閱讀一頁書'),
+             ('HeiseiKakuGo-W5', 'UniJIS-UCS2-H', 'Japan1', '本を読みます'), ('HYGoThic-Medium', 'UniKS-UCS2-H', 'Korea1', '책을 읽어요')]
+    drawing = '0.9 0 0.6 rg ' + ' '.join(
+        f'BT /F{row} 40 Tf 150 {700 - 100 * row} Td <{text.encode("utf-16-be").hex()}> Tj ET' for row, (*_, text) in enumerate(lines))
+    fonts = ' '.join(f'/F{row} {5 + 3 * row} 0 R' for row in range(len(lines)))
+    objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+               f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << {fonts} >> >> /Contents 4 0 R >>',
+               stream(drawing)]
+    for row, (name, encoding, order, _) in enumerate(lines):
+        objects += [
+            f'<< /Type /Font /Subtype /Type0 /BaseFont /{name} /Encoding /{encoding} /DescendantFonts [{6 + 3 * row} 0 R] >>',
+            f'<< /Type /Font /Subtype /CIDFontType0 /BaseFont /{name} /DW 1000 /FontDescriptor {7 + 3 * row} 0 R '
+            f'/CIDSystemInfo << /Registry (Adobe) /Ordering ({order}) /Supplement 0 >> >>',
+            f'<< /Type /FontDescriptor /FontName /{name} /Flags 4 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 880 '
+            '/Descent -120 /CapHeight 700 /StemV 80 >>']
+    write('asie-sans-police.pdf', objects)
+
+
 TARGET.mkdir(parents=True, exist_ok=True)
 trap()
+asian()
 arabic(sys.argv[1])

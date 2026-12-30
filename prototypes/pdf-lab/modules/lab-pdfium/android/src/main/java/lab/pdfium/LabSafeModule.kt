@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -18,7 +21,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import lab.probe.PlatformPdf
 import lab.probe.coded
 
-/** Trial 0.3.2: PDFium in an isolated process. Laboratory only: it changes no other engine. */
+private const val WATCH_MS = 20L
+
+/** Trial 0.3.2, corrected in 0.3.3: PDFium in an isolated process. Laboratory only: it changes no other engine. */
 class LabSafeModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext)
   private val store by lazy { context.getSharedPreferences("lab-safe", Context.MODE_PRIVATE) }
@@ -53,8 +58,30 @@ class LabSafeModule : Module() {
 
     /** Time to get the isolated process, then to start PDFium in it. Always a new process. */
     AsyncFunction("start") Coroutine { -> safe { SafePdf.disconnect(); SafePdf.connect() } }
-    AsyncFunction("info") Coroutine { path: String -> safe { SafePdf.info(path) } }
-    AsyncFunction("close") Coroutine { -> safe { SafePdf.close() } }
+    AsyncFunction("info") Coroutine { path: String ->
+      val needed = SafePdf.visiting()
+      safe { SafePdf.info(path, needed) }
+    }
+    AsyncFunction("close") Coroutine { ->
+      SafePdf.leave()
+      safe { SafePdf.close() }
+    }
+
+    /** For the tests: from now on, notes every moment when the main thread could not answer. */
+    Function("watchMain") {
+      val main = Handler(Looper.getMainLooper())
+      var last = SystemClock.uptimeMillis()
+      main.post(object : Runnable {
+        override fun run() {
+          val now = SystemClock.uptimeMillis()
+          val pause = now - last - WATCH_MS
+          last = now
+          if (pause >= 100) SafeSession.note("main thread paused $pause ms")
+          main.postDelayed(this, WATCH_MS)
+        }
+      })
+      Unit
+    }
     AsyncFunction("limits") Coroutine { path: String -> safe { SafePdf.limits(path) } }
 
     AsyncFunction("draw") Coroutine { path: String, index: Int, width: Int, name: String ->

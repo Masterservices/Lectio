@@ -28,6 +28,7 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
   private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   private val frame = Rect()
   private var message = ""
+  private var failed = false
   private val words = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     color = Color.rgb(74, 69, 86)
     textAlign = Paint.Align.CENTER
@@ -59,10 +60,10 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
     SafePdf.run {
       if (id != request) return@run
       try {
-        val drawn = SafePdf.render(path, index, pixels)
+        val drawn = SafePdf.render(path, index, pixels) { id == request }
         // The view may have left the screen meanwhile: post would then keep the image for later.
         if (id != request) drawn.recycle()
-        else handler?.post { if (id == request) show(drawn, attempt) else drawn.recycle() } ?: drawn.recycle()
+        else handler?.post { if (id == request) show(drawn) else drawn.recycle() } ?: drawn.recycle()
       } catch (error: LabException) {
         val again = attempt == 1 && SafePdf.mayRetry(error.code)
         handler?.post { if (id == request) fail(error.code, again) }
@@ -72,6 +73,7 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
 
   /** An interrupted page is asked for once more, after the others. Then only the person decides. */
   private fun fail(code: String, again: Boolean) {
+    failed = true
     onRenderError(mapOf("code" to code, "page" to page + 1, "again" to again))
     SafeSession.note("page ${page + 1}: $code, ${if (again) "asked again" else "error shown"}")
     if (again) {
@@ -94,11 +96,12 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
     invalidate()
   }
 
-  private fun show(drawn: Bitmap, attempt: Int) {
+  private fun show(drawn: Bitmap) {
     erase()
     bitmap = drawn
     say("")
-    if (attempt > 1) {
+    if (failed) {
+      failed = false
       SafeSession.note("page ${page + 1}: recovered")
       onRecovered(mapOf("page" to page + 1))
     }
@@ -136,6 +139,9 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
     request++
     erase()
     message = ""
+    // A page left in error no longer matters: the line at the top must not keep its error.
+    if (failed) onRecovered(mapOf("page" to page + 1))
+    failed = false
     shown = ""
     super.onDetachedFromWindow()
   }

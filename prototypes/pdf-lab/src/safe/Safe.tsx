@@ -146,7 +146,10 @@ export function Safe({ onFinal }: { onFinal: () => void }) {
         const url = await Linking.getInitialURL();
         // For the tests on an emulator: any document of the lab, named in the link.
         const name = url?.match(/^pdflab:\/\/isole\?voir=([\w-]+)$/)?.[1];
-        if (name && files[name]) return look(name);
+        if (name && files[name]) {
+          safe.watchMain();
+          return look(name);
+        }
         const step = url?.match(/^pdflab:\/\/isole\?(\w*)$/)?.[1];
         if (step === '') probe.log(JSON.stringify({ prepared: true }));
         else if (step && step in steps) void run(files, step as Step);

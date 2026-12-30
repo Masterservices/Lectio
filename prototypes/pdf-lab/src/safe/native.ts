@@ -10,6 +10,8 @@ interface LabSafe {
   start(): Promise<number[]>;
   info(path: string): Promise<{ pages: number; ratio: number }>;
   close(): Promise<void>;
+  /** For the tests: notes in the journal of Android each pause of the main thread. */
+  watchMain(): void;
   /** What the isolated process can still do, tried from inside. */
   limits(path: string): Promise<string[]>;
   draw(path: string, index: number, width: number, name: string): Promise<string>;

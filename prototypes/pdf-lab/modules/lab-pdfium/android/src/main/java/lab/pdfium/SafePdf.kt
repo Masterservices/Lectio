@@ -25,7 +25,7 @@ object SafePdf {
   /** What PDFium may hold at once. The heaviest document of the lab that is not a trap needs 175 MB. */
   const val CEILING = 256L shl 20
   /** Codes after which the process is no longer used. */
-  private val INTERRUPTIONS = setOf("STOPPED", "TIMEOUT", "FROZEN", "MEMORY", "START")
+  private val INTERRUPTIONS = setOf("STOPPED", "TIMEOUT", "FROZEN", "MEMORY", "START", "CANCELLED")
   /** Within a minute: more ends than this, and nothing is tried again unless the person asks. */
   private const val RETRIES_PER_MINUTE = 8
   private const val IDLE_RESTARTS_PER_MINUTE = 3
@@ -41,6 +41,10 @@ object SafePdf {
   /** What the person is reading. Known here, whatever happens to the other process. */
   private var reading = ""
   private val ends = ArrayDeque<Long>()
+  /** Whether the request being answered is still of use to someone. */
+  private var needed: () -> Boolean = { true }
+  /** Changes when a document is left, even while a request is running. */
+  @Volatile private var visit = 0
   /** Native time of the last page, inside the other process. */
   var lastDrawing = 0.0
     private set
@@ -71,12 +75,12 @@ object SafePdf {
   }
 
   private fun <T> call(on: SafeSession, code: Int, write: (Parcel) -> Unit = {}, read: (Parcel) -> T): T =
-    attempt(on) { on.call(code, limitMs, write = write, read = read) }
+    attempt(on) { on.call(code, limitMs, write = write, needed = needed, read = read) }
 
   private fun drop(old: SafeSession, why: String) {
     if (session !== old) return
     session = null
-    synchronized(ends) { ends.addLast(SystemClock.elapsedRealtime()) }
+    if (why != "CANCELLED") synchronized(ends) { ends.addLast(SystemClock.elapsedRealtime()) }
     old.end(why)
   }
 
@@ -86,7 +90,7 @@ object SafePdf {
   }
 
   /** Whether an interrupted request may be sent once more without the person asking. */
-  fun mayRetry(code: String) = code in INTERRUPTIONS && recentEnds() <= RETRIES_PER_MINUTE
+  fun mayRetry(code: String) = code in INTERRUPTIONS && code != "CANCELLED" && recentEnds() <= RETRIES_PER_MINUTE
 
   /** The process ended while nothing was asked of it. The document is opened again, so that the next page is ready. */
   private fun recover(lost: SafeSession) {
@@ -96,7 +100,7 @@ object SafePdf {
     if (reading.isEmpty() || state.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) return
     if (recentEnds() > IDLE_RESTARTS_PER_MINUTE) return note("too many ends: waiting for the next page")
     try {
-      val fresh = open(reading)
+      val fresh = whileNeeded(visiting()) { open(reading) }
       note("session ${fresh.number}: document open again, at rest")
     } catch (error: LabException) {
       note("document not open again: ${error.code}")
@@ -125,6 +129,20 @@ object SafePdf {
   private fun ratio(on: SafeSession, index: Int): Double =
     call(on, SafePdfService.RATIO, { it.writeInt(index) }) { it.readDouble() }.let { if (it.isFinite() && it > 0) it else 0.0 }
 
+  private fun <T> whileNeeded(test: () -> Boolean, task: () -> T): T {
+    needed = test
+    return try { task() } finally { needed = { true } }
+  }
+
+  /** On any thread, as soon as the document is left: what is being prepared for it is abandoned. Then [close]. */
+  fun leave() { visit++ }
+
+  /** On any thread, when the document is asked for: true until it is left. */
+  fun visiting(): () -> Boolean {
+    val current = visit
+    return { current == visit }
+  }
+
   fun close() {
     reading = ""
     val on = session ?: return
@@ -134,7 +152,7 @@ object SafePdf {
   }
 
   /** Opens the document to read. If the process ends meanwhile, one other attempt is made. */
-  fun info(source: String): Map<String, Any> = coded {
+  fun info(source: String, needed: () -> Boolean = { true }): Map<String, Any> = coded { whileNeeded(needed) {
     try {
       describe(source)
     } catch (error: LabException) {
@@ -142,7 +160,7 @@ object SafePdf {
       note("opening again after ${error.code}")
       describe(source)
     }
-  }
+  } }
 
   private fun describe(source: String): Map<String, Any> {
     val on = open(source)
@@ -151,6 +169,9 @@ object SafePdf {
     reading = source
     return mapOf("pages" to on.pages, "ratio" to ratio)
   }
+
+  fun render(source: String, index: Int, width: Int, needed: () -> Boolean): Bitmap =
+    whileNeeded(needed) { render(source, index, width) }
 
   fun render(source: String, index: Int, width: Int, mode: Int = Pdfium.COMPLETE): Bitmap = coded {
     val on = open(source)

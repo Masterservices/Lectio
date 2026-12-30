@@ -33,6 +33,8 @@ internal class SafeSession(private val context: Context, private val onLost: (Sa
     private const val TICK_MS = 50L
     /** Without any sign of life for this long, the process is frozen. A long drawing keeps giving signs. */
     const val SILENCE_MS = 5_000L
+    /** A request nobody needs any more is only abandoned after this long: ending the process costs more than a normal page. */
+    private const val PATIENCE_MS = 1_000L
     private const val START_MS = 15_000L
     private const val END_MS = 3_000L
     private val numbers = AtomicInteger()
@@ -131,10 +133,17 @@ internal class SafeSession(private val context: Context, private val onLost: (Sa
   }
 
   /**
-   * STOPPED, TIMEOUT, FROZEN, MEMORY: the process must then be ended by [end]. Time is counted in short waits, so
+   * STOPPED, TIMEOUT, FROZEN, MEMORY, CANCELLED: the process must then be ended by [end]. Time is counted in short waits, so
    * that a pause of the whole application by Android is not taken for silence.
    */
-  fun <T> call(code: Int, limitMs: Long, silenceMs: Long = SILENCE_MS, write: (Parcel) -> Unit = {}, read: (Parcel) -> T): T {
+  fun <T> call(
+    code: Int,
+    limitMs: Long,
+    silenceMs: Long = SILENCE_MS,
+    write: (Parcel) -> Unit = {},
+    needed: () -> Boolean = { true },
+    read: (Parcel) -> T,
+  ): T {
     val answer = Answer(read)
     waiting = answer
     val data = Parcel.obtain()
@@ -156,6 +165,7 @@ internal class SafeSession(private val context: Context, private val onLost: (Sa
       val latest = signs.getInt(0)
       silent = if (latest == sign) silent + TICK_MS else 0
       sign = latest
+      if (waited >= PATIENCE_MS && !needed()) throw LabException("CANCELLED", "Demande abandonnée")
       if (silent >= silenceMs) throw LabException("FROZEN", "Le processus isolé ne répond plus")
       if (waited >= limitMs) throw LabException("TIMEOUT", "Document trop long : arrêté après ${limitMs / 1000} s")
     }

@@ -197,7 +197,7 @@ def drawing(freeze=False) -> None:
     open_document('pages-lentes')
     check('document open', ready())
     wait_until(lambda: ink() > .5 and 'Chargement' not in state(), 40)
-    good, turns = 0, 4 if freeze else 6
+    good, during, turns = 0, 0, 4 if freeze else 6
     for turn in range(turns):
         time.sleep(0 if turn == 0 else 12)
         mark, app = len(notes()), pid()
@@ -207,11 +207,14 @@ def drawing(freeze=False) -> None:
         old = service()
         adb('shell', 'kill', '-STOP' if freeze else '-9', old)
         begin = time.time()
-        asked = wait_note(r'page \d+: \w+, asked again', mark, 12)
+        # The pages on the screen may have been ready already: the incident then happens at rest.
+        asked = wait_note(r'page \d+: \w+, asked again|open again, at rest', mark, 14)
+        resting = 'at rest' in asked
         seen = time.time() - begin
         if turn == 0:
             shoot('fige-reprise' if freeze else 'rendu-reprise')
-        back = wait_note(r'page \d+: recovered', mark, 40)
+        during += bool(asked and not resting)
+        back = asked if resting else wait_note(r'page \d+: recovered', mark, 40)
         total = time.time() - begin
         wait_until(lambda: 'Chargement' not in state(), 20)
         gone = old not in adb('shell', 'ps', '-A', '-o', 'PID').split()
@@ -222,7 +225,7 @@ def drawing(freeze=False) -> None:
             asked.split('LABSAFE: ')[-1], '|', back.split('LABSAFE: ')[-1], '| ink', level, '|', state())
         if turn == 0:
             shoot('fige-retabli' if freeze else 'rendu-retabli')
-    check(f'{turns} {"freezes" if freeze else "ends"} during a drawing: page asked again and shown', good == turns, f'{good} of {turns}')
+    check(f'{turns} {"freezes" if freeze else "ends"} while pages are drawn: shown again, two at least in the middle of a drawing', good == turns and during >= 2, f'{good} of {turns}, {during} in the middle')
 
 
 def opening(freeze=False) -> None:
@@ -419,7 +422,27 @@ def before() -> None:
 def frozen() -> None:
     drawing(freeze=True)
     opening(freeze=True)
-    # Frozen while nobody asks for anything: seen at the next page.
+    # Frozen while nobody touches anything: seen without waiting for the next page.
+    open_document('scan')
+    ready()
+    time.sleep(3)
+    good = 0
+    for turn in range(3):
+        image, old, mark, app = picture(), service(), len(notes()), pid()
+        adb('shell', 'kill', '-STOP', old)
+        begin = time.time()
+        line = wait_note('open again, at rest', mark, 20)
+        seconds = time.time() - begin
+        same = bool((image[300:2200] == picture()[300:2200]).all())
+        gone = old not in adb('shell', 'ps', '-A', '-o', 'PID').split()
+        swipe()
+        time.sleep(1.5)
+        level = ink()
+        good += bool(line and same and gone and level > 10 and quiet(state()) and pid() == app)
+        say('  untouched', turn + 1, 'process', old, 'gone' if gone else 'STILL THERE', '->', service(), f'| open again after {seconds:.1f} s | screen unchanged', same, '| ink of the next page', level)
+        time.sleep(15)
+    check('3 freezes while nobody touches the screen: ended and open again', good == 3, f'{good} of 3')
+    # The same, but the next page is asked for at once.
     open_document('scan')
     ready()
     time.sleep(2)

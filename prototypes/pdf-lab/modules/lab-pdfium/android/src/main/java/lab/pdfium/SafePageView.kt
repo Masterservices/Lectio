@@ -116,13 +116,21 @@ class SafePageView(context: Context, appContext: AppContext) : ExpoView(context,
 
   override fun onDraw(canvas: Canvas) {
     super.onDraw(canvas)
-    val image = bitmap ?: return message.lines().forEachIndexed { line, text ->
-      // Near the top: a page may be much taller than the screen.
-      canvas.drawText(text, width / 2f, minOf(height / 3f, 6 * words.textSize) + line * 1.5f * words.textSize, words)
-    }
+    val image = bitmap ?: return explain(canvas)
     val scale = minOf(width.toFloat() / image.width, height.toFloat() / image.height)
     frame.set(0, 0, (image.width * scale).toInt(), (image.height * scale).toInt())
     canvas.drawBitmap(image, null, frame, paint)
+  }
+
+  /** Only a part of the page may be on screen: its colour and its words are the same from top to bottom. */
+  private fun explain(canvas: Canvas) {
+    if (message.isEmpty()) return
+    canvas.drawColor(Color.rgb(241, 239, 246))
+    var y = minOf(height / 3f, 6 * words.textSize)
+    while (y < height) {
+      message.lines().forEachIndexed { line, text -> canvas.drawText(text, width / 2f, y + line * 1.5f * words.textSize, words) }
+      y += 10 * words.textSize
+    }
   }
 
   override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

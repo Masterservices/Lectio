@@ -38,6 +38,7 @@
 | D-034 | 2026-12-29 | Audit the missing form fields and annotations and the thumbnail memory, as a separate milestone. No correction and no production change without explicit authorization | Confirmed by the user |
 | D-035 | 2026-12-29 | Build `lectiobetadrive`, a separate web edition for reading text books quickly, in its own folder. It does not depend on SinusEngine for now; this can be reviewed later | Confirmed by the user |
 | D-036 | 2026-12-30 | In the web edition only, the orange guide moves sideways along a sine wave that follows the words and leaves it under them, and the line being read stays at the same height. This replaces the limits on waves of D-017 and D-023 there. A finger mode highlights the words as a finger passes, and moves the text up every three lines | Confirmed by the user |
+| D-037 | 2026-12-30 | Put the web edition online at a public address, with GitHub Pages and a `gh-pages` branch that holds only the built files: choosing a file does not work in the preview inside the Claude app. The mobile app is not concerned | Requested by the user |
 
 Reasons are in [LECTIO_ARCHITECTURE.md](LECTIO_ARCHITECTURE.md) and
 [LECTIO_AUDIT.md](LECTIO_AUDIT.md). Answers to open questions are recorded here.

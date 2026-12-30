@@ -16,9 +16,21 @@ npm run dev
 `npm run build` writes static files to `dist/`. They work at any address and, over https, without a
 network after the first visit.
 
+## Public address
+
+The application is online at <https://masterservices.github.io/Lectio/>. GitHub Pages serves it from
+the `gh-pages` branch, which holds only the built files. `npm run site` builds this folder and puts
+it there; a reload then brings the new version. Anyone can open the page, but books stay in the
+browser of the person who reads them.
+
 ## Checks
 
 `npm run check` runs types, lint and tests. The repository's CI does not run it yet.
+
+The build supports Chrome 91, Safari 15 and Firefox 91 or later, since phones without recent updates
+are part of the audience. PDF.js asks for much more recent browsers: `src/import/olderBrowsers.ts`
+adds what the others lack. After an update of PDF.js, import a PDF in an old Chromium again (last
+done with versions 91 and 99).
 
 ## What it does
 
@@ -65,4 +77,4 @@ network after the first visit.
 | `src/features/` | Screens |
 | `src/app/`, `src/storage/` | Settings, navigation, library, what is kept in the browser |
 | `src/i18n/`, `src/content/` | Texts of the interface, sample and speed-test texts |
-| `build/` | Offline use and PDF.js files, added by `npm run build` |
+| `build/` | Offline use and PDF.js files, added by `npm run build`; putting the site online |

@@ -1,15 +1,17 @@
 import { FileUp } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
-import { wavePath } from '@/core/wave';
 import { useI18n, type MessageKey } from '@/i18n';
 import type { ImportErrorCode } from '@/import/types';
 import { PasswordForm } from '@/ui/PasswordForm';
 import { Sheet } from '@/ui/Sheet';
+import { WaveProgress } from '@/ui/WaveProgress';
 
 import { chooseFile, closeImport, FILE_INPUT, importFiles, importText, isImporting, useImport } from './importer';
 
 import './importer.css';
+
+const ScanSheet = lazy(() => import('@/features/scan/ScanSheet').then((module) => ({ default: module.ScanSheet })));
 
 const accepted = '.pdf,.epub,.fb2,.zip,.docx,.odt,.txt,.md,.html,.htm';
 
@@ -21,7 +23,6 @@ const reasons: Record<ImportErrorCode, MessageKey> = {
   protected: 'errorProtected',
   password: 'errorPassword',
   scanned: 'errorScanned',
-  garbled: 'errorGarbled',
   'too-large': 'errorTooLarge',
   cancelled: 'errorCancelled',
 };
@@ -79,6 +80,11 @@ export function Importer() {
         <Sheet title={t('passwordTitle')} onClose={() => state.answer(null)}>
           <PasswordForm key={String(state.wrong)} wrong={state.wrong} onAnswer={state.answer} />
         </Sheet>
+      )}
+      {state.step === 'scan' && (
+        <Suspense fallback={null}>
+          <ScanSheet {...state.question} />
+        </Suspense>
       )}
       {state.step === 'error' && (
         <Sheet
@@ -138,21 +144,6 @@ function PasteSheet() {
         onChange={(event) => setText(event.target.value)}
       />
     </Sheet>
-  );
-}
-
-/** The wave of Lectio fills up with the pages already read. */
-function WaveProgress({ value }: { value: number }) {
-  const { percent } = useI18n();
-  const path = useMemo(() => wavePath([1], { width: 480, middle: 20, amplitude: 11, period: 40, floor: 1 }), []);
-  return (
-    <div className="wave-progress" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <svg viewBox="0 0 480 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d={path} className="timeline-rest" />
-        <path d={path} className="timeline-done" style={{ clipPath: `inset(-4px ${100 - value * 100}% -4px 0)` }} />
-      </svg>
-      <strong className="numbers">{percent(value)}</strong>
-    </div>
   );
 }
 

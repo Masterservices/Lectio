@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import type { ReadingEngine } from '@/core/engine';
+import type { TextModel } from '@/core/tokenize';
 
 /** Follows one value of the engine. The selector must return a simple value. */
 export function useEngine<T extends string | number | boolean | null>(
@@ -9,6 +10,9 @@ export function useEngine<T extends string | number | boolean | null>(
 ): T {
   return useSyncExternalStore(engine.subscribe, () => select(engine));
 }
+
+/** The text of the engine: it grows when more pages of a scan are recognised. */
+export const useModel = (engine: ReadingEngine): TextModel => useSyncExternalStore(engine.subscribe, () => engine.model);
 
 /** Runs the clock of the engine while it plays. */
 export function useClock(engine: ReadingEngine) {

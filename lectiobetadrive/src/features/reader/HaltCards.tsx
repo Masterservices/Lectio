@@ -1,8 +1,9 @@
-import { ArrowRight, BookCheck, Coffee, ListChecks } from 'lucide-react';
+import { ArrowRight, BookCheck, Coffee, ListChecks, ScanText } from 'lucide-react';
 
 import type { BookMeta } from '@/app/library';
 import { go } from '@/app/navigation';
 import type { ReadingEngine } from '@/core/engine';
+import { ScanStatus } from '@/features/scan/ScanStatus';
 import { useI18n } from '@/i18n';
 
 import { sectionTitle } from './Contents';
@@ -110,6 +111,19 @@ export function EndCard({ engine, book, onCheck }: HaltProps) {
           {t('backToLibrary')}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Every page recognised so far has been read: the next ones are on their way. */
+export function WaitCard({ book }: { book: BookMeta }) {
+  const { t } = useI18n();
+  return (
+    <div className="halt-card wait-card" data-still>
+      <ScanText size={34} aria-hidden="true" />
+      <h2>{t(book.scan?.stopped ? 'waitStopped' : 'waitTitle')}</h2>
+      <p>{t('waitLead')}</p>
+      {book.scan && <ScanStatus book={book} />}
     </div>
   );
 }

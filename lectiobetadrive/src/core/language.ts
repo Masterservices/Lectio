@@ -1,4 +1,4 @@
-import type { Direction, TextLanguage } from './types';
+import type { BookContent, Direction, TextLanguage } from './types';
 
 /**
  * Words that open a phrase: articles, prepositions, conjunctions, pronouns, auxiliaries. They
@@ -190,4 +190,39 @@ export function detectLanguage(sample: string): { language: TextLanguage; direct
   const rival = Math.max(known[1]!.score, ...neighbours.map(score));
   const clear = best.score > 0.14 && best.score > rival;
   return { language: clear ? best.language : 'other', direction: 'ltr' };
+}
+
+/** Text from several places: the first pages of a book are often in another language. */
+export function sampleOf({ blocks }: BookContent): string {
+  const texts = blocks.filter((block) => block.kind === 'text' || block.kind === 'item' || block.kind === 'quote');
+  const all = texts.length > 0 ? texts : blocks;
+  return [0.15, 0.4, 0.7]
+    .map((share) => {
+      let text = '';
+      for (let i = Math.floor(all.length * share); i < all.length && text.length < 1500; i += 1) text += ` ${all[i]!.text}`;
+      return text;
+    })
+    .join(' ');
+}
+
+/** Signs that no language has inside its words, or a capital after a small letter. */
+const odd = /[\p{L}\p{M}][^\p{L}\p{M}\s'’‘ʼ´`\-‐‑‒–—\u00AD.,:;/·_@…()[\]"«»“”„]+[\p{L}\p{M}]|\p{Ll}\p{Lu}/u;
+
+/**
+ * True when the characters of a text make no words. Some PDF files have fonts with a code of their
+ * own: their pages look right, while the text inside them reads « 7KH URDG ».
+ */
+export function isCoded(text: string): boolean {
+  const count = (characters: RegExp) => text.match(characters)?.length ?? 0;
+  const size = count(/\S/g);
+  if (size < 400 || detectLanguage(text).language !== 'other') return false;
+  // Few letters among all kinds of signs. Dots lead to the page numbers of a contents page.
+  if (count(/[^\p{L}\p{M}\p{N}\s.…·_-]/gu) > size * 0.35) return true;
+  const latin = count(/\p{Script=Latin}/gu);
+  if (latin < size * 0.25 || latin < count(/\p{L}/gu) / 2) return false;
+  // Arabic or Russian letters shown as the accented letters that share their codes.
+  if (latin - count(/[a-z]/gi) > latin * 0.5) return true;
+  const capitals = count(/\p{Lu}/gu);
+  if (capitals > (capitals + count(/\p{Ll}/gu)) * 0.7) return true;
+  return text.split(/\s+/).reduce((sum, word) => sum + (odd.test(word) ? word.length : 0), 0) > text.length * 0.4;
 }

@@ -251,7 +251,7 @@ export class PageGuide {
 
   private alongAt(line: LineMap, place: number): number {
     const { engine, finger, turn } = this;
-    if (engine.halt === 'end') return lengthOf(line);
+    if (engine.finished) return lengthOf(line);
     if (engine.led && finger.line?.from === line.from) return finger.reach;
     const start = engine.weightAt(line.from);
     const share = (engine.weightAt(place) - start) / (engine.weightAt(line.to) - start || 1);

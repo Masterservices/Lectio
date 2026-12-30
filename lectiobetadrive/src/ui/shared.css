@@ -139,6 +139,41 @@
   font-weight: 400;
 }
 
+.wave-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-block: 14px 6px;
+}
+
+.wave-progress svg {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  overflow: visible;
+}
+
+.wave-progress path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: clip-path 0.2s linear;
+}
+
+.wave-progress .timeline-rest {
+  stroke: var(--off);
+}
+
+.wave-progress .timeline-done {
+  stroke: var(--primary);
+}
+
+.wave-progress strong {
+  min-width: 4ch;
+  text-align: end;
+}
+
 .choices {
   display: grid;
   gap: 10px;

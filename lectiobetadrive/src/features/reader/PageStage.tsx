@@ -8,7 +8,7 @@ import { splitWords } from '@/core/tokenize';
 import type { Block } from '@/core/types';
 
 import { PageGuide, type GuideLook } from './PageGuide';
-import { useEngine } from './useEngine';
+import { useEngine, useModel } from './useEngine';
 import { useShape } from './useShape';
 
 import './stages.css';
@@ -17,6 +17,7 @@ const lineHeights: Record<Prefs['spacing'], number> = { compact: 1.5, normal: 1.
 
 /** Only the text around the current place is drawn: some books have thousands of paragraphs. */
 interface Range {
+  blocks: Block[];
   from: number;
   to: number;
 }
@@ -32,6 +33,7 @@ function extend(blocks: Block[], from: number, step: 1 | -1, characters: number)
 }
 
 const around = (blocks: Block[], block: number): Range => ({
+  blocks,
   from: extend(blocks, block, -1, 2500),
   to: extend(blocks, block, 1, 9000),
 });
@@ -58,7 +60,7 @@ interface Props {
 
 export function PageStage(props: Props) {
   const { engine, guide, textSize, spacing, pivot, trail, rise, marker, wordStarts, gradient, spotlight, colors } = props;
-  const { model } = engine;
+  const model = useModel(engine);
   const block = useEngine(engine, (e) => e.block);
   const moving = useEngine(engine, (e) => e.playing || e.led);
   const furniture = useMemo(() => model.blocks.some((b, i) => b.kind === 'furniture' && model.blockStart[i] !== model.blockStart[i + 1]), [model]);
@@ -72,8 +74,10 @@ export function PageStage(props: Props) {
   const [range, setRange] = useState(() => around(model.blocks, block));
   const lineHeight = Math.round(textSize * lineHeights[spacing] * (model.direction === 'rtl' ? 1.12 : 1));
 
-  // The current place left the drawn part, or has gone far down in it: draw around it.
-  if (block < range.from || block >= range.to || (moving && block - range.from > 90)) setRange(around(model.blocks, block));
+  // The text has changed, or the current place left the drawn part, or has gone far down in it.
+  if (range.blocks !== model.blocks || block < range.from || block >= range.to || (moving && block - range.from > 90)) {
+    setRange(around(model.blocks, block));
+  }
 
   useLayoutEffect(() => {
     const parts = { view: scroller.current!, page: page.current!, under: under.current!, over: over.current! };
@@ -90,15 +94,15 @@ export function PageStage(props: Props) {
   const grow = () => {
     const view = scroller.current!;
     if (view.scrollTop + view.clientHeight > view.scrollHeight - 1600 && range.to < model.blocks.length) {
-      setRange({ from: range.from, to: extend(model.blocks, range.to, 1, 7000) });
+      setRange({ ...range, to: extend(model.blocks, range.to, 1, 7000) });
     } else if (view.scrollTop < 700 && range.from > 0 && !moving) {
-      setRange({ from: extend(model.blocks, range.from, -1, 6000), to: range.to });
+      setRange({ ...range, from: extend(model.blocks, range.from, -1, 6000) });
     }
   };
 
   const blocks: ReactNode[] = [];
   for (let i = range.from; i < range.to; i += 1) {
-    const source = model.blocks[i]!;
+    const source = range.blocks[i]!;
     if (source.kind === 'furniture' && !furniture) continue;
     blocks.push(<BlockView key={i} index={i} block={source} wordStarts={wordStarts} />);
   }

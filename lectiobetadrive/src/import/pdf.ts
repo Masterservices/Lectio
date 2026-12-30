@@ -2,15 +2,18 @@ import './olderBrowsers';
 
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+import { isCoded, sampleOf } from '@/core/language';
+
 import { layoutPdf, type Fragment, type OutlineEntry, type PdfPage } from './pdfLayout';
 import workerUrl from './pdfWorker?worker&url';
-import { ImportError, nextFrame, type ImportContext, type ParsedBook } from './types';
+import { ImportError, nextFrame, type ImportContext, type ParsedBook, type Unread } from './types';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const assets = new URL('pdfjs/', document.baseURI).href;
 
 type PdfDocument = Awaited<ReturnType<typeof pdfjs.getDocument>['promise']>;
+type Page = Awaited<ReturnType<PdfDocument['getPage']>>;
 
 /** Opens a PDF. The caller must destroy the returned task. */
 function open(bytes: Uint8Array, password?: ImportContext['password']) {
@@ -40,10 +43,10 @@ export async function parsePdf(bytes: Uint8Array, title: string, context: Import
       throw new ImportError('invalid', error);
     });
     const pages = await readPages(document, context);
-    if (pages.every((page) => page.fragments.length === 0)) throw new ImportError('scanned');
     const { report, ...content } = layoutPdf(pages, await readOutline(document));
-    if (report.unreadable > 0.4) throw new ImportError('garbled');
-    if (content.blocks.every((block) => block.kind === 'furniture')) throw new ImportError('scanned');
+    const garbled = report.unreadable > 0.4 || isCoded(sampleOf(content));
+    const unread: Unread | undefined = garbled ? 'garbled' : (await isScan(document, pages)) ? 'scanned' : undefined;
+    if (!unread && content.blocks.every((block) => block.kind === 'furniture')) throw new ImportError('empty');
 
     const info = (await document.getMetadata().catch(() => null))?.info as Record<string, unknown> | undefined;
     const field = (name: string) => (typeof info?.[name] === 'string' ? (info[name] as string).trim() : '');
@@ -56,10 +59,55 @@ export async function parsePdf(bytes: Uint8Array, title: string, context: Import
       realPages: true,
       cover: await renderPage(document, 1, 420).catch(() => undefined),
       report,
+      unread,
     };
   } finally {
     void task.destroy();
   }
+}
+
+/** A page with fewer letters has no text of its own: "Scanned with…", or its number, on a photo. */
+const FEW_LETTERS = 40;
+
+export const hasText = (page: PdfPage) =>
+  page.fragments.reduce((sum, { text }) => sum + (text.match(/\p{L}/gu)?.length ?? 0), 0) >= FEW_LETTERS;
+
+/** True when most pages are pictures without text. */
+async function isScan(document: PdfDocument, pages: PdfPage[]): Promise<boolean> {
+  const bare = pages.filter((page) => !hasText(page));
+  if (bare.length <= pages.length / 2) return false;
+  for (const share of [0.5, 0.2, 0.8]) {
+    const { number } = bare[Math.floor(bare.length * share)]!;
+    const drawn = await document.getPage(number).then(drawingOf).catch(() => null);
+    if (drawn && (drawn.pictures > 0.3 || (drawn.strokes && bare.length === pages.length))) return true;
+  }
+  return false;
+}
+
+/** What a page draws: the share of it covered by pictures, the finest of them, and lines or shapes. */
+async function drawingOf(page: Page): Promise<{ pictures: number; pixels: number; strokes: boolean }> {
+  const { OPS, Util } = pdfjs;
+  const { fnArray, argsArray } = await page.getOperatorList();
+  const saved: number[][] = [];
+  let matrix = [1, 0, 0, 1, 0, 0];
+  let area = 0;
+  let pixels = 0;
+  let strokes = false;
+  fnArray.forEach((operation, i) => {
+    const values = (argsArray[i] ?? []) as unknown[];
+    if (operation === OPS.save || operation === OPS.paintFormXObjectBegin) saved.push(matrix);
+    if (operation === OPS.restore || operation === OPS.paintFormXObjectEnd) matrix = saved.pop() ?? matrix;
+    if (operation === OPS.transform) matrix = Util.transform(matrix, values as number[]) as number[];
+    if (operation === OPS.paintFormXObjectBegin && values[0]) matrix = Util.transform(matrix, values[0] as number[]) as number[];
+    if (operation === OPS.constructPath) strokes = true;
+    if (operation !== OPS.paintImageXObject && operation !== OPS.paintImageMaskXObject && operation !== OPS.paintInlineImageXObject) return;
+    const size = typeof values[1] === 'number' ? values[1] : ((values[0] as { width?: number } | null)?.width ?? 0);
+    const width = Math.hypot(matrix[0]!, matrix[1]!);
+    area += width * Math.hypot(matrix[2]!, matrix[3]!);
+    pixels = Math.max(pixels, size / (width || Infinity));
+  });
+  const { width, height } = page.getViewport({ scale: 1 });
+  return { pictures: area / (width * height), pixels, strokes };
 }
 
 /** File names and the default titles of writing programs are not titles. */
@@ -158,10 +206,50 @@ async function draw(document: PdfDocument, number: number, width: number, canvas
   page.cleanup();
 }
 
-/** The original pages, shown when the reader wants to see the real layout. */
+/** Largest picture of a page, in pixels: more would exhaust the memory of a phone. */
+const LARGEST_PICTURE = 9_000_000;
+/** Longer side of a page in units, and the longest it may have in pixels. */
+function sidesOf(page: Page): { side: number; longest: number } {
+  const { width, height } = page.getViewport({ scale: 1 });
+  const side = Math.max(width, height);
+  return { side, longest: side * Math.sqrt(LARGEST_PICTURE / (width * height)) };
+}
+
+/** A page as a picture, with `size` pixels on its longer side, for the recognition of its text. */
+async function photograph(document: PdfDocument, number: number, size: number): Promise<PagePicture> {
+  const page = await document.getPage(number);
+  const { side, longest } = sidesOf(page);
+  const viewport = page.getViewport({ scale: Math.min(size, longest) / side });
+  const canvas = globalThis.document.createElement('canvas');
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  // Drawn as for a printer: the work goes on when the application is not in front.
+  await page.render({ canvas, viewport, intent: 'print' }).promise;
+  page.cleanup();
+  // Without this kind of canvas in workers, the pixels have to be read here.
+  const image =
+    typeof OffscreenCanvas === 'undefined'
+      ? canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+      : await createImageBitmap(canvas);
+  canvas.width = 0;
+  return { image, unit: 1 / viewport.scale };
+}
+
+export interface PagePicture {
+  image: ImageBitmap | ImageData;
+  /** Size of a pixel, in units of the page. */
+  unit: number;
+}
+
+/** The original pages, shown when the reader wants to see the real layout, or read as pictures. */
 export interface PageViewer {
   pages: number;
   draw: (page: number, width: number, canvas: HTMLCanvasElement) => Promise<void>;
+  photograph: (page: number, size: number) => Promise<PagePicture>;
+  /** The largest size at which a page still shows something new, in pixels on its longer side. */
+  finest: (page: number) => Promise<number>;
+  /** The text and the outline that the file holds. */
+  text: (signal: AbortSignal) => Promise<{ pages: PdfPage[]; outline: OutlineEntry[] }>;
   close: () => void;
 }
 
@@ -171,6 +259,18 @@ export async function openViewer(bytes: Uint8Array, password?: ImportContext['pa
   return {
     pages: document.numPages,
     draw: (page, width, canvas) => draw(document, page, width, canvas),
+    photograph: (page, size) => photograph(document, page, size),
+    async finest(number) {
+      const page = await document.getPage(number);
+      const { side, longest } = sidesOf(page);
+      const { pixels } = await drawingOf(page);
+      page.cleanup();
+      return Math.min(pixels * side || Infinity, longest);
+    },
+    text: async (signal) => ({
+      pages: await readPages(document, { signal, progress: () => undefined, password: () => Promise.resolve(null) }),
+      outline: await readOutline(document),
+    }),
     close: () => void task.destroy(),
   };
 }

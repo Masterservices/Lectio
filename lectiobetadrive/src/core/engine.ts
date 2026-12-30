@@ -1,6 +1,6 @@
 import { phraseUnits, singleUnits, wordUnits, type Units } from './groups';
 import { settleFactor, wordWeights } from './tempo';
-import { indexAt, pageOf, type TextModel } from './tokenize';
+import { indexAt, pageOf, relocate, type TextModel } from './tokenize';
 import type { ReadingMode, TocEntry } from './types';
 
 export interface EngineSettings {
@@ -22,8 +22,8 @@ export interface Section {
   end: number;
 }
 
-/** Why the reading stopped by itself. */
-export type Halt = 'whole' | 'break' | 'end' | null;
+/** Why the reading stopped by itself. `wait`: the next pages of a scan are not recognised yet. */
+export type Halt = 'whole' | 'break' | 'end' | 'wait' | null;
 
 /** A pause longer than this means the reader left: it does not count as reading time. */
 const LONGEST_PAUSE = 60_000;
@@ -37,13 +37,16 @@ const BREAK_AFTER = 5 * 60_000;
  * frame and draws what `unit` points to.
  */
 export class ReadingEngine {
-  readonly model: TextModel;
-  readonly sections: Section[];
-  private readonly sectionStarts: number[];
+  /** Changes when the text of a scan grows: see `replace`. */
+  model!: TextModel;
+  sections!: Section[];
+  private sectionStarts!: number[];
   settings: EngineSettings;
-  units: Units;
+  units!: Units;
   /** Weight of all the words before each word. */
-  cumulative: Float64Array;
+  cumulative!: Float64Array;
+  /** Share of the book that is in the text: below 1 while the pages of a scan are being recognised. */
+  share: number;
   unit = 0;
   playing = false;
   /** The finger of the reader sets the pace, not the clock. */
@@ -67,15 +70,42 @@ export class ReadingEngine {
   private sinceBreak = 0;
   private listeners = new Set<() => void>();
 
-  constructor(model: TextModel, toc: TocEntry[], settings: EngineSettings, word = 0) {
-    this.model = model;
+  constructor(model: TextModel, toc: TocEntry[], settings: EngineSettings, word = 0, share = 1) {
     this.settings = settings;
+    this.share = share;
+    this.load(model, toc);
+    this.unit = this.units.of[word] ?? 0;
+    this.runStart = this.word;
+  }
+
+  private load(model: TextModel, toc: TocEntry[]) {
+    this.model = model;
     this.sections = toSections(model, toc);
     this.sectionStarts = this.sections.map((section) => section.start);
     this.units = this.makeUnits();
     this.cumulative = this.makeCumulative();
-    this.unit = this.units.of[word] ?? 0;
-    this.runStart = this.word;
+  }
+
+  /**
+   * More pages of a scan have been recognised: the same reading goes on in the longer text, at the
+   * same word. At the end of what was ready, it moves on to the first new word.
+   */
+  replace(model: TextModel, toc: TocEntry[], share: number) {
+    const waiting = this.halt === 'wait';
+    const here = relocate(this.model, waiting ? this.total - 1 : this.word, model);
+    this.runStart = relocate(this.model, this.runStart, model);
+    this.load(model, toc);
+    this.share = share;
+    const next = waiting ? here + 1 : here;
+    this.unit = this.units.of[Math.min(next, this.total - 1)] ?? 0;
+    if (waiting && next < this.total) {
+      this.halt = null;
+      this.moved = true;
+    } else if (waiting && share >= 1) {
+      this.halt = 'end';
+    }
+    this.jumps += 1;
+    this.emit();
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -103,7 +133,12 @@ export class ReadingEngine {
 
   get progress(): number {
     if (this.halt === 'end') return 1;
-    return this.total > 1 ? this.word / this.total : 0;
+    return this.total > 1 ? (this.word / this.total) * this.share : 0;
+  }
+
+  /** Every word of the text has been read, whether the book ends there or more pages are coming. */
+  get finished(): boolean {
+    return this.halt === 'end' || this.halt === 'wait';
   }
 
   get sentence(): number {
@@ -193,6 +228,11 @@ export class ReadingEngine {
     return (Math.max(b - a, 0) * 60000) / this.settings.wpm;
   }
 
+  /** Time needed for the rest of the book. Pages still to be recognised count like the others. */
+  get timeLeft(): number {
+    return this.timeBetween(this.word, this.total) + this.timeBetween(0, this.total) * (1 / this.share - 1);
+  }
+
   configure(settings: EngineSettings) {
     const { word } = this;
     const before = this.settings;
@@ -207,7 +247,7 @@ export class ReadingEngine {
   }
 
   play(now: number) {
-    if (this.playing || this.total === 0) return;
+    if (this.playing || this.total === 0 || this.halt === 'wait') return;
     if (this.halt === 'end') {
       this.unit = 0;
       this.runStart = 0;
@@ -216,7 +256,7 @@ export class ReadingEngine {
     } else if (this.halt !== 'break' && this.stopsAt(this.unit)) {
       // The table was on screen during the pause: go on after it.
       if (this.unit + 2 >= this.units.start.length) {
-        this.stop('end', now);
+        this.stop(this.last, now);
         this.emit();
         return;
       }
@@ -271,7 +311,7 @@ export class ReadingEngine {
     if (target <= this.word) return;
     this.wordsRead += target - this.word;
     this.unit = this.units.of[Math.min(target, this.total - 1)]!;
-    if (target === this.total) this.stop('end', now);
+    if (target === this.total) this.stop(this.last, now);
     else if (this.settings.breaks && this.section !== from && this.sinceBreak >= BREAK_AFTER) this.stop('break', now);
     this.emit();
   }
@@ -325,7 +365,7 @@ export class ReadingEngine {
     this.spend(at);
     this.wordsRead += words;
     this.step += 1;
-    if (unit + 2 >= this.units.start.length) return this.stop('end', at);
+    if (unit + 2 >= this.units.start.length) return this.stop(this.last, at);
 
     const from = this.section;
     this.unit = unit + 1;
@@ -333,6 +373,11 @@ export class ReadingEngine {
       return this.stop('break', at);
     }
     this.show(at);
+  }
+
+  /** After the last word: the end of the book, or only of the pages recognised so far. */
+  private get last(): Halt {
+    return this.share < 1 ? 'wait' : 'end';
   }
 
   /** Tables and code are shown whole, and the reader decides when to go on. */

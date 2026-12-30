@@ -33,7 +33,7 @@ export function RiverStage({ engine, handwriting, pivot, trail, wordStarts, spot
       guide.current = null;
     };
   }, [engine, pivot, trail]);
-  useLayoutEffect(() => guide.current?.layout(), [engine, pivot, trail, unit, fit, shape, handwriting, wordStarts]);
+  useLayoutEffect(() => guide.current?.layout(), [engine, engine.model, pivot, trail, unit, fit, shape, handwriting, wordStarts]);
 
   const last = engine.units.start.length - 2;
   const [before, after] = spotlight ? [1, 1] : [2, 5];

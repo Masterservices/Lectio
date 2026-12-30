@@ -469,6 +469,15 @@
   fill: var(--control);
 }
 
+/* Pages of a scan whose text is still to come. */
+.timeline-ahead {
+  fill: none;
+  stroke: var(--off);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 9;
+}
+
 .timeline-eye {
   fill: var(--eye);
   stroke: var(--paper);
@@ -567,6 +576,10 @@
 
 .transport-play:active {
   transform: scale(0.95);
+}
+
+.transport-play:disabled {
+  opacity: 0.45;
 }
 
 /* A triangle looks centred a little further along its point. */
@@ -755,6 +768,24 @@ mark {
   }
 }
 
+/* The button that goes on stays in sight, above all else. */
+@media (max-height: 700px) and (max-width: 1099px) {
+  .wait-card {
+    gap: 8px;
+    padding: 8px 16px;
+  }
+  .wait-card > svg {
+    display: none;
+  }
+  .wait-card > h2 {
+    margin-top: auto;
+    font-size: 21px;
+  }
+  .wait-card .scan-status {
+    gap: 6px;
+  }
+}
+
 /* Too low for a label above the words. */
 @media (max-height: 660px) and (max-width: 1099px) {
   .stage-chip {
@@ -805,6 +836,15 @@ mark {
   .halt-card > .sum {
     order: 1;
     margin-block: 0;
+  }
+  .wait-card .scan-status {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0 16px;
+  }
+  .wait-card .scan-status > :is(.wave-progress, .scan-language, [role='alert']) {
+    grid-column: 1 / -1;
   }
 }
 

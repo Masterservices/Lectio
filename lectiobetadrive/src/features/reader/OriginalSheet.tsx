@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { originalFile, type BookMeta } from '@/app/library';
+import { originalFile, readyPages, type BookMeta } from '@/app/library';
 import type { ReadingEngine } from '@/core/engine';
 import { wordOnPage } from '@/core/tokenize';
 import { useI18n } from '@/i18n';
@@ -101,6 +101,8 @@ export function OriginalSheet({ engine, book, onClose }: { engine: ReadingEngine
             <button
               type="button"
               className="button primary"
+              // The text of the last pages of a scan can still be missing.
+              disabled={page > readyPages(book)}
               onClick={() => {
                 engine.seek(wordOnPage(engine.model, page), performance.now());
                 onClose();

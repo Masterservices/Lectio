@@ -17,6 +17,7 @@ export function Transport({ engine, controls, onSpeed }: Props) {
   const { t } = useI18n();
   const playing = useEngine(engine, (e) => e.playing);
   const ended = useEngine(engine, (e) => e.halt === 'end');
+  const waiting = useEngine(engine, (e) => e.halt === 'wait');
   const step = usePref('step');
   const wpm = usePref('wpm');
   return (
@@ -31,6 +32,7 @@ export function Transport({ engine, controls, onSpeed }: Props) {
           className="transport-play"
           data-play
           aria-label={t(playing ? 'pause' : ended ? 'replay' : 'play')}
+          disabled={waiting}
           onClick={controls.toggle}
         >
           {playing ? <Pause size={32} fill="currentColor" strokeWidth={0} /> : ended ? <RotateCcw size={30} /> : <Play size={32} className="play-glyph flip" fill="currentColor" strokeWidth={0} />}

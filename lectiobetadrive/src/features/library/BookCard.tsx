@@ -7,12 +7,14 @@ import {
   Info,
   Pencil,
   RotateCcw,
+  ScanText,
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 
-import { removeBook, updateBook, type BookMeta } from '@/app/library';
+import { removeBook, unfinished, updateBook, type BookMeta } from '@/app/library';
 import { go } from '@/app/navigation';
+import { useScans } from '@/app/scans';
 import { i18n, useI18n } from '@/i18n';
 import { Cover, forgetCover } from '@/ui/Cover';
 import { Sheet } from '@/ui/Sheet';
@@ -50,6 +52,8 @@ export function BookCard({ book }: { book: BookMeta }) {
               <>
                 <CircleCheck size={15} aria-hidden="true" /> {t('finished')}
               </>
+            ) : book.scan && unfinished(book) ? (
+              <ScanShare book={book} />
             ) : started ? (
               percent(book.progress)
             ) : (
@@ -91,6 +95,19 @@ export function BookCard({ book }: { book: BookMeta }) {
         </Sheet>
       )}
     </article>
+  );
+}
+
+/** How much of a scan has been recognised, or that the work waits for its reader. */
+function ScanShare({ book }: { book: BookMeta }) {
+  const { t, percent } = useI18n();
+  const live = useScans(({ id, done, total }) => (id === book.id ? done / Math.max(total, 1) : null));
+  const { done, total, stopped } = book.scan!;
+  return (
+    <>
+      <ScanText size={15} aria-hidden="true" />
+      {live === null && stopped ? t('scanHalted') : t('scanShare', { share: percent(live ?? done / Math.max(total, 1)) })}
+    </>
   );
 }
 

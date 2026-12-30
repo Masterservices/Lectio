@@ -22,7 +22,7 @@ export function QuizSheet({ engine, onDone, onClose }: Props) {
   const { t, percent } = useI18n();
   const wpm = usePref('wpm');
   const [passage] = useState(() => {
-    const to = engine.halt === 'end' ? engine.total : engine.word;
+    const to = engine.finished ? engine.total : engine.word;
     return { from: Math.max(engine.runStart, to - REACH), to };
   });
   const [questions] = useState(() => makeQuiz(engine.model, passage.from, passage.to, 3));

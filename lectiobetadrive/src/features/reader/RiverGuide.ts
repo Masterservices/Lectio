@@ -114,7 +114,7 @@ export class RiverGuide {
       const end = engine.cumulative[engine.units.start[this.unit + 1]!]!;
       this.share = (engine.weightAt(engine.place(now)) - start) / (end - start);
     }
-    const along = engine.halt === 'end' ? lengthOf(line) : distanceAt(line, this.share, this.turn);
+    const along = engine.finished ? lengthOf(line) : distanceAt(line, this.share, this.turn);
     const { scale, x: left, y: top } = this.frameOf;
     let x = left + (line.start + line.side * along) * scale;
     let y = top + (line.base + (this.trace ? waveAt(line, along) : 0)) * scale;

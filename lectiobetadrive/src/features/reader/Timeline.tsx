@@ -24,7 +24,7 @@ export function Timeline({ engine, book }: { engine: ReadingEngine; book: BookMe
   const [width, setWidth] = useState(0);
   const [target, setTarget] = useState<number | null>(null);
   const dragging = useRef(false);
-  const word = useEngine(engine, (e) => (e.halt === 'end' ? e.total : e.word));
+  const word = useEngine(engine, (e) => (e.finished ? e.total : e.word));
   const playing = useEngine(engine, (e) => e.playing);
   const page = pageOf(engine.model, Math.min(word, engine.total - 1));
   const rtl = i18n.direction === 'rtl';
@@ -36,21 +36,23 @@ export function Timeline({ engine, book }: { engine: ReadingEngine; book: BookMe
     return () => observer.disconnect();
   }, []);
 
-  const shape = useMemo(() => ({ width, middle: MIDDLE, amplitude: 13, period: 27, floor: 0.22 }), [width]);
-  const path = useMemo(() => (width ? wavePath(book.wave, shape, 2) : ''), [book.wave, shape, width]);
+  // The pages of a scan that are still to be recognised have no relief yet.
+  const ready = width * engine.share;
+  const shape = useMemo(() => ({ width: ready, middle: MIDDLE, amplitude: 13, period: 27, floor: 0.22 }), [ready]);
+  const path = useMemo(() => (ready ? wavePath(book.wave, shape, 2) : ''), [book.wave, shape, ready]);
   const ticks = useMemo(() => {
     const main = engine.sections.filter((section) => section.level === 1 && section.start > 0);
-    return main.length <= 40 ? main.map((section) => (section.start / engine.total) * width) : [];
-  }, [engine, width]);
+    return main.length <= 40 ? main.map((section) => (section.start / engine.total) * ready) : [];
+  }, [engine.sections, engine.total, ready]);
 
   const shown = target ?? word;
-  const x = (shown / Math.max(engine.total, 1)) * width;
+  const x = (shown / Math.max(engine.total, 1)) * ready;
   const flat = playing && target === null;
 
   const wordAt = (event: PointerEvent) => {
     const { left, width: size } = box.current!.getBoundingClientRect();
     const share = Math.min(Math.max((event.clientX - left) / size, 0), 1);
-    return Math.round((rtl ? 1 - share : share) * (engine.total - 1));
+    return Math.round(Math.min((rtl ? 1 - share : share) / engine.share, 1) * (engine.total - 1));
   };
   const move = (event: KeyboardEvent) => {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -103,7 +105,7 @@ export function Timeline({ engine, book }: { engine: ReadingEngine; book: BookMe
         {width > 0 && (
           <svg width={width} height={HEIGHT} style={rtl ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
             <clipPath id={id}>
-              <rect width={(word / Math.max(engine.total, 1)) * width} height={HEIGHT} />
+              <rect width={(word / Math.max(engine.total, 1)) * ready} height={HEIGHT} />
             </clipPath>
             {ticks.map((tick) => (
               <rect key={tick} x={tick - 0.75} y={MIDDLE + 13} width="1.5" height="6" rx="0.75" className="timeline-tick" />
@@ -112,6 +114,7 @@ export function Timeline({ engine, book }: { engine: ReadingEngine; book: BookMe
               <path d={path} className="timeline-rest" />
               <path d={path} className="timeline-done" clipPath={`url(#${id})`} />
             </g>
+            {width - ready > 6 && <path d={`M${ready + 6} ${MIDDLE}H${width}`} className="timeline-ahead" />}
             <circle cx={x} cy={flat ? MIDDLE : waveY(book.wave, x, shape)} r={target === null ? 5.5 : 7} className="timeline-eye" />
           </svg>
         )}

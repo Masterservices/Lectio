@@ -1,16 +1,21 @@
-import { addBook, fingerprintOf, library, type BookMeta } from '@/app/library';
+import { addBook, fingerprintOf, library, originalFile, replaceContent, updateBook, type BookMeta, type BookScan } from '@/app/library';
 import { go } from '@/app/navigation';
+import { keepPassword, startScan } from '@/app/scans';
 import { createStore, useStore } from '@/app/store';
 import { loadContent, parseContent } from '@/content';
+import { detectLanguage } from '@/core/language';
+import type { ScanChoice, ScanOrder, ScanQuestion } from '@/features/scan/ScanSheet';
 import { parseFile, parsePasted } from '@/import';
 import { emptyReport, ImportError, type ImportErrorCode, type ParsedBook } from '@/import/types';
 import { i18n } from '@/i18n';
+import type { ScanLanguage } from '@/scan/files';
 import { toast } from '@/ui/toast';
 
 export type ImportState =
   | { step: 'idle' | 'paste' }
   | { step: 'working'; name: string; progress: number }
   | { step: 'password'; name: string; wrong: boolean; answer: (password: string | null) => void }
+  | { step: 'scan'; question: ScanQuestion }
   | { step: 'error'; name: string; code: ImportErrorCode };
 
 const store = createStore<{ state: ImportState }>({ state: { step: 'idle' } });
@@ -35,34 +40,93 @@ function arrived(book: BookMeta, known: boolean) {
   const { t } = i18n();
   go('read', book.id);
   const { emptyPages, unreadable } = book.report;
+  const offer = canScan(book) ? { label: t('scanStart'), run: () => void scanBook(book) } : undefined;
   if (known) toast(t('alreadyHere'));
-  else if (unreadable > 0.005) toast(t('reportUnreadable', { share: i18n().percent(Math.max(unreadable, 0.01)) }));
-  else if (emptyPages > 0) toast(t('reportEmpty', { n: emptyPages }));
+  else if (book.scan) return;
+  else if (unreadable > 0.005) toast(t('reportUnreadable', { share: i18n().percent(Math.max(unreadable, 0.01)) }), offer);
+  else if (emptyPages > 0) toast(t('reportEmpty', { n: emptyPages }), offer);
 }
 
-/** Reads one file. Returns null when it failed or was cancelled; the reason is on screen. */
-async function importOne(file: File, signal: AbortSignal): Promise<{ book: BookMeta; known: boolean } | null> {
-  const { name } = file;
+/* Pages that are pictures --------------------------------------------------- */
+
+/** The file has pages to look at, and nobody has asked yet. */
+export const canScan = ({ format, hasFile, scan }: BookMeta) => format === 'pdf' && hasFile && !scan;
+
+const askAboutScan = (question: Omit<ScanQuestion, 'answer'>) =>
+  new Promise<ScanChoice>((answer) => show({ step: 'scan', question: { ...question, answer } }));
+
+/** Most books are in the language of the interface, unless their title says otherwise. */
+function likelyLanguage(title: string): ScanLanguage {
+  const { language } = detectLanguage(title);
+  return language === 'other' ? i18n().locale : language;
+}
+
+const scanOf = ({ language, chosen, all }: ScanOrder, pages: number): BookScan => ({
+  language,
+  trust: chosen ? 1 : 0,
+  all,
+  total: pages,
+  done: 0,
+  ready: 0,
+});
+
+/** Offers to recognise the pages of a book that have no text of their own, or all of them when it reads badly. */
+export async function scanBook(book: BookMeta): Promise<void> {
+  const { title, language, pages } = book;
+  const empty = book.report.emptyPages;
+  const guess = language === 'other' ? i18n().locale : language;
+  const choice = await askAboutScan({ title, why: empty > 0 ? 'some' : 'poor', pages: empty, guess, readable: false });
+  show({ step: 'idle' });
+  if (!choice || choice === 'without') return;
+  // The rest of the book is there to be read: these pages join it in the end.
+  updateBook(book.id, { scan: { ...scanOf(choice, choice.all ? pages : empty), ready: pages } });
+  startScan(book.id);
+  toast(i18n().t('scanLater'));
+}
+
+/** Gives a book the text of its file again, after a recognition that is no better. */
+export async function restoreText({ id, title }: BookMeta): Promise<void> {
+  const bytes = await originalFile(id);
+  if (!bytes || running) return;
+  const control = new AbortController();
+  running = control;
+  await attempt(title, control.signal, async () => {
+    const { parsed } = await readFile(`${title}.pdf`, title, bytes, control.signal);
+    if (!control.signal.aborted) await replaceContent(id, parsed, parsed.report);
+    show({ step: 'idle' });
+  });
+  if (running === control) running = null;
+}
+
+/* Files -------------------------------------------------------------------- */
+
+/** A book that has less text than this, in letters, is of no use without its pictures. */
+const LITTLE_TEXT = 400;
+
+/** Reads a file, and asks for its password when it has one. */
+async function readFile(file: string, name: string, bytes: Uint8Array, signal: AbortSignal) {
+  let password: string | null = null;
+  const parsed = await parseFile(file, bytes, {
+    signal,
+    progress: (progress) => !signal.aborted && show({ step: 'working', name, progress }),
+    password: (wrong) =>
+      new Promise((resolve) => {
+        const answer = (given: string | null) => {
+          show(given === null ? { step: 'idle' } : { step: 'working', name, progress: 0 });
+          password = given;
+          resolve(given);
+        };
+        show({ step: 'password', name, wrong, answer });
+      }),
+  });
+  return { parsed, password: password as string | null };
+}
+
+/** Does something with a file. When it fails, the result is null and the reason is on screen. */
+async function attempt<T>(name: string, signal: AbortSignal, task: () => Promise<T | null>): Promise<T | null> {
   show({ step: 'working', name, progress: 0 });
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const fingerprint = fingerprintOf(bytes);
-    const known = library.get().books.find((book) => book.fingerprint === fingerprint);
-    if (known) return { book: known, known: true };
-    const parsed = await parseFile(name, bytes, {
-      signal,
-      progress: (progress) => !signal.aborted && show({ step: 'working', name, progress }),
-      password: (wrong) =>
-        new Promise((resolve) => {
-          const answer = (password: string | null) => {
-            show(password === null ? { step: 'idle' } : { step: 'working', name, progress: 0 });
-            resolve(password);
-          };
-          show({ step: 'password', name, wrong, answer });
-        }),
-    });
-    if (signal.aborted) return null;
-    return await addBook(parsed, bytes, fingerprint);
+    return await task();
   } catch (error) {
     if (signal.aborted) return null;
     const code = error instanceof ImportError ? error.code : 'invalid';
@@ -71,6 +135,34 @@ async function importOne(file: File, signal: AbortSignal): Promise<{ book: BookM
     return null;
   }
 }
+
+/** Reads one file. Returns null when it failed or was cancelled. */
+const importOne = (file: File, signal: AbortSignal) =>
+  attempt(file.name, signal, async (): Promise<{ book: BookMeta; known: boolean } | null> => {
+    const { name } = file;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const fingerprint = fingerprintOf(bytes);
+    const known = library.get().books.find((book) => book.fingerprint === fingerprint);
+    if (known) return { book: known, known: true };
+    const { parsed, password } = await readFile(name, name, bytes, signal);
+    if (signal.aborted) return null;
+    const keep = async (scan?: BookScan) => {
+      const added = await addBook(parsed, bytes, fingerprint, scan);
+      if (password) keepPassword(added.book.id, password);
+      if (scan) startScan(added.book.id);
+      return added;
+    };
+    const { unread, title, pages, blocks } = parsed;
+    if (!unread) return keep();
+    const letters = blocks.reduce((sum, { kind, text }) => sum + (kind === 'furniture' ? 0 : text.length), 0);
+    const choice = await askAboutScan({ title, why: unread, pages, guess: likelyLanguage(title), readable: letters > LITTLE_TEXT });
+    if (signal.aborted || choice === null) {
+      show({ step: 'idle' });
+      return null;
+    }
+    show({ step: 'working', name, progress: 1 });
+    return keep(choice === 'without' ? undefined : scanOf(choice, pages));
+  });
 
 export async function importFiles(files: ArrayLike<File>): Promise<void> {
   const list = Array.from(files);

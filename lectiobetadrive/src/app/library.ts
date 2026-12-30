@@ -1,10 +1,11 @@
-import { detectLanguage } from '@/core/language';
+import { detectLanguage, sampleOf } from '@/core/language';
 import type { Session } from '@/core/stats';
-import { buildModel, positionOf, type TextModel } from '@/core/tokenize';
+import { buildModel, positionOf, relocate, wordAt, type TextModel } from '@/core/tokenize';
 import type { BookContent, Direction, Position, TextLanguage } from '@/core/types';
 import { densityProfile } from '@/core/wave';
 import type { BookFormat, ImportReport, ParsedBook } from '@/import/types';
-import { askToKeep, clearAll, isLasting, read, readAll, remove, write } from '@/storage/database';
+import type { ScanLanguage } from '@/scan/files';
+import { askToKeep, clearAll, isLasting, read, readAll, remove, removeUnder, write } from '@/storage/database';
 
 import { createStore, useStore } from './store';
 
@@ -14,6 +15,24 @@ export interface Bookmark {
   /** First words, to recognise the place. */
   text: string;
   at: number;
+}
+
+/** Why the pages of a scan are not being read. */
+export type ScanStop = 'reader' | 'password' | 'language' | 'network' | 'browser' | 'empty' | 'failed';
+
+/** A book whose text is recognised on the pictures of its pages. See scans.ts. */
+export interface BookScan {
+  language: ScanLanguage;
+  /** Who says so: Lectio by a guess, the reader, or the reader again after a doubt. */
+  trust: 0 | 1 | 2;
+  /** Every page is read as a picture: the text that the file holds is unusable. */
+  all: boolean;
+  /** Pages to recognise, and those that are. */
+  total: number;
+  done: number;
+  /** Pages whose text is in the book, counted from the first one. */
+  ready: number;
+  stopped?: ScanStop;
 }
 
 /** What the shelves need to know. The text itself is loaded when the book is opened. */
@@ -47,7 +66,17 @@ export interface BookMeta {
   bookmarks: Bookmark[];
   /** Headers, page numbers and footnotes are read with the text. */
   furniture: boolean;
+  scan?: BookScan;
 }
+
+export const bookOf = (id: string) => library.get().books.find((book) => book.id === id);
+
+/** Pages of a scan are still to be recognised. */
+export const unfinished = ({ scan }: BookMeta) => scan !== undefined && scan.done < scan.total;
+
+/** Pages whose text is in the book, counted from the first one, then their share. */
+export const readyPages = ({ scan, pages }: BookMeta) => (scan ? Math.min(scan.ready, pages) : pages);
+export const readyShare = (book: BookMeta) => readyPages(book) / book.pages;
 
 interface Library {
   ready: boolean;
@@ -100,41 +129,33 @@ function withParts(content: BookContent, pages: number): BookContent {
   return { ...content, toc };
 }
 
-/** Text from several places: the first pages of a book are often in another language. */
-function sampleOf({ blocks }: BookContent): string {
-  const texts = blocks.filter((block) => block.kind === 'text' || block.kind === 'item' || block.kind === 'quote');
-  const all = texts.length > 0 ? texts : blocks;
-  return [0.15, 0.4, 0.7]
-    .map((share) => {
-      let text = '';
-      for (let i = Math.floor(all.length * share); i < all.length && text.length < 1500; i += 1) text += ` ${all[i]!.text}`;
-      return text;
-    })
-    .join(' ');
-}
-
 export interface OpenBook {
   meta: BookMeta;
   content: BookContent;
   model: TextModel;
 }
 
-let open: OpenBook | null = null;
+/** The last book that was opened. Its text changes when pages are recognised. */
+export const opened = createStore<{ book: OpenBook | null }>({ book: null });
 
 const modelOf = (content: BookContent, meta: Pick<BookMeta, 'language' | 'direction' | 'furniture'>) =>
   buildModel(content.blocks, meta.language, meta.direction, { furniture: meta.furniture });
+
+const waveOf = (model: TextModel) => densityProfile(model, 72).map((value) => Math.round(value * 100) / 100);
 
 /** Puts a book on the shelf. Returns the one already there when the file is known. */
 export async function addBook(
   parsed: ParsedBook,
   bytes: Uint8Array | null,
   fingerprint: string,
+  scan?: BookScan,
 ): Promise<{ book: BookMeta; known: boolean }> {
   const known = library.get().books.find((book) => book.fingerprint === fingerprint);
   if (known) return { book: known, known: true };
 
-  const content = withParts({ blocks: parsed.blocks, toc: parsed.toc }, parsed.pages);
-  const { language, direction } = detectLanguage(sampleOf(content));
+  // The text of a scan comes later.
+  const content = scan ? { blocks: [], toc: [] } : withParts({ blocks: parsed.blocks, toc: parsed.toc }, parsed.pages);
+  const { language, direction } = scan ? spoken(scan.language) : detectLanguage(sampleOf(content));
   const model = modelOf(content, { language, direction, furniture: false });
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   const keepFile = bytes !== null && parsed.format === 'pdf';
@@ -149,7 +170,7 @@ export async function addBook(
     language,
     direction,
     tone: [...parsed.title].reduce((sum, letter) => sum + letter.codePointAt(0)!, 0) % 6,
-    wave: densityProfile(model, 72).map((value) => Math.round(value * 100) / 100),
+    wave: waveOf(model),
     hasCover: parsed.cover !== undefined,
     hasFile: keepFile,
     size: bytes?.length ?? 0,
@@ -164,6 +185,7 @@ export async function addBook(
     study: false,
     bookmarks: [],
     furniture: false,
+    scan,
   };
   const saved = await Promise.all([
     write('contents', id, content),
@@ -172,25 +194,72 @@ export async function addBook(
     keepFile ? write('files', id, bytes) : true,
   ]);
   if (parsed.format !== 'demo') void askToKeep();
-  open = { meta: book, content, model };
+  opened.set({ book: { meta: book, content, model } });
   library.set(({ books, lasting }) => ({ books: [book, ...books], lasting: lasting && saved.every(Boolean) }));
   return { book, known: false };
 }
 
 export async function openBook(id: string): Promise<OpenBook | null> {
-  const meta = library.get().books.find((book) => book.id === id);
+  const meta = bookOf(id);
   if (!meta) return null;
-  if (open?.meta.id === id && open.meta.furniture === meta.furniture) return (open = { ...open, meta });
-  const content = await read<BookContent>('contents', id).catch(() => undefined);
-  if (!content) return null;
-  open = { meta, content, model: modelOf(content, meta) };
-  return open;
+  const { book: last } = opened.get();
+  let book: OpenBook;
+  if (last?.meta.id === id && last.meta.furniture === meta.furniture) {
+    book = { ...last, meta };
+  } else {
+    const content = await read<BookContent>('contents', id).catch(() => undefined);
+    if (!content) return null;
+    book = { meta, content, model: modelOf(content, meta) };
+  }
+  opened.set({ book });
+  return book;
+}
+
+/** A language that can be recognised, with its direction. */
+const spoken = (language: ScanLanguage) => ({ language, direction: language === 'ar' ? ('rtl' as const) : ('ltr' as const) });
+
+/** Letters of the scan's language can write another one: a Spanish book is read as a French one. */
+function languageOf(content: BookContent, scan: BookScan): { language: TextLanguage; direction: Direction } {
+  const known = spoken(scan.language);
+  const sample = sampleOf(content);
+  if (sample.length < 1500) return known;
+  const found = detectLanguage(sample);
+  return found.direction === known.direction ? found : known;
+}
+
+/** Gives a book the text of the pages recognised so far, or that of its file. Its places move to the same words. */
+export async function replaceContent(id: string, text: BookContent, report: ImportReport, scan?: BookScan): Promise<void> {
+  const { book: last } = opened.get();
+  const isOpen = last?.meta.id === id;
+  const kept = isOpen ? last.content : await read<BookContent>('contents', id).catch(() => undefined);
+  const meta = bookOf(id);
+  if (!meta) return;
+  const before = isOpen ? last.model : kept ? modelOf(kept, meta) : null;
+  const content = withParts(text, scan?.ready ?? meta.pages);
+  // A few pages added to a book that had a text of its own do not change its language.
+  const { language, direction } = !scan ? detectLanguage(sampleOf(content)) : scan.total > meta.pages / 2 ? languageOf(content, scan) : meta;
+  const model = modelOf(content, { language, direction, furniture: meta.furniture });
+  const moved = (position: Position) => positionOf(model, before ? relocate(before, wordAt(before, position), model) : 0);
+  const next: BookMeta = {
+    ...meta,
+    language,
+    direction,
+    report,
+    scan,
+    words: model.words.length,
+    wave: waveOf(model),
+    position: moved(meta.position),
+    bookmarks: meta.bookmarks.map((mark) => ({ ...mark, position: moved(mark.position) })),
+  };
+  library.set(({ books }) => ({ books: books.map((entry) => (entry.id === id ? next : entry)) }));
+  if (isOpen) opened.set({ book: { meta: next, content, model } });
+  await Promise.all([write('contents', id, content), write('books', id, next)]);
 }
 
 export const originalFile = (id: string) => read<Uint8Array>('files', id);
 
 export function updateBook(id: string, patch: Partial<BookMeta>): void {
-  const book = library.get().books.find((entry) => entry.id === id);
+  const book = bookOf(id);
   if (!book) return;
   const next = { ...book, ...patch };
   library.set(({ books }) => ({ books: books.map((entry) => (entry.id === id ? next : entry)) }));
@@ -198,9 +267,10 @@ export function updateBook(id: string, patch: Partial<BookMeta>): void {
 }
 
 export async function removeBook(id: string): Promise<void> {
-  if (open?.meta.id === id) open = null;
+  if (opened.get().book?.meta.id === id) opened.set({ book: null });
   library.set(({ books }) => ({ books: books.filter((book) => book.id !== id) }));
   await Promise.all((['books', 'contents', 'files', 'covers'] as const).map((store) => remove(store, id)));
+  await removeUnder('contents', `${id}/`);
 }
 
 export function saveSession(session: Session): void {
@@ -211,7 +281,7 @@ export function saveSession(session: Session): void {
 }
 
 export async function eraseEverything(): Promise<void> {
-  open = null;
+  opened.set({ book: null });
   await clearAll();
   library.set({ books: [], sessions: [] });
 }
@@ -238,8 +308,10 @@ export async function restoreBackup(text: string): Promise<number> {
   let count = 0;
   for (const book of data.books) {
     const content = data.contents[book.id];
-    if (present.has(book.fingerprint) || !content || !Array.isArray(content.blocks)) continue;
-    const here = { ...book, hasFile: false, hasCover: false };
+    if (present.has(book.fingerprint) || !content || !Array.isArray(content.blocks) || content.blocks.length === 0) continue;
+    // Without its file, a scan stops at the pages already recognised.
+    const cut = unfinished(book) ? { pages: book.scan!.ready, scan: undefined } : {};
+    const here: BookMeta = { ...book, ...cut, hasFile: false, hasCover: false };
     await write('contents', book.id, content);
     await write('books', book.id, here);
     count += 1;

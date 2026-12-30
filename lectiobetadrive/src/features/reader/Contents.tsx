@@ -36,7 +36,7 @@ function tree(sections: Section[]): Item[] {
 export function Contents({ engine, onChoose }: { engine: ReadingEngine; onChoose?: () => void }) {
   const i18n = useI18n();
   const current = useEngine(engine, (e) => e.section);
-  const roots = useMemo(() => tree(engine.sections), [engine]);
+  const roots = useMemo(() => tree(engine.sections), [engine.sections]);
   // Chapters the reader opened or closed; the others follow the current place.
   const [chosen, setChosen] = useState<Record<number, boolean>>({});
   const list = useRef<HTMLUListElement>(null);

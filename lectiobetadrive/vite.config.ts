@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { compressed } from './build/compressed.ts';
 import { offline } from './build/offline.ts';
 import { pdfjsFiles } from './build/pdfjsFiles.ts';
 
@@ -11,7 +12,7 @@ const target = ['chrome91', 'safari15', 'firefox91'];
 export default defineConfig({
   // Relative addresses: the built folder works at any address.
   base: './',
-  plugins: [react(), pdfjsFiles(), offline()],
+  plugins: [react(), compressed(), pdfjsFiles(), offline()],
   // PDF.js starts its worker as a module.
   worker: { format: 'es' },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

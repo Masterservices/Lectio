@@ -234,3 +234,35 @@ export function wordOnPage(model: TextModel, page: number): number {
   }
   return Math.max(low, 0);
 }
+
+/** Words compared on each side to recognise a place. */
+const NEIGHBOURS = 6;
+
+/**
+ * The same word in another version of the same pages: a scan has gained pages, a line has become a
+ * title or a running header. It is searched on its page, by the words around it.
+ */
+export function relocate(from: TextModel, word: number, to: TextModel): number {
+  const total = to.words.length;
+  if (from.words.length === 0 || total === 0) return 0;
+  const page = pageOf(from, word);
+  const span = (model: TextModel) => {
+    const first = wordOnPage(model, page);
+    const next = wordOnPage(model, page + 1);
+    return { first, length: Math.max(pageOf(model, next) > page ? next - first : model.words.length - first, 1) };
+  };
+  const [old, now] = [span(from), span(to)];
+  const share = Math.min(Math.max((word - old.first) / old.length, 0), 1);
+  const expected = Math.min(now.first + Math.round(share * now.length), total - 1);
+  let best = expected;
+  let score = 0;
+  // A word cut in two by the end of a page can belong to either page.
+  for (let at = Math.max(now.first - NEIGHBOURS, 0); at < Math.min(now.first + now.length + NEIGHBOURS, total); at += 1) {
+    let same = 0;
+    for (let k = -NEIGHBOURS; k <= NEIGHBOURS; k += 1) {
+      if (word + k >= 0 && at + k >= 0 && from.words[word + k] !== undefined && from.words[word + k] === to.words[at + k]) same += k === 0 ? 2 : 1;
+    }
+    if (same > score || (same === score && same > 0 && Math.abs(at - expected) < Math.abs(best - expected))) [best, score] = [at, same];
+  }
+  return best;
+}

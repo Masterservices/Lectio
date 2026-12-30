@@ -22,6 +22,8 @@ export interface Fragment {
   /** Fixed-width type, used for source code. */
   mono?: boolean;
   rotated?: boolean;
+  /** A complete line, as recognised on a scan: nothing beside it belongs to it. */
+  whole?: boolean;
 }
 
 export interface PdfPage {
@@ -65,6 +67,10 @@ interface Line {
   /** Position on the page, from 0 (top) to 1. */
   height: number;
   furniture: boolean;
+  /** Read on a scan: a letter can be wrong. */
+  scanned: boolean;
+  /** Entry of a table of contents: it repeats a title, and is not one. */
+  entry: boolean;
 }
 
 const rtlLetter = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
@@ -103,6 +109,7 @@ export function layoutPdf(
   report.unreadable = letters + unknown > 0 ? unknown / (letters + unknown) : 0;
 
   markFurniture(lines, pages, body.size);
+  markContents(lines);
   const { blocks, headingSizes } = toBlocks(lines, body);
   report.furniture = blocks.filter((block) => block.kind === 'furniture').length;
   rankHeadings(blocks, headingSizes);
@@ -121,7 +128,8 @@ function cleanText(text: string): string {
     .replace(/[\uFEFF\u200B-\u200F\u202A-\u202E]/g, '');
 }
 
-function bodySize(pages: PdfPage[]): { size: number; font: string } {
+/** Size and font of the running text. */
+export function bodySize(pages: PdfPage[]): { size: number; font: string } {
   const sizes = new Map<number, number>();
   const fonts = new Map<string, number>();
   for (const page of pages) {
@@ -195,7 +203,7 @@ function toRows(fragments: Fragment[]): Segment[][] {
     const segments: Segment[] = [];
     for (const part of parts) {
       const last = segments[segments.length - 1];
-      if (last && part.x - last.x1 < 1.2 * Math.max(part.size, last.size)) {
+      if (last && !part.whole && part.x - last.x1 < 1.2 * Math.max(part.size, last.size)) {
         last.fragments.push(part);
         last.x1 = Math.max(last.x1, part.x + part.width);
         last.size = Math.max(last.size, part.size);
@@ -293,6 +301,8 @@ function toLines(rows: Segment[][], page: PdfPage, region: number): Line[] {
       region,
       height: row[0]!.y / page.height,
       furniture: false,
+      scanned: main.whole ?? false,
+      entry: false,
     };
   });
 }
@@ -376,6 +386,12 @@ function markFurniture(lines: Line[], pages: PdfPage[], body: number) {
     if (list.length < often || (/^\w+#/.test(key) && !followsPages(list))) continue;
     for (const line of list) line.furniture = true;
   }
+  // On a scan, the same header is not always read the same way.
+  const headers = edges.filter(({ line }) => line.scanned && line.furniture).map(({ line }) => line);
+  for (const { line } of edges) {
+    if (!line.scanned || line.furniture) continue;
+    line.furniture = headers.some((header) => Math.abs(header.height - line.height) < 0.015 && alike(numbered(header), numbered(line)));
+  }
   // "8 | Chapter 4" changes with every chapter, but starts or ends with the number of its page.
   const outer = (line: Line) => [/^(\d+)(?=\s)/, /\s(\d+)$/, /^(\d+)$/].flatMap((p) => p.exec(line.text)?.[1] ?? []).map(Number);
   const shifts = new Map<number, number>();
@@ -388,6 +404,11 @@ function markFurniture(lines: Line[], pages: PdfPage[], body: number) {
   }
   const pageNumber = /^[-–—.\s|]*(?:page|p\.|seite|s\.|стр\.?|страница|صفحة)?\s*(?:[\d\u0660-\u0669]{1,4}|[ivxlc]{1,7})(?:\s*(?:\/|sur|of|von|из|من)\s*[\d\u0660-\u0669]{1,4})?[-–—.\s|]*$/i;
   if (pages.length > 1) for (const { line } of edges) if (pageNumber.test(line.text)) line.furniture = true;
+  // A page number that was not read as one: a sign or two, far from the text.
+  for (const { line } of edges) {
+    if (!line.scanned || line.furniture || line.text.length > 3) continue;
+    line.furniture = byPage.get(line.page)!.every((other) => other === line || other.furniture || Math.abs(other.y - line.y) > line.size * 2.4);
+  }
   // Footnotes: small lines that close a column, and their numbers left alone on a line.
   const byRegion = new Map<number, Line[]>();
   for (const line of lines) {
@@ -403,6 +424,43 @@ function markFurniture(lines: Line[], pages: PdfPage[], body: number) {
     if (at > 0) for (const line of list.slice(at)) line.furniture = true;
   }
 }
+
+/** True when two texts differ by one letter in five at most. */
+function alike(a: string, b: string): boolean {
+  const most = Math.floor(Math.max(a.length, b.length) / 5);
+  if (Math.abs(a.length - b.length) > most) return false;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      next.push(Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    }
+    row = next;
+  }
+  return row[b.length]! <= most;
+}
+
+const contentsTitle = /^(?:sommaire|table des mati[èe]res|(?:table of )?contents|inhalt(?:sverzeichnis)?|содержание|оглавление|(?:قائمة |جدول )?(?:ال)?محتويات|(?:ال)?فهرس)$/i;
+
+/** Finds the pages of the table of contents: their lines look like titles. */
+function markContents(lines: Line[]) {
+  const byPage = new Map<number, Line[]>();
+  for (const line of lines) if (!line.furniture) byPage.set(line.page, [...(byPage.get(line.page) ?? []), line]);
+  let previous = 0;
+  for (const [page, list] of byPage) {
+    const title = list.slice(0, 3).findIndex((line) => contentsTitle.test(line.text.replace(/[^\p{L}\s]/gu, '').trim()));
+    const entries = list.slice(title + 1);
+    const numbered = entries.filter((line) => /[\s.…·_]\d{1,4}$/.test(line.text)).length;
+    const short = entries.filter((line) => line.endGap > line.width * 0.15 || /\d$/.test(line.text)).length;
+    const found = title >= 0 ? short >= entries.length * 0.6 : page === previous + 1 && previous > 0 && numbered >= entries.length * 0.6;
+    if (entries.length < 3 || !found) continue;
+    for (const line of entries) line.entry = true;
+    previous = page;
+  }
+}
+
+/** In the middle of its line, as a title: it does not go on in the next column or page. */
+const centred = (line: Line) => line.indent > line.width * 0.12 && Math.abs(line.indent - line.endGap) < line.size * 2;
 
 interface Draft {
   kind: BlockKind;
@@ -468,6 +526,7 @@ function toBlocks(lines: Line[], body: { size: number; font: string }) {
     const ended = terminal.test(previous.text);
     const opens = line.indent > line.size * 0.8 && line.indent < line.width * 0.4;
     if (!sameRegion) {
+      if (centred(previous) || centred(line)) return false;
       // A sentence that goes on in the next column or page.
       if (!ended) return Math.abs(line.size - previous.size) < 1.2;
       if (/^\p{Ll}/u.test(line.text)) return true;
@@ -528,6 +587,7 @@ function isVerse(line: Line): boolean {
 
 function kindOf(line: Line, before: Line | undefined, after: Line | undefined, body: { size: number; font: string }, pitch: number): BlockKind {
   const { text } = line;
+  if (line.entry) return 'table';
   if (line.mono && text.length > 1) return 'code';
   if (/(?:[.·…_]\s?){5,}\s*[\divxlc]+$/i.test(text)) return 'table';
   const isRow = (other: Line | undefined) => other !== undefined && !other.furniture && other.region === line.region && other.cells.length >= 2;

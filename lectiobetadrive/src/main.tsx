@@ -15,6 +15,7 @@ import { App } from './App';
 import { loadLibrary } from './app/library';
 import { startNavigation } from './app/navigation';
 import { prefs } from './app/prefs';
+import { resumeScans } from './app/scans';
 import { startTheme } from './app/theme';
 import { setLanguage } from './i18n';
 
@@ -27,6 +28,10 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Scans left unfinished go on, once the first screen is there and each time the network is back.
+setTimeout(() => resumeScans(true), 1500);
+window.addEventListener('online', () => resumeScans(true));
 
 // Books open without a network once the application has been visited.
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {

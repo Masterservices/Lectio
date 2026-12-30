@@ -68,6 +68,22 @@ export async function read<T>(name: StoreName, key: string): Promise<T | undefin
   return run(name, 'readonly', (store) => store.get(key) as IDBRequest<T | undefined>);
 }
 
+/** Every key that starts with `prefix`. */
+const under = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}\uffff`);
+
+/** Values whose key starts with `prefix`. */
+export async function readUnder<T>(name: StoreName, prefix: string): Promise<T[]> {
+  const kept = [...memory.get(name)!].flatMap(([key, value]) => (key.startsWith(prefix) ? [value as T] : []));
+  if (!(await open())) return kept;
+  return [...(await run(name, 'readonly', (store) => store.getAll(under(prefix)) as IDBRequest<T[]>)), ...kept];
+}
+
+export async function removeUnder(name: StoreName, prefix: string): Promise<void> {
+  const kept = memory.get(name)!;
+  for (const key of [...kept.keys()]) if (key.startsWith(prefix)) kept.delete(key);
+  if (await open()) await run(name, 'readwrite', (store) => store.delete(under(prefix)));
+}
+
 export async function readAll<T>(name: StoreName): Promise<T[]> {
   const kept = [...memory.get(name)!.values()] as T[];
   if (!(await open())) return kept;

@@ -19,15 +19,18 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { openBook, useLibrary, type OpenBook } from '@/app/library';
+import { bookOf, openBook, opened, readyPages, readyShare, useLibrary, type BookMeta, type OpenBook } from '@/app/library';
 import { go, goBack } from '@/app/navigation';
 import { prefs, usePrefs, type Prefs } from '@/app/prefs';
+import { followReader } from '@/app/scans';
 import { useMode } from '@/app/theme';
 import { ReadingEngine, type EngineSettings } from '@/core/engine';
 import { passageKind, type PassageKind } from '@/core/passage';
 import { pageOf, wordAt, wordOnPage } from '@/core/tokenize';
 import { useI18n, type MessageKey } from '@/i18n';
+import { useImport } from '@/features/importer/importer';
 import { DetailsSheet } from '@/features/library/DetailsSheet';
+import { ScanWait } from '@/features/scan/ScanWait';
 import { LogoMark } from '@/ui/Logo';
 import { Sheet } from '@/ui/Sheet';
 
@@ -38,7 +41,7 @@ import { createControls, type Controls } from './controls';
 import { useFullscreen, useWakeLock } from './device';
 import { FingerNote } from './FingerNote';
 import { lineGradient } from './gradient';
-import { BreakCard, EndCard, WholeCard } from './HaltCards';
+import { BreakCard, EndCard, WaitCard, WholeCard } from './HaltCards';
 import { guides, PageStage } from './PageStage';
 import { QuizSheet } from './QuizSheet';
 import { AdaptiveSettings, ComfortSettings, FingerSettings, modes, ModeTabs, PageSettings, Profiles, SpeedSlider } from './ReadingSettings';
@@ -49,7 +52,7 @@ import { HOLD, Stage } from './Stage';
 import { scoreOf, StatsSheet } from './StatsSheet';
 import { Timeline } from './Timeline';
 import { Transport } from './Transport';
-import { useClock, useEngine } from './useEngine';
+import { useClock, useEngine, useModel } from './useEngine';
 import { useSession } from './useSession';
 import { WordStage } from './WordStage';
 
@@ -72,16 +75,24 @@ type Panel =
 
 export function Reader({ id }: { id: string }) {
   const { t } = useI18n();
-  const furniture = useLibrary((state) => state.books.find((book) => book.id === id)?.furniture);
+  const book = useLibrary((state) => state.books.find((entry) => entry.id === id));
+  const furniture = book?.furniture;
   const [open, setOpen] = useState<OpenBook | null | undefined>(undefined);
   useEffect(() => {
     let current = true;
-    void openBook(id).then((book) => current && setOpen(book));
+    void openBook(id).then((value) => current && setOpen(value));
+    // The text of a scan comes, then grows, while the book is on the screen.
+    const stop = opened.subscribe(() => {
+      const { book: latest } = opened.get();
+      if (latest?.meta.id === id) setOpen(latest);
+    });
     return () => {
       current = false;
+      stop();
     };
   }, [id, furniture]);
 
+  if (open && book?.scan && open.model.words.length === 0) return <ScanWait book={book} />;
   if (open) return <Reading key={`${open.meta.id}-${open.meta.furniture}`} open={open} />;
   return (
     <main className="reader-message">
@@ -116,17 +127,21 @@ const passageNames: Record<PassageKind, MessageKey> = {
   prose: 'kindProse',
 };
 
+/** Longest wait for the next pages, in ms, after which the reading does not start again by itself. */
+const PATIENCE = 20_000;
+
 function Reading({ open }: { open: OpenBook }) {
   const i18n = useI18n();
   const { t } = i18n;
   const p = usePrefs();
-  const { model } = open;
   const book = useLibrary((state) => state.books.find((entry) => entry.id === open.meta.id)) ?? open.meta;
   const [engine] = useState(() => {
+    const now = bookOf(open.meta.id) ?? open.meta;
     // A finished book opens again at its first page.
-    const start = open.meta.progress >= 1 ? 0 : wordAt(model, open.meta.position);
-    return new ReadingEngine(model, open.content.toc, engineSettings(prefs.get()), start);
+    const start = now.progress >= 1 ? 0 : wordAt(open.model, now.position);
+    return new ReadingEngine(open.model, open.content.toc, engineSettings(prefs.get()), start, readyShare(now));
   });
+  const { direction } = useModel(engine);
   const controls = useMemo(() => createControls(engine), [engine]);
   const [hurry, setHurry] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -135,12 +150,14 @@ function Reading({ open }: { open: OpenBook }) {
   const led = useLinger(useEngine(engine, (e) => e.led), 1800);
   const { checks, addCheck } = useSession(engine, book, playing || led);
   const halt = useEngine(engine, (e) => e.halt);
+  const active = playing || led;
+  useGrowingText(engine, open, readyShare(book), active);
   const fullscreen = useFullscreen();
   const guide = p.mode === 'rsvp' || p.mode === 'wave' ? null : guides[p.mode];
   const paged = guide !== null;
 
   useClock(engine);
-  useWakeLock(playing || led);
+  useWakeLock(active);
   useLayoutEffect(() => engine.configure(engineSettings(p, hurry)), [engine, p, hurry]);
 
   const show = useCallback(
@@ -168,7 +185,13 @@ function Reading({ open }: { open: OpenBook }) {
   );
 
   useShortcuts({ controls, onHurry, show, fullscreen: fullscreen.toggle, mark: () => addBookmark(engine, book), blocked: panel !== null });
-  const quiet = useQuiet((playing || led) && p.focus);
+  const quiet = useQuiet(active && p.focus);
+
+  // A question of the import covers the page.
+  const asked = useImport().step !== 'idle';
+  useEffect(() => {
+    if (asked) engine.pause(performance.now());
+  }, [engine, asked]);
 
   // The paper decides the colours of the whole reader.
   const theme = useMode();
@@ -178,8 +201,8 @@ function Reading({ open }: { open: OpenBook }) {
   useLayoutEffect(() => {
     const style = getComputedStyle(root.current!);
     const color = (name: string) => style.getPropertyValue(name).trim();
-    setGradient(lineGradient(color('--gradient-a'), color('--gradient-b'), model.direction === 'rtl'));
-  }, [mode, p.paper, model]);
+    setGradient(lineGradient(color('--gradient-a'), color('--gradient-b'), direction === 'rtl'));
+  }, [mode, p.paper, direction]);
 
   const card = { engine, book, controls, onCheck: () => show('quiz') };
   const words = { engine, handwriting: p.handwriting, pivot: p.pivot, trail: p.trail, wordStarts: p.wordStarts, spotlight: p.spotlight };
@@ -204,7 +227,7 @@ function Reading({ open }: { open: OpenBook }) {
         <h1 className="reader-title truncate" dir="auto">
           {book.title}
         </h1>
-        <PageStepper engine={engine} pages={book.pages} />
+        <PageStepper engine={engine} book={book} />
         <span className="reader-tools">
           <IconButton label={t('contents')} onClick={() => show('contents')} className="short">
             <List size={22} />
@@ -270,6 +293,7 @@ function Reading({ open }: { open: OpenBook }) {
           )}
           {halt === 'break' && <BreakCard {...card} />}
           {halt === 'end' && <EndCard {...card} />}
+          {halt === 'wait' && <WaitCard book={book} />}
           {guide === 'marker'
             ? halt === null && <FingerNote engine={engine} />
             : p.mode !== 'rsvp' &&
@@ -311,7 +335,7 @@ function Reading({ open }: { open: OpenBook }) {
           <Contents engine={engine} onChoose={close} />
         </Sheet>
       )}
-      {panel === 'search' && <SearchSheet engine={engine} onClose={close} />}
+      {panel === 'search' && <SearchSheet engine={engine} book={book} onClose={close} />}
       {panel === 'speed' && (
         <Sheet title={t('speed')} onClose={close}>
           <p className="speed-now numbers">{t('wpm', { n: p.wpm })}</p>
@@ -388,7 +412,7 @@ function MenuItem({ icon, label, onClick }: { icon: ReactNode; label: string; on
   );
 }
 
-function PageStepper({ engine, pages }: { engine: ReadingEngine; pages: number }) {
+function PageStepper({ engine, book }: { engine: ReadingEngine; book: BookMeta }) {
   const { t, number } = useI18n();
   const page = useEngine(engine, (e) => pageOf(e.model, e.word));
   const turn = (to: number) => engine.seek(wordOnPage(engine.model, to), performance.now());
@@ -398,9 +422,9 @@ function PageStepper({ engine, pages }: { engine: ReadingEngine; pages: number }
         <ChevronLeft size={22} className="flip" />
       </button>
       <span className="numbers" dir="ltr">
-        <strong>{number(page)}</strong> / {number(pages)}
+        <strong>{number(page)}</strong> / {number(book.pages)}
       </span>
-      <button type="button" className="icon-button" aria-label={t('nextPage')} disabled={page >= pages} onClick={() => turn(page + 1)}>
+      <button type="button" className="icon-button" aria-label={t('nextPage')} disabled={page >= readyPages(book)} onClick={() => turn(page + 1)}>
         <ChevronRight size={22} className="flip" />
       </button>
     </div>
@@ -412,7 +436,7 @@ function StageChip({ engine }: { engine: ReadingEngine }) {
   const { t } = useI18n();
   const block = useEngine(engine, (e) => e.block);
   const playing = useEngine(engine, (e) => e.playing);
-  const kind = useMemo(() => passageKind(engine.model, block), [engine, block]);
+  const kind = useMemo(() => passageKind(engine.model, block), [engine.model, block]);
   if (!playing) {
     const fresh = engine.wordsRead === 0;
     return (
@@ -452,9 +476,28 @@ function StatusBar({ engine, score, onCheck }: { engine: ReadingEngine; score: n
         <span>{t('realSpeed')}</span>
         <strong className="numbers">{real === null ? '—' : t('wpm', { n: Math.round(real) })}</strong>
       </div>
-      <p className="muted">{t('leftInBook', { time: minutes(engine.timeBetween(engine.word, engine.total)) })}</p>
+      <p className="muted">{t('leftInBook', { time: minutes(engine.timeLeft) })}</p>
     </footer>
   );
+}
+
+/**
+ * The pages of a scan that have been recognised join the text during pauses, never under the eyes.
+ * A reader who was waiting for them goes on at once.
+ */
+function useGrowingText(engine: ReadingEngine, { meta, content, model }: OpenBook, share: number, active: boolean) {
+  const waiting = useEngine(engine, (e) => e.halt === 'wait');
+  const since = useRef(0);
+  useEffect(() => {
+    if (waiting) since.current = performance.now();
+  }, [waiting]);
+  useEffect(() => followReader(meta.id, active ? 'reading' : waiting ? 'waiting' : 'resting'), [meta.id, active, waiting]);
+  useLayoutEffect(() => {
+    if (active || engine.model === model) return;
+    engine.replace(model, content.toc, share);
+    const now = performance.now();
+    if (waiting && engine.halt === null && prefs.get().mode !== 'finger' && now - since.current < PATIENCE && !document.hidden) engine.play(now);
+  }, [engine, model, content, share, active, waiting]);
 }
 
 /** Stays true for a while once `active` has ended. */

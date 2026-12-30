@@ -16,6 +16,9 @@ export interface ImportReport {
   unreadable: number;
 }
 
+/** Why the text of a PDF has to be recognised on the images of its pages: photos, or letters without names. */
+export type Unread = 'scanned' | 'garbled';
+
 export interface ParsedBook extends BookContent {
   title: string;
   author?: string;
@@ -25,6 +28,8 @@ export interface ParsedBook extends BookContent {
   realPages: boolean;
   cover?: Blob;
   report: ImportReport;
+  /** Set when there is not enough text to read as it is. */
+  unread?: Unread;
 }
 
 export type ImportErrorCode =
@@ -35,7 +40,6 @@ export type ImportErrorCode =
   | 'protected'
   | 'password'
   | 'scanned'
-  | 'garbled'
   | 'too-large'
   | 'cancelled';
 

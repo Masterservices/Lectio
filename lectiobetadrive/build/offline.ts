@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
-/** Kept once used, since they would double the first visit: PDF.js files, letters of other languages. */
-const onDemand = /^pdfjs\/|\.map$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|math|symbols|extra|cyrillic-ext)-/;
+/** Fetched when needed, since they would double the first visit: PDF.js files, letters of other languages, text recognition. */
+const onDemand = /^pdfjs\/|\.(?:map|gz)$|-(?:vietnamese|greek|greek-ext|hebrew|emoji|math|symbols|extra|cyrillic-ext)-/;
 
 /**
  * Writes a service worker that keeps the application on the device, so that books open without a
@@ -68,7 +68,8 @@ async function openFile(request) {
   const saved = await caches.match(request);
   if (saved) return saved;
   const response = await fetch(request);
-  if (response.ok) await (await caches.open(cacheName)).put(request, response.clone());
+  // The page keeps the large files of the text recognition itself, from one version to the next.
+  if (response.ok && !request.url.endsWith('.gz')) await (await caches.open(cacheName)).put(request, response.clone());
   return response;
 }
 `,

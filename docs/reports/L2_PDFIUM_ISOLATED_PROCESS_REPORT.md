@@ -160,8 +160,8 @@ Environ 11 minutes, sans toucher l'écran pendant les étapes.
 ## 7. Vérifications
 
 - [Compilation 64 et 32 bits, et 41 groupes de tests](https://github.com/Masterservices/Lectio/actions/runs/52670183706), dont tous
-  les anciens. Un groupe a échoué au premier passage : le système Android de l'émulateur (`system_server`) a planté pendant
-  un test de **PDFium direct**. Ce groupe est relancé ; résultat attendu.
+  les anciens : **tous réussis**. Un groupe a échoué au premier passage, puis réussi une fois relancé sans changement : le
+  système Android de l'émulateur (`system_server`) avait planté pendant un test de **PDFium direct**.
 - Les trois étapes de PDFium isolé réussies sur cinq configurations : Android 11 (32 bits), 12, 14, 15 et 15 avec pages de 16 Ko.
 - Code C sur ordinateur, avec contrôle de la mémoire : aucune erreur, rien de resté ouvert.
 - Fichiers modifiés dans la production, dans A ou dans C : **0**, vérifié avec Git.
